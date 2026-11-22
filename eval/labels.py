@@ -1,23 +1,23 @@
-"""Human labels (columns in eval/README.md, "Labels"): CSV rows -> `Label`s grouped per walk.
+"""Human labels (columns in eval/README.md): CSV rows -> `Label`s grouped per walk.
 
 Format (eval/labels_template.csv):
 
-    walk,item_no,room,description,trade,time_mmss,pointed,fixed_in_rewalk,claimed_fixed_in_rewalk,clip
+    walk,item_no,room,description,trade,time_mmss,pointed,fixed_in_rewalk,claimed_fixed_in_rewalk,clip,split,planted,severity
 
-- One row per item per walk. Files can hold one walk (walk1.csv) or several (the `walk` column decides;
-  a blank `walk` falls back to the file name).
+- One row per item per walk. Each file holds one walk: `walk` must equal the file name
+  (walk1.csv -> walk1) or be blank (a blank `walk` falls back to the file name).
 - `time_mmss` is when the inspector starts describing the item. With a `clip` letter (a, b, ...) it is
   measured inside that part, so t_label = that part's offset in the concatenated walk + time_mmss.
-- Re-walk rows (walk2) reuse the walk1 `item_no` and fill `fixed_in_rewalk` (the truth) and
+- Re-walk rows reuse the first walk's `item_no` and fill `fixed_in_rewalk` (the truth) and
   `claimed_fixed_in_rewalk` (what was said). A walk with any of those filled is a re-walk.
-- Each file holds one walk: `walk` must equal the file name (walk1.csv -> walk1) or be blank.
+- `split` is `dev` or `holdout`; `planted` is 1 on re-walk rows where a false "fixed" claim was made on
+  purpose; `severity` is cosmetic / functional / safety (blank = not labeled). All three are optional.
 - A file that is still a copy of eval/labels_template.csv (same rows), names another walk, or doesn't parse
   is not truth: that walk is reported and left out; the other files are still scored.
 - Trades are matched case-insensitively ("Carpentry_millwork", "Carpentry & millwork" -> carpentry_millwork);
   an unknown trade is an error naming the file and line. A blank trade or room is "not labeled": the row is
   left out of trade / room accuracy instead of counting as wrong.
-- `project.json` next to the CSVs (optional) gives the project's rooms/keywords, which must equal the
-  `scripts/record.py --rooms/--keywords` used to record (they are part of the cached prompts).
+- `project.json` next to the CSVs (optional) gives the project's rooms and keywords.
 """
 
 from __future__ import annotations
@@ -28,13 +28,15 @@ import re
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from snagproof.config import REPO_ROOT
-from snagproof.core.enums import Trade
+from eval.enums import Severity, Trade
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 COLUMNS = (
     "walk", "item_no", "room", "description", "trade", "time_mmss", "pointed",
-    "fixed_in_rewalk", "claimed_fixed_in_rewalk", "clip",
+    "fixed_in_rewalk", "claimed_fixed_in_rewalk", "clip", "split", "planted", "severity",
 )
+SPLITS = ("dev", "holdout")
 REQUIRED = ("item_no", "description", "time_mmss")
 
 
@@ -67,6 +69,9 @@ class Label:
     clip: str | None
     source: str  # "walk1.csv:3", for messages
     t: float | None = None  # seconds into the concatenated walk, set by `with_times`
+    split: str | None = None  # dev | holdout
+    planted: bool | None = None  # a false "fixed" claim made on purpose (re-walk rows)
+    severity: Severity | None = None
 
     @property
     def is_rewalk_row(self) -> bool:
@@ -111,6 +116,26 @@ def parse_trade(text: str, where: str = "") -> Trade | None:
         raise LabelError(f"{where}: unknown trade {text!r} (use one of: {valid})") from None
 
 
+def parse_severity(text: str, where: str = "") -> Severity | None:
+    raw = (text or "").strip().lower()
+    if not raw:
+        return None
+    try:
+        return Severity(raw)
+    except ValueError:
+        valid = ", ".join(s.value for s in Severity)
+        raise LabelError(f"{where}: unknown severity {text!r} (use one of: {valid})") from None
+
+
+def parse_split(text: str, where: str = "") -> str | None:
+    raw = (text or "").strip().lower()
+    if not raw:
+        return None
+    if raw not in SPLITS:
+        raise LabelError(f"{where}: split must be {' or '.join(SPLITS)}, not {text!r}")
+    return raw
+
+
 def parse_flag(text: str, column: str, where: str = "") -> bool | None:
     raw = (text or "").strip().lower()
     if raw == "":
@@ -153,6 +178,9 @@ def read_labels_file(path: Path) -> list[Label]:
                     row.get("claimed_fixed_in_rewalk", ""), "claimed_fixed_in_rewalk", where),
                 clip=(row.get("clip") or "").lower() or None,
                 source=where,
+                split=parse_split(row.get("split", ""), where),
+                planted=parse_flag(row.get("planted", ""), "planted", where),
+                severity=parse_severity(row.get("severity", ""), where),
             ))
             parse_mmss(rows[-1].time_mmss, where)  # fail early on a bad time
     return rows
@@ -165,7 +193,7 @@ def natural_key(name: str) -> tuple:
 
 def _row_key(lb: Label) -> tuple:
     return (lb.walk, lb.item_no, lb.room, lb.description, lb.trade, lb.time_mmss, lb.pointed,
-            lb.fixed_in_rewalk, lb.claimed_fixed_in_rewalk, lb.clip)
+            lb.fixed_in_rewalk, lb.claimed_fixed_in_rewalk, lb.clip, lb.split, lb.planted, lb.severity)
 
 
 def template_problem(path: Path, rows: list[Label], template: Path | None = TEMPLATE) -> str | None:
@@ -216,6 +244,27 @@ def discover_labels(labels_dir: Path, *, template: Path | None = TEMPLATE, walks
             raise TemplateLabels(found)
         problems.extend(found)
     return {w: by_walk[w] for w in sorted(by_walk, key=natural_key)}
+
+
+def read_exclusions(path: Path) -> set[tuple[str, int]]:
+    """`walk,item_no` lines (blank lines and `#` comments skipped) -> {(walk, item_no)}. Missing file -> empty."""
+    path = Path(path)
+    if not path.is_file():
+        return set()
+    out: set[tuple[str, int]] = set()
+    for line_no, line in enumerate(path.read_text().splitlines(), start=1):
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        walk, _, num = (p.strip() for p in line.partition(","))
+        if not walk or not num.isdigit():
+            raise LabelError(f"{path.name}:{line_no}: expected walk,item_no, not {line!r}")
+        out.add((walk, int(num)))
+    return out
+
+
+def without_excluded(labels: list[Label], excluded: set[tuple[str, int]]) -> list[Label]:
+    return [lb for lb in labels if (lb.walk, lb.item_no) not in excluded]
 
 
 def is_rewalk(labels: list[Label]) -> bool:

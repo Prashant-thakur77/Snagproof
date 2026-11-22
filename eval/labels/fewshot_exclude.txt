@@ -1,0 +1,3 @@
+walk1,2
+walk1,6
+walk1,9

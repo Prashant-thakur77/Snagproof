@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "model": "asr-recording",
+  "transcript": "laundry room there is mold in the detergent compartment And there is spilled detergent on the laundry machine",
+  "audio_duration_ms": 15840,
+  "turns": [
+    {
+      "idx": 0,
+      "start_ms": 460,
+      "end_ms": 6300,
+      "text": "laundry room there is mold in the detergent compartment"
+    },
+    {
+      "idx": 1,
+      "start_ms": 9660,
+      "end_ms": 13980,
+      "text": "And there is spilled detergent on the laundry machine"
+    }
+  ]
+}
