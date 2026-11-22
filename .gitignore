@@ -1,0 +1,31 @@
+# secrets
+.env
+.env.local
+
+# data and media (raw footage never goes in git)
+data/
+footage/*
+!footage/README.md
+.verify/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# web
+node_modules/
+web/dist/
+snagproof/static/
+playwright-report/
+test-results/
+
+# misc
+.DS_Store
+*.log
+
+# seed snapshots (scripts/seed.py --export), never committed
+demo/*.tar.gz
