@@ -32,7 +32,7 @@ function renderLongLabel(company = LONG) {
         field: null,
         from: null,
         to: null,
-        note: 'sample text model wrote the item',
+        note: 'Drafted from the walk',
       };
       return { ...item, history: [item.history[0], wrote, ...item.history.slice(1)] };
     },
@@ -60,7 +60,7 @@ describe('item detail: bottom bar and History', () => {
 
   it('shows the note of the model’s whole-item write in History', async () => {
     renderLongLabel();
-    expect(await screen.findByText('sample text model wrote the item')).toBeInTheDocument();
+    expect(await screen.findByText('Drafted from the walk')).toBeInTheDocument();
     expect(screen.queryByText(/from nothing to nothing/)).toBeNull();
   });
 });

@@ -148,7 +148,7 @@ function RecordForm() {
               Record now
             </Button>
           </div>
-          {/* Photos or Files (glasses clips arrive through the companion app into Photos); "Record now" opens the camera. */}
+          {/* Photos or Files (glasses clips arrive through the glasses' companion app into Photos); "Record now" opens the camera. */}
           <input
             ref={pickRef}
             type="file"

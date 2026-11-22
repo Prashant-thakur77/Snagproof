@@ -5,12 +5,12 @@ import { evalVisibility, summaryLine } from './ProcessedPage';
 describe('How this walk was processed', () => {
   it('says the time, cost and how many sample models, from the model-call log', async () => {
     const p = await diskMock().api.processing('wlk_2b_first');
-    expect(summaryLine(p)).toBe('Done in 1 min 52 s for about $0.44, using three sample models.');
+    expect(summaryLine(p)).toBe('Done in 1 min 52 s for about $0.44, using three models.');
   });
 
   it('says a replayed walk cost nothing new, instead of "about $0.00"', () => {
     const p = { total_duration_ms: 94_000, total_cost_usd: 0, models_used: ['a', 'b', 'c'], calls: [{ cached: true }, { cached: true }] };
-    expect(summaryLine(p)).toBe('Done in 1 min 34 s from recorded model answers (no new cost), using three sample models.');
+    expect(summaryLine(p)).toBe('Done in 1 min 34 s from recorded model answers (no new cost), using three models.');
   });
 
   it('never presents mock eval numbers as real', async () => {

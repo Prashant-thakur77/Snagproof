@@ -1,4 +1,4 @@
-// Clip checks before upload. Limits from the design spec (sample speech model: <= 10 minutes of audio)
+// Clip checks before upload. Limits from the design spec (Sample speech model: <= 10 minutes of audio)
 // and the API's upload guard (400 MB). Errors say what happened and what to do, without apologizing.
 
 export const MAX_WALK_S = 10 * 60;

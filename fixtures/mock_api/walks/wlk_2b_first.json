@@ -51,8 +51,8 @@
           "lines": 21
         },
         "progress": null,
-        "detail": "sample speech model found 21 lines",
-        "model_label": "sample speech model",
+        "detail": "Sample speech model found 21 lines",
+        "model_label": "Sample speech model",
         "message": null
       },
       {
@@ -66,13 +66,13 @@
           "lines": 21
         },
         "progress": null,
-        "detail": "sample text model sorted 21 lines",
-        "model_label": "sample text model",
+        "detail": "Sample text model sorted 21 lines",
+        "model_label": "Sample text model",
         "message": null
       },
       {
         "stage": "track_hands",
-        "label": "Following your hand (hand tracker)",
+        "label": "Following your hand",
         "status": "done",
         "started_at": "2026-11-28T15:40:26.100000Z",
         "finished_at": "2026-11-28T15:41:10.500000Z",
@@ -83,7 +83,7 @@
         },
         "progress": null,
         "detail": "11 points found",
-        "model_label": "hand tracker",
+        "model_label": "Sample hand tracker",
         "message": null
       },
       {
@@ -147,8 +147,8 @@
           "total": 12
         },
         "progress": null,
-        "detail": "sample text model wrote 12 items",
-        "model_label": "sample text model",
+        "detail": "Sample text model wrote 12 items",
+        "model_label": "Sample text model",
         "message": null
       },
       {
@@ -162,8 +162,8 @@
           "outlined": 9
         },
         "progress": null,
-        "detail": "hand tracker outlined 9 defects",
-        "model_label": "hand tracker",
+        "detail": "Sample hand tracker outlined 9 defects",
+        "model_label": "Sample hand tracker",
         "message": null
       },
       {
@@ -180,7 +180,7 @@
         },
         "progress": null,
         "detail": "11 match the photo and what was said, 1 needs a look",
-        "model_label": "sample text model",
+        "model_label": "Sample text model",
         "message": null
       },
       {
@@ -514,7 +514,7 @@
         "y2": 1920.0
       },
       "hold_s": 1.8,
-      "track_object_ids": [
+      "track_ids": [
         "a:1"
       ],
       "mean_conf": 0.86,
@@ -537,7 +537,7 @@
         "y2": 1920.0
       },
       "hold_s": 1.6,
-      "track_object_ids": [
+      "track_ids": [
         "a:2"
       ],
       "mean_conf": 0.87,
@@ -560,7 +560,7 @@
         "y2": 1920.0
       },
       "hold_s": 2.0,
-      "track_object_ids": [
+      "track_ids": [
         "a:3"
       ],
       "mean_conf": 0.88,
@@ -583,7 +583,7 @@
         "y2": 1920.0
       },
       "hold_s": 1.7,
-      "track_object_ids": [
+      "track_ids": [
         "a:4"
       ],
       "mean_conf": 0.89,
@@ -606,7 +606,7 @@
         "y2": 1920.0
       },
       "hold_s": 1.9,
-      "track_object_ids": [
+      "track_ids": [
         "a:5"
       ],
       "mean_conf": 0.9,
@@ -629,7 +629,7 @@
         "y2": 1920.0
       },
       "hold_s": 2.0,
-      "track_object_ids": [
+      "track_ids": [
         "b:1"
       ],
       "mean_conf": 0.91,
@@ -652,7 +652,7 @@
         "y2": 1920.0
       },
       "hold_s": 1.8,
-      "track_object_ids": [
+      "track_ids": [
         "b:2"
       ],
       "mean_conf": 0.92,
@@ -675,7 +675,7 @@
         "y2": 1920.0
       },
       "hold_s": 1.7,
-      "track_object_ids": [
+      "track_ids": [
         "b:3"
       ],
       "mean_conf": 0.93,
@@ -698,7 +698,7 @@
         "y2": 1920.0
       },
       "hold_s": 2.0,
-      "track_object_ids": [
+      "track_ids": [
         "b:4"
       ],
       "mean_conf": 0.94,
@@ -721,7 +721,7 @@
         "y2": 1920.0
       },
       "hold_s": 1.6,
-      "track_object_ids": [
+      "track_ids": [
         "b:5"
       ],
       "mean_conf": 0.86,
@@ -744,7 +744,7 @@
         "y2": 1920.0
       },
       "hold_s": 1.9,
-      "track_object_ids": [
+      "track_ids": [
         "b:6"
       ],
       "mean_conf": 0.87,
@@ -808,14 +808,14 @@
           "x2": 885.9,
           "y2": 1920.0
         },
-        "grounding": "track_concept",
-        "track_concept": "cabinet knob hole"
+        "grounding": "cloud_box",
+        "outline_concept": "cabinet knob hole"
       },
       "verification": {
         "consistent": true,
         "note": "Matches the photo and what was said.",
         "issues": [],
-        "provider": "cloudhost",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:42.550000Z"
       },
       "closure": {
@@ -841,7 +841,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:42.550000Z",
@@ -947,14 +947,14 @@
           "x2": 847.4,
           "y2": 1920.0
         },
-        "grounding": "track_concept",
-        "track_concept": "coffee stain"
+        "grounding": "cloud_box",
+        "outline_concept": "coffee stain"
       },
       "verification": {
         "consistent": true,
         "note": "Matches the photo and what was said.",
         "issues": [],
-        "provider": "cloudhost",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:43.700000Z"
       },
       "closure": {
@@ -980,7 +980,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:43.700000Z",
@@ -1086,14 +1086,14 @@
           "x2": 895.6,
           "y2": 1920.0
         },
-        "grounding": "track_box",
-        "track_concept": "ceiling light fixture"
+        "grounding": "cloud_box",
+        "outline_concept": "ceiling light fixture"
       },
       "verification": {
         "consistent": true,
         "note": "Matches the photo and what was said.",
         "issues": [],
-        "provider": "cloudhost",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:44.850000Z"
       },
       "closure": {
@@ -1119,7 +1119,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:44.850000Z",
@@ -1225,14 +1225,14 @@
           "x2": 887.5,
           "y2": 1920.0
         },
-        "grounding": "track_concept",
-        "track_concept": "towel bar"
+        "grounding": "cloud_box",
+        "outline_concept": "towel bar"
       },
       "verification": {
         "consistent": true,
         "note": "Matches the photo and what was said.",
         "issues": [],
-        "provider": "cloudhost",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:46Z"
       },
       "closure": {
@@ -1258,7 +1258,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:46Z",
@@ -1382,14 +1382,14 @@
           "x2": 898.2,
           "y2": 1920.0
         },
-        "grounding": "track_concept",
-        "track_concept": "toothpaste splatter"
+        "grounding": "cloud_box",
+        "outline_concept": "toothpaste splatter"
       },
       "verification": {
         "consistent": true,
         "note": "Matches the photo and what was said.",
         "issues": [],
-        "provider": "cloudhost",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:47.150000Z"
       },
       "closure": {
@@ -1415,7 +1415,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:47.150000Z",
@@ -1521,14 +1521,14 @@
           "x2": 983.9,
           "y2": 1920.0
         },
-        "grounding": "track_concept",
-        "track_concept": "door strike plate"
+        "grounding": "cloud_box",
+        "outline_concept": "door strike plate"
       },
       "verification": {
         "consistent": true,
         "note": "Matches the photo and what was said.",
         "issues": [],
-        "provider": "cloudhost",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:48.300000Z"
       },
       "closure": {
@@ -1554,7 +1554,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:48.300000Z",
@@ -1660,14 +1660,14 @@
           "x2": 847.4,
           "y2": 1920.0
         },
-        "grounding": "track_concept",
-        "track_concept": "wall scuff mark"
+        "grounding": "cloud_box",
+        "outline_concept": "wall scuff mark"
       },
       "verification": {
         "consistent": true,
         "note": "Matches the photo and what was said.",
         "issues": [],
-        "provider": "cloudhost",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:49.450000Z"
       },
       "closure": {
@@ -1693,7 +1693,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:49.450000Z",
@@ -1796,13 +1796,13 @@
         "pointing_frame": null,
         "hand_box": null,
         "grounding": "none",
-        "track_concept": "outlet cover plate"
+        "outline_concept": "outlet cover plate"
       },
       "verification": {
         "consistent": true,
         "note": "Matches the photo and what was said.",
         "issues": [],
-        "provider": "cloudhost",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:54.050000Z"
       },
       "closure": {
@@ -1828,7 +1828,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:54.050000Z",
@@ -1921,7 +1921,7 @@
           "y2": 1920.0
         },
         "grounding": "pointed_only",
-        "track_concept": "door dent"
+        "outline_concept": "door dent"
       },
       "verification": {
         "consistent": false,
@@ -1929,7 +1929,7 @@
         "issues": [
           "No dent is visible on the closet door where the inspector pointed."
         ],
-        "provider": "cloudhost",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:55.200000Z"
       },
       "closure": null,
@@ -1941,7 +1941,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:55.200000Z",
@@ -2013,14 +2013,14 @@
           "x2": 881.1,
           "y2": 1920.0
         },
-        "grounding": "track_concept",
-        "track_concept": "light switch plate"
+        "grounding": "cloud_box",
+        "outline_concept": "light switch plate"
       },
       "verification": {
         "consistent": true,
         "note": "Matches the photo and what was said.",
         "issues": [],
-        "provider": "cloudhost",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:50.600000Z"
       },
       "closure": {
@@ -2046,7 +2046,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:50.600000Z",
@@ -2161,14 +2161,14 @@
           "x2": 900.6,
           "y2": 1920.0
         },
-        "grounding": "track_box",
-        "track_concept": "window"
+        "grounding": "cloud_box",
+        "outline_concept": "window"
       },
       "verification": {
         "consistent": true,
         "note": "Matches the photo and what was said.",
         "issues": [],
-        "provider": "vendor_fallback",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:51.750000Z"
       },
       "closure": {
@@ -2194,7 +2194,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:51.750000Z",
@@ -2203,7 +2203,7 @@
           "field": null,
           "from": null,
           "to": null,
-          "note": "Matches the photo and what was said. Checked by sample text model after cloudhost timed out."
+          "note": "Matches the photo and what was said. Checked by Sample text model after a retry."
         },
         {
           "at": "2026-11-28T15:42:31.750000Z",
@@ -2280,13 +2280,13 @@
           "y2": 1920.0
         },
         "grounding": "pointed_only",
-        "track_concept": "sawdust"
+        "outline_concept": "sawdust"
       },
       "verification": {
         "consistent": true,
         "note": "Matches the photo and what was said.",
         "issues": [],
-        "provider": "cloudhost",
+        "provider": "sample",
         "checked_at": "2026-11-28T15:41:52.900000Z"
       },
       "closure": {
@@ -2312,7 +2312,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         },
         {
           "at": "2026-11-28T15:41:52.900000Z",

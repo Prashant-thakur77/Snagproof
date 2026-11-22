@@ -184,9 +184,9 @@ export default function GalleryPage() {
           <StatusPill status="open" />
           <StatusPill status="needs_review" />
           <StatusPill status="closed" />
-          <Pill>sample speech model</Pill>
-          <Pill>hand tracker</Pill>
-          <Pill>sample text model</Pill>
+          <Pill>Sample speech model</Pill>
+          <Pill>Sample hand tracker</Pill>
+          <Pill>Sample text model</Pill>
         </div>
       </Section>
 
@@ -282,7 +282,7 @@ export default function GalleryPage() {
             ]}
           />
           <div className="flex flex-col gap-2">
-            <p className="text-secondary text-pencil">sample text model, 7 of 12 written</p>
+            <p className="text-secondary text-pencil">Sample text model, 7 of 12 written</p>
             <ProgressBar value={7 / 12} label="Writing items" />
           </div>
         </div>

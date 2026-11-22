@@ -54,14 +54,14 @@
       "x2": 983.9,
       "y2": 1920.0
     },
-    "grounding": "track_concept",
-    "track_concept": "door strike plate"
+    "grounding": "cloud_box",
+    "outline_concept": "door strike plate"
   },
   "verification": {
     "consistent": true,
     "note": "Matches the photo and what was said.",
     "issues": [],
-    "provider": "cloudhost",
+    "provider": "sample",
     "checked_at": "2026-11-28T15:41:48.300000Z"
   },
   "closure": {
@@ -87,7 +87,7 @@
       "field": "status",
       "from": null,
       "to": "open",
-      "note": "Written by sample text model."
+      "note": "Written by Sample text model."
     },
     {
       "at": "2026-11-28T15:41:48.300000Z",

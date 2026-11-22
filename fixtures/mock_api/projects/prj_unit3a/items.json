@@ -57,8 +57,8 @@
           "x2": 1513.0,
           "y2": 1080.0
         },
-        "grounding": "track_concept",
-        "track_concept": "tile grout line"
+        "grounding": "cloud_box",
+        "outline_concept": "tile grout line"
       },
       "verification": null,
       "closure": null,
@@ -70,7 +70,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         }
       ],
       "dispatch": null,
@@ -133,8 +133,8 @@
           "x2": 1468.4,
           "y2": 1080.0
         },
-        "grounding": "track_concept",
-        "track_concept": "baseboard"
+        "grounding": "cloud_box",
+        "outline_concept": "baseboard"
       },
       "verification": null,
       "closure": null,
@@ -146,7 +146,7 @@
           "field": "status",
           "from": null,
           "to": "open",
-          "note": "Written by sample text model."
+          "note": "Written by Sample text model."
         }
       ],
       "dispatch": null,

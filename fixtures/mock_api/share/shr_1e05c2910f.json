@@ -49,8 +49,8 @@
       "x2": 1513.0,
       "y2": 1080.0
     },
-    "grounding": "track_concept",
-    "track_concept": "tile grout line"
+    "grounding": "cloud_box",
+    "outline_concept": "tile grout line"
   },
   "closure": null,
   "walked_at": "2026-11-29T14:40:00Z",

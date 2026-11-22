@@ -54,14 +54,14 @@
       "x2": 1463.5,
       "y2": 1080.0
     },
-    "grounding": "track_concept",
-    "track_concept": "cabinet door edge"
+    "grounding": "cloud_box",
+    "outline_concept": "cabinet door edge"
   },
   "verification": {
     "consistent": true,
     "note": "Matches the photo and what was said.",
     "issues": [],
-    "provider": "cloudhost",
+    "provider": "sample",
     "checked_at": "2026-11-29T14:53:21.900000Z"
   },
   "closure": null,
@@ -73,7 +73,7 @@
       "field": "status",
       "from": null,
       "to": "open",
-      "note": "Written by sample text model."
+      "note": "Written by Sample text model."
     },
     {
       "at": "2026-11-29T14:53:21.900000Z",

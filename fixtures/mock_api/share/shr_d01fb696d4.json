@@ -49,8 +49,8 @@
       "x2": 983.9,
       "y2": 1920.0
     },
-    "grounding": "track_concept",
-    "track_concept": "door strike plate"
+    "grounding": "cloud_box",
+    "outline_concept": "door strike plate"
   },
   "closure": {
     "rewalk_id": "wlk_2b_rewalk",

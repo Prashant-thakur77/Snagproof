@@ -7,7 +7,7 @@ export type RowStatus = 'done' | 'running' | 'pending' | 'failed';
 export interface ChecklistRow {
   key: Stage;
   title: string;
-  /** One plain line naming the model and the count ("sample speech model found 23 lines"). */
+  /** One plain line naming the model and the count ("Sample speech model found 23 lines"). */
   detail: string | null;
   status: RowStatus;
   /** 0..1 while running, when the stage reports it. */

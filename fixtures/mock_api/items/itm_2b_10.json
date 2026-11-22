@@ -50,13 +50,13 @@
       "y2": 1920.0
     },
     "grounding": "pointed_only",
-    "track_concept": "sawdust"
+    "outline_concept": "sawdust"
   },
   "verification": {
     "consistent": true,
     "note": "Matches the photo and what was said.",
     "issues": [],
-    "provider": "cloudhost",
+    "provider": "sample",
     "checked_at": "2026-11-28T15:41:52.900000Z"
   },
   "closure": {
@@ -82,7 +82,7 @@
       "field": "status",
       "from": null,
       "to": "open",
-      "note": "Written by sample text model."
+      "note": "Written by Sample text model."
     },
     {
       "at": "2026-11-28T15:41:52.900000Z",

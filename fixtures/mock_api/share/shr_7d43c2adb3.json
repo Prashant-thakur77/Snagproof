@@ -49,8 +49,8 @@
       "x2": 900.6,
       "y2": 1920.0
     },
-    "grounding": "track_box",
-    "track_concept": "window"
+    "grounding": "cloud_box",
+    "outline_concept": "window"
   },
   "closure": {
     "rewalk_id": "wlk_2b_rewalk",

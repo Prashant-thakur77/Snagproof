@@ -49,8 +49,8 @@
       "x2": 1468.4,
       "y2": 1080.0
     },
-    "grounding": "track_concept",
-    "track_concept": "baseboard"
+    "grounding": "cloud_box",
+    "outline_concept": "baseboard"
   },
   "closure": null,
   "walked_at": "2026-11-29T14:40:00Z",

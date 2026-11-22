@@ -29,8 +29,8 @@
       "duration_ms": null,
       "counts": {},
       "progress": null,
-      "detail": "sample speech model, waiting",
-      "model_label": "sample speech model",
+      "detail": "Sample speech model, waiting",
+      "model_label": "Sample speech model",
       "message": null
     },
     {
@@ -42,21 +42,21 @@
       "duration_ms": null,
       "counts": {},
       "progress": null,
-      "detail": "sample text model, waiting",
-      "model_label": "sample text model",
+      "detail": "Sample text model, waiting",
+      "model_label": "Sample text model",
       "message": null
     },
     {
       "stage": "track_hands",
-      "label": "Following your hand (hand tracker)",
+      "label": "Following your hand",
       "status": "pending",
       "started_at": null,
       "finished_at": null,
       "duration_ms": null,
       "counts": {},
       "progress": null,
-      "detail": "hand tracker, waiting",
-      "model_label": "hand tracker",
+      "detail": "Sample hand tracker, waiting",
+      "model_label": "Sample hand tracker",
       "message": null
     },
     {
@@ -107,8 +107,8 @@
       "duration_ms": null,
       "counts": {},
       "progress": null,
-      "detail": "sample text model, waiting",
-      "model_label": "sample text model",
+      "detail": "Sample text model, waiting",
+      "model_label": "Sample text model",
       "message": null
     },
     {
@@ -120,8 +120,8 @@
       "duration_ms": null,
       "counts": {},
       "progress": null,
-      "detail": "hand tracker, waiting",
-      "model_label": "hand tracker",
+      "detail": "Sample hand tracker, waiting",
+      "model_label": "Sample hand tracker",
       "message": null
     },
     {
@@ -133,8 +133,8 @@
       "duration_ms": null,
       "counts": {},
       "progress": null,
-      "detail": "sample text model, waiting",
-      "model_label": "sample text model",
+      "detail": "Sample text model, waiting",
+      "model_label": "Sample text model",
       "message": null
     },
     {

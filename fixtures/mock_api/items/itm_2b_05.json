@@ -54,14 +54,14 @@
       "x2": 898.2,
       "y2": 1920.0
     },
-    "grounding": "track_concept",
-    "track_concept": "toothpaste splatter"
+    "grounding": "cloud_box",
+    "outline_concept": "toothpaste splatter"
   },
   "verification": {
     "consistent": true,
     "note": "Matches the photo and what was said.",
     "issues": [],
-    "provider": "cloudhost",
+    "provider": "sample",
     "checked_at": "2026-11-28T15:41:47.150000Z"
   },
   "closure": {
@@ -87,7 +87,7 @@
       "field": "status",
       "from": null,
       "to": "open",
-      "note": "Written by sample text model."
+      "note": "Written by Sample text model."
     },
     {
       "at": "2026-11-28T15:41:47.150000Z",

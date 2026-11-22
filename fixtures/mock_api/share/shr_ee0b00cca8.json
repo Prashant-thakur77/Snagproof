@@ -45,7 +45,7 @@
       "y2": 1920.0
     },
     "grounding": "pointed_only",
-    "track_concept": "sawdust"
+    "outline_concept": "sawdust"
   },
   "closure": {
     "rewalk_id": "wlk_2b_rewalk",
