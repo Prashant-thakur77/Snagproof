@@ -1,0 +1,4 @@
+onlyBuiltDependencies:
+  - esbuild
+  - '@firebase/util'
+  - protobufjs
