@@ -1,0 +1,31 @@
+{
+  "parameters": {
+    "route_T1": { "defaultValue": { "value": "PREFER_ON_DEVICE" }, "valueType": "STRING", "description": "Classify a spoken sentence" },
+    "route_T2": { "defaultValue": { "value": "PREFER_ON_DEVICE" }, "valueType": "STRING", "description": "Draft a punch item" },
+    "route_T3": { "defaultValue": { "value": "ONLY_ON_DEVICE" }, "valueType": "STRING", "description": "On-device photo pre-check (flag only)" },
+    "route_T4": { "defaultValue": { "value": "ONLY_IN_CLOUD" }, "valueType": "STRING", "description": "Cloud verify against photo and quote" },
+    "route_T5": { "defaultValue": { "value": "ONLY_IN_CLOUD" }, "valueType": "STRING", "description": "Cloud defect box" },
+    "route_T6": { "defaultValue": { "value": "PREFER_ON_DEVICE" }, "valueType": "STRING", "description": "Re-walk match" },
+    "route_T7": { "defaultValue": { "value": "ONLY_IN_CLOUD" }, "valueType": "STRING", "description": "Before/after comparison" },
+    "route_T8": { "defaultValue": { "value": "ONLY_IN_CLOUD" }, "valueType": "STRING", "description": "Confirm before sign-off" },
+    "route_T9": { "defaultValue": { "value": "PREFER_ON_DEVICE" }, "valueType": "STRING", "description": "PM summary" },
+    "route_T10": { "defaultValue": { "value": "PREFER_ON_DEVICE" }, "valueType": "STRING", "description": "Trade message" },
+    "route_T11": { "defaultValue": { "value": "PREFER_ON_DEVICE" }, "valueType": "STRING", "description": "Extract items from text" },
+    "route_T12": { "defaultValue": { "value": "ONLY_IN_CLOUD" }, "valueType": "STRING", "description": "Whole-walk video sweep" },
+    "router_force_cloud": { "defaultValue": { "value": "false" }, "valueType": "BOOLEAN", "description": "A/B: send every task to the cloud" },
+    "router_force_on_device": { "defaultValue": { "value": "false" }, "valueType": "BOOLEAN", "description": "A/B: keep every task on the device" },
+    "router_battery_floor_pct": { "defaultValue": { "value": "15" }, "valueType": "NUMBER" },
+    "model_cloud_text": { "defaultValue": { "value": "gemini-3.5-flash-lite" }, "valueType": "STRING" },
+    "model_cloud_vision": { "defaultValue": { "value": "gemini-3.8-flash" }, "valueType": "STRING" },
+    "model_cloud_compare": { "defaultValue": { "value": "gemini-4-hydrogen" }, "valueType": "STRING" },
+    "model_cloud_av": { "defaultValue": { "value": "gemini-3.8-flash" }, "valueType": "STRING" },
+    "verify_auto_send_min_conf": { "defaultValue": { "value": "0.6" }, "valueType": "NUMBER" },
+    "rewalk_match_min_conf": { "defaultValue": { "value": "0.5" }, "valueType": "NUMBER" },
+    "locate_gate_max_dist_frac": { "defaultValue": { "value": "0.25" }, "valueType": "NUMBER" },
+    "locate_gate_max_area_frac": { "defaultValue": { "value": "0.4" }, "valueType": "NUMBER" },
+    "token_budget_android": { "defaultValue": { "value": "3600" }, "valueType": "NUMBER" },
+    "token_budget_ios": { "defaultValue": { "value": "3700" }, "valueType": "NUMBER" },
+    "token_budget_web": { "defaultValue": { "value": "8500" }, "valueType": "NUMBER" },
+    "kill_T12": { "defaultValue": { "value": "false" }, "valueType": "BOOLEAN" }
+  }
+}
