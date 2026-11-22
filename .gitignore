@@ -3,7 +3,7 @@
 .env.local
 
 # data and media (raw footage never goes in git)
-data/
+/data/
 footage/*
 !footage/README.md
 .verify/
@@ -19,13 +19,27 @@ __pycache__/
 # web
 node_modules/
 web/dist/
-snagproof/static/
 playwright-report/
 test-results/
+
+# android
+apps/android/local.properties
+.gradle/
+**/build/
+*.apk
+
+# firebase
+firebase-debug.log
+.firebase/
 
 # misc
 .DS_Store
 *.log
 
-# seed snapshots (scripts/seed.py --export), never committed
+# seed snapshots, never committed
 demo/*.tar.gz
+
+# local-only notes and command output
+.local/
+.design-refs/
+PLAN.md

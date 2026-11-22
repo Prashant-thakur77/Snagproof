@@ -1,69 +1,31 @@
-# Snagproof make targets. See the design spec "Stack" for the agreed entry points.
+# Snagproof make targets.
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
-WEB_EXISTS := $(wildcard web/package.json)
 
-# Fail with a readable message when a target's script has not been written yet.
-define require
-	@if [ ! -e "$(1)" ]; then echo "not implemented yet: $(1)"; exit 2; fi
-endef
-
-.PHONY: help setup dev test lint eval eval-live probe record seed build screenshots docker deploy
+.PHONY: help setup web build android test scrub deploy
 
 help:
-	@echo "targets: setup dev test lint eval eval-live probe record seed build screenshots docker deploy"
+	@echo "targets: setup web build android test scrub deploy"
 
 setup:
-	uv sync
-ifneq ($(WEB_EXISTS),)
-	pnpm -C web install
-endif
+	pnpm -C apps/web install
 
-dev:
-	$(call require,snagproof/api/app.py)
-	uv run uvicorn snagproof.api.app:app --reload --port 8000 --no-proxy-headers
-
-test:
-	SNAGPROOF_CACHE=readonly uv run pytest -q
-ifneq ($(WEB_EXISTS),)
-	pnpm -C web typecheck && pnpm -C web test
-endif
-
-lint:
-	uv run ruff check .
-
-eval:
-	$(call require,eval/run_eval.py)
-	uv run python eval/run_eval.py
-
-eval-live:
-	$(call require,eval/run_eval.py)
-	SNAGPROOF_CACHE=readwrite uv run python eval/run_eval.py --live
-
-probe:
-	$(call require,scripts/probe.py)
-	SNAGPROOF_CACHE=readwrite uv run python scripts/probe.py
-
-record:
-	$(call require,scripts/record.py)
-	uv run python scripts/record.py
-
-seed:
-	$(call require,scripts/seed.py)
-	uv run python scripts/seed.py
+web:
+	pnpm -C apps/web dev
 
 build:
-	$(call require,web/package.json)
-	pnpm -C web build
+	pnpm -C apps/web build
 
-screenshots:
-	$(call require,web/package.json)
-	pnpm -C web screenshots
+android:
+	cd apps/android && ./gradlew :app:assembleJudge
 
-docker:
-	$(call require,Dockerfile)
-	docker build -t snagproof .
+test:
+	pnpm -C apps/web test
+	uv run pytest eval/tests
+	cd apps/android && ./gradlew :app:testDebugUnitTest
+
+scrub:
+	bash scripts/scrub_check.sh
 
 deploy:
-	$(call require,deploy.toml)
-	deploy deploy
+	pnpm -C apps/web build && firebase deploy --only hosting,firestore,storage,remoteconfig
