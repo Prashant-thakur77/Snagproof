@@ -8,8 +8,8 @@
     "fps": 30,
     "frame_count": 474
   },
-  "tracker": {
-    "path": "track.mp4",
+  "tracking": {
+    "path": "tracking.mp4",
     "width": 720,
     "height": 958,
     "fps": 10,
@@ -23,8 +23,8 @@
   },
   "orientation": "portrait",
   "scale": {
-    "track_to_display_x": 1.5,
-    "track_to_display_y": 1.498956
+    "tracking_to_display_x": 1.5,
+    "tracking_to_display_y": 1.498956
   },
   "clips": [
     {
@@ -32,9 +32,9 @@
       "filename": "walk3.MOV",
       "duration_s": 15.8,
       "offset_s": 0.0,
-      "track_frame_offset": 0,
-      "track_frame_count": 158,
-      "track_part_path": "track.mp4",
+      "tracking_frame_offset": 0,
+      "tracking_frame_count": 158,
+      "tracking_part_path": "tracking.mp4",
       "display_frame_offset": 0,
       "display_frame_count": 474,
       "padded": false,
@@ -64,7 +64,7 @@
   },
   "timings_s": {
     "normalize_0": 6.259,
-    "tracker": 0.838,
+    "tracking": 0.838,
     "audio": 0.049,
     "total": 7.281
   },
