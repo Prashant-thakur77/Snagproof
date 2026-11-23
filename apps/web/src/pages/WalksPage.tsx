@@ -24,7 +24,7 @@ export default function WalksPage() {
           <EmptyState
             title="No walks yet."
             body="Point at each problem, say what’s wrong, and record the walk."
-            action={<ButtonLink to="/record">Record a walk</ButtonLink>}
+            action={<ButtonLink to="/capture">Capture a walk</ButtonLink>}
           />
         ) : (
           <ul className="flex flex-col gap-2">
