@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="snag_bg">#F6F3EE</color>
+    <color name="snag_tape">#6CB2EC</color>
+    <color name="snag_ink">#1F1C19</color>
+</resources>

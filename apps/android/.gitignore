@@ -1,0 +1,12 @@
+build/
+.gradle/
+.kotlin/
+local.properties
+build-logs/
+captures/
+.idea/
+*.iml
+.cxx/
+*.apk
+*.aab
+app/src/main/assets/hand_landmarker.task

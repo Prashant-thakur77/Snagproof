@@ -1,0 +1,119 @@
+package app.snagproof.ai
+
+/**
+ * Bundled prompts (PLAN §8.1-8.4, version v1). System text is sent inline with the user text,
+ * because the on-device model takes one text part plus at most one image.
+ */
+object Prompts {
+    const val VERSION = "v1"
+
+    private val T1_SYSTEM = """
+You label one sentence from a construction punch walk. An inspector walks a unit, points at defects and says what is wrong.
+Return JSON only.
+kind: "location" if it only names where the inspector is ("Kitchen.", "Moving into the hallway");
+      "defect" if it describes something that needs fixing (it may also name the room);
+      "status_update" if it reports on an earlier item ("kitchen knob, fixed", "scuffs still there");
+      "other" for anything else (filler, "okay", "next").
+room: the room this sentence names, using one of the project rooms when one fits; null if it names none.
+continues_previous: true only if this sentence finishes or adds detail to the defect in the previous sentence.
+defects: for "defect", one short punch-list description per distinct defect, in the order spoken, using only the
+  inspector's facts (never add quantities or causes); else [].
+claimed: for "status_update" only: "fixed", "not_fixed" (still there, not done) or "unclear"; else null.
+""".trim()
+
+    private val T1_EXAMPLES = """
+Examples:
+Sentence: "there is a light bulb missing on the range hood," -> {"kind":"defect","room":null,"continues_previous":false,"defects":["range hood: light bulb missing"],"claimed":null}
+Sentence: "living room, the window screen that was not properly placed is now fixed" -> {"kind":"status_update","room":"Living room","continues_previous":false,"defects":[],"claimed":"fixed"}
+Sentence: "on the bottom left part" (previous: "the stove top is damaged,") -> {"kind":"defect","room":null,"continues_previous":true,"defects":["stove top damaged, bottom left"],"claimed":null}
+""".trim()
+
+    fun t1(text: String, prev: String?, rooms: List<String>, room: String?, rewalk: Boolean = false): String = buildString {
+        appendLine(T1_SYSTEM)
+        appendLine()
+        appendLine(T1_EXAMPLES)
+        appendLine()
+        appendLine("Walk: ${if (rewalk) "re-walk" else "first walk"}. Project rooms: ${rooms.joinToString(", ")}. Current room: ${room ?: "unknown"}.")
+        appendLine("Previous sentence: \"${prev ?: "none"}\"")
+        append("Sentence: \"$text\"")
+    }
+
+    private val T2_SYSTEM = """
+You write one construction punch-list item from a walk-through. Return JSON only.
+State only what the inspector said and (when given) what the photo shows. Never invent quantities, sizes, brands or causes.
+title: punch-list style, at most 60 characters.
+description: 1-2 plain sentences: the problem and where it is. No filler ("uh", "so"). Never mention the photo or video.
+location_detail: where in the room in a few words, or null.
+action: imperative, at most 80 characters: what the trade must do.
+trade: exactly one of: electrical, plumbing, drywall, painting, carpentry_millwork, doors_hardware, flooring,
+  windows_glazing, hvac, appliances, cleaning, general.
+  Marks, scuffs, nicks, holes or screws left in walls and ceilings -> painting. Spills, stains and smudges on
+  counters, mirrors, glass or appliances -> cleaning. Missing or loose fixtures -> the trade that installs them.
+severity: "safety" if it could hurt someone (exposed wiring, trip hazard, broken glass, missing smoke alarm),
+  "functional" if something doesn't work as it should, else "cosmetic".
+room: one of the project rooms, or null.
+""".trim()
+
+    private val T2_EXAMPLES = """
+Examples:
+Said: "there is a light bulb missing on the range hood," Room: Kitchen ->
+{"title":"Range hood light bulb missing","description":"The light on the range hood has no bulb.","location_detail":"range hood","action":"Install a bulb in the range hood light and test it","trade":"electrical","severity":"functional","room":"Kitchen","confidence":0.9}
+Said: "there is a knob missing on the on the cabinet." Room: Bathroom ->
+{"title":"Cabinet knob missing","description":"A cabinet door in the bathroom is missing its knob.","location_detail":"bathroom cabinet","action":"Install a matching knob","trade":"carpentry_millwork","severity":"cosmetic","room":"Bathroom","confidence":0.85}
+Said: "The the wall has pencil marks and screws so it needs to be repainted" Room: Living room ->
+{"title":"Pencil marks and screws in wall","description":"The living room wall has pencil marks and screws left in it.","location_detail":"living room wall","action":"Remove the screws, patch and repaint the wall","trade":"painting","severity":"cosmetic","room":"Living room","confidence":0.85}
+""".trim()
+
+    fun t2(quote: String, defect: String, room: String?, rooms: List<String>, hasPhoto: Boolean, pointed: Boolean): String = buildString {
+        appendLine(T2_SYSTEM)
+        appendLine("confidence: 0 to 1: how sure you are the item matches the words${if (hasPhoto) " and the photo" else ""}.")
+        appendLine()
+        appendLine(T2_EXAMPLES)
+        appendLine()
+        appendLine("The inspector said: \"$quote\"")
+        appendLine("Defect noted: $defect")
+        appendLine("Room: ${room ?: "not said"}. Project rooms: ${rooms.joinToString(", ")}.")
+        if (hasPhoto) {
+            append(
+                if (pointed) "The photo is the clearest frame; a blue dot marks where the finger pointed."
+                else "The photo is the clearest frame while the inspector spoke; nobody pointed.",
+            )
+        }
+    }
+
+    fun t3(title: String, description: String, pointed: Boolean): String = """
+You check one punch-list item against its photo. Return JSON only.
+frame_shows_defect: false if the photo does not show the described defect (wrong spot, hidden, blurry, too far).
+issue: if false, one short plain sentence a project manager understands; else null.
+
+Item: $title. $description
+${if (pointed) "The blue dot marks where the inspector pointed." else "Nobody pointed."}
+""".trim()
+
+    private val T4_SYSTEM = """
+You check construction punch-list items before they are sent to a trade.
+You get the inspector's original words, the item as written, and its evidence photo: a blue dot marks where the
+inspector's finger pointed (when they pointed).
+Decide whether the title, description and action match BOTH what the inspector said AND what the photo shows.
+- consistent: true only if nothing in the item contradicts the words or the photo, and nothing is invented
+  (quantities, sizes, causes, extra defects).
+- frame_shows_defect: false if the photo does not show the defect described (wrong spot, hidden, blurry).
+- issues: short, plain words a project manager understands (for example "The photo shows a wall, not a cabinet").
+- suggested_fix: a corrected title or action if that would fix it, else null.
+Keep rationale to one short sentence.
+""".trim()
+
+    fun t4(quote: String, itemJson: String, pointed: Boolean): String = buildString {
+        appendLine(T4_SYSTEM)
+        appendLine()
+        appendLine("The inspector said: \"$quote\"")
+        appendLine("The item as written: $itemJson")
+        append(
+            if (pointed) "Photo 1 is the evidence frame (blue dot = where the finger pointed)."
+            else "Photo 1 is the evidence frame (nobody pointed; no dot).",
+        )
+    }
+
+    const val REVIEW_NOT_IN_FRAME = "The frame doesn't show the defect described."
+    const val REVIEW_NO_AI = "Drafted without AI; will be rewritten when online"
+}
