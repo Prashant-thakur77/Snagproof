@@ -76,6 +76,10 @@ describe('Smart Router', () => {
     expect(d).toMatchObject({ mode: InferenceMode.PREFER_IN_CLOUD, reason: 'MODEL_BUSY' });
   });
 
+  it('skips an on-device-only check when there is no on-device model', () => {
+    expect(route({ ...base, task: 'T3', model: 'unavailable' }).action).toBe('skip');
+  });
+
   it('sends photos to the cloud on iOS', () => {
     expect(route({ ...base, platform: 'ios' }).mode).toBe(InferenceMode.ONLY_IN_CLOUD);
   });

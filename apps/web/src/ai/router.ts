@@ -160,7 +160,10 @@ export function route(input: RouteInput): RouteDecision {
     return { action: 'call', mode: InferenceMode.PREFER_IN_CLOUD, reason: 'SAVING_BATTERY', explain: 'Saving battery: sent to the cloud' };
   }
 
-  // 9. Remote Config default for this task.
+  // 9. Remote Config default for this task. An on-device-only task with no on-device model is skipped.
+  if (configured === InferenceMode.ONLY_ON_DEVICE && !modelReady(input.model)) {
+    return { action: RULE_TASKS.includes(input.task) ? 'fallback_rules' : 'skip', reason: 'DEFAULT', explain: 'Runs only on the device, and this device has no on-device model' };
+  }
   const explain =
     configured === InferenceMode.ONLY_ON_DEVICE || configured === InferenceMode.PREFER_ON_DEVICE
       ? modelReady(input.model)
