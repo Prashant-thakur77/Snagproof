@@ -1,0 +1,842 @@
+{
+ "mode": "rules",
+ "nano": "unavailable",
+ "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "startedAt": "2026-11-30T14:54:35.060Z",
+ "records": [
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 0,
+   "t": 0.46,
+   "text": "kitchen,",
+   "output": {
+    "kind": "location",
+    "room": "Kitchen",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 1,
+   "t": 4.78,
+   "text": "there are coffee stains stains on the right side of the counter,",
+   "output": {
+    "kind": "defect",
+    "room": null,
+    "continues_previous": false,
+    "defects": [
+     "there are coffee stains stains on the right side of the counter"
+    ],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 1,
+   "t": 4.78,
+   "text": "there are coffee stains stains on the right side of the counter,",
+   "output": {
+    "title": "there are coffee stains stains on the right side of the coun",
+    "description": "there are coffee stains stains on the right side of the counter,",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "general",
+    "severity": "cosmetic",
+    "room": "Kitchen",
+    "confidence": 0.3
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 2,
+   "t": 12.54,
+   "text": "there is a light bulb missing on the range hood,",
+   "output": {
+    "kind": "defect",
+    "room": null,
+    "continues_previous": false,
+    "defects": [
+     "there is a light bulb missing on the range hood"
+    ],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 2,
+   "t": 12.54,
+   "text": "there is a light bulb missing on the range hood,",
+   "output": {
+    "title": "there is a light bulb missing on the range hood",
+    "description": "there is a light bulb missing on the range hood,",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "general",
+    "severity": "cosmetic",
+    "room": "Kitchen",
+    "confidence": 0.3
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 3,
+   "t": 19.42,
+   "text": "the stove top is damaged,",
+   "output": {
+    "kind": "defect",
+    "room": null,
+    "continues_previous": false,
+    "defects": [
+     "the stove top is damaged"
+    ],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 3,
+   "t": 19.42,
+   "text": "the stove top is damaged,",
+   "output": {
+    "title": "the stove top is damaged",
+    "description": "the stove top is damaged,",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "general",
+    "severity": "cosmetic",
+    "room": "Kitchen",
+    "confidence": 0.3
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 4,
+   "t": 23.42,
+   "text": "on the bottom left part",
+   "output": {
+    "kind": "other",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 5,
+   "t": 28.94,
+   "text": "this light switch is missing a screw.",
+   "output": {
+    "kind": "defect",
+    "room": null,
+    "continues_previous": false,
+    "defects": [
+     "this light switch is missing a screw"
+    ],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 5,
+   "t": 28.94,
+   "text": "this light switch is missing a screw.",
+   "output": {
+    "title": "this light switch is missing a screw",
+    "description": "this light switch is missing a screw.",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "general",
+    "severity": "cosmetic",
+    "room": "Kitchen",
+    "confidence": 0.3
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 6,
+   "t": 35.82,
+   "text": "bathroom, there is toothpaste smudged on the mirror.",
+   "output": {
+    "kind": "defect",
+    "room": "Bathroom",
+    "continues_previous": false,
+    "defects": [
+     "bathroom, there is toothpaste smudged on the mirror"
+    ],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 6,
+   "t": 35.82,
+   "text": "bathroom, there is toothpaste smudged on the mirror.",
+   "output": {
+    "title": "bathroom, there is toothpaste smudged on the mirror",
+    "description": "bathroom, there is toothpaste smudged on the mirror.",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "general",
+    "severity": "cosmetic",
+    "room": "Bathroom",
+    "confidence": 0.3
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 7,
+   "t": 42.94,
+   "text": "there is a knob missing on the on the cabinet.",
+   "output": {
+    "kind": "defect",
+    "room": null,
+    "continues_previous": false,
+    "defects": [
+     "there is a knob missing on the on the cabinet"
+    ],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 7,
+   "t": 42.94,
+   "text": "there is a knob missing on the on the cabinet.",
+   "output": {
+    "title": "there is a knob missing on the on the cabinet",
+    "description": "there is a knob missing on the on the cabinet.",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "general",
+    "severity": "cosmetic",
+    "room": "Bathroom",
+    "confidence": 0.3
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 8,
+   "t": 49.34,
+   "text": "living room, there is a fire alarm missing on the ceiling.",
+   "output": {
+    "kind": "defect",
+    "room": "Living room",
+    "continues_previous": false,
+    "defects": [
+     "living room, there is a fire alarm missing on the ceiling"
+    ],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 8,
+   "t": 49.34,
+   "text": "living room, there is a fire alarm missing on the ceiling.",
+   "output": {
+    "title": "living room, there is a fire alarm missing on the ceiling",
+    "description": "living room, there is a fire alarm missing on the ceiling.",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "general",
+    "severity": "cosmetic",
+    "room": "Living room",
+    "confidence": 0.3
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 9,
+   "t": 55.66,
+   "text": "and that's a fire hazard.",
+   "output": {
+    "kind": "other",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 10,
+   "t": 59.26,
+   "text": "the window screen is not attached properly.",
+   "output": {
+    "kind": "other",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 11,
+   "t": 63.9,
+   "text": "so it needs to be attached.",
+   "output": {
+    "kind": "defect",
+    "room": null,
+    "continues_previous": false,
+    "defects": [
+     "so it needs to be attached"
+    ],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 11,
+   "t": 63.9,
+   "text": "so it needs to be attached.",
+   "output": {
+    "title": "so it needs to be attached",
+    "description": "so it needs to be attached.",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "general",
+    "severity": "cosmetic",
+    "room": "Living room",
+    "confidence": 0.3
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 12,
+   "t": 68.7,
+   "text": "The the wall has pencil marks and screws so it needs to be repainted",
+   "output": {
+    "kind": "defect",
+    "room": null,
+    "continues_previous": false,
+    "defects": [
+     "The the wall has pencil marks and screws so it needs to be repainted"
+    ],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 12,
+   "t": 68.7,
+   "text": "The the wall has pencil marks and screws so it needs to be repainted",
+   "output": {
+    "title": "The the wall has pencil marks and screws so it needs to be r",
+    "description": "The the wall has pencil marks and screws so it needs to be repainted",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "general",
+    "severity": "cosmetic",
+    "room": "Living room",
+    "confidence": 0.3
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 13,
+   "t": 79.5,
+   "text": "bedroom the wall has a a small nick so that may need to be repainted",
+   "output": {
+    "kind": "defect",
+    "room": "Bedroom",
+    "continues_previous": false,
+    "defects": [
+     "bedroom the wall has a a small nick so that may need to be repainted"
+    ],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 13,
+   "t": 79.5,
+   "text": "bedroom the wall has a a small nick so that may need to be repainted",
+   "output": {
+    "title": "bedroom the wall has a a small nick so that may need to be r",
+    "description": "bedroom the wall has a a small nick so that may need to be repainted",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "general",
+    "severity": "cosmetic",
+    "room": "Bedroom",
+    "confidence": 0.3
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 14,
+   "t": 88.46,
+   "text": "The hallway the outlet cover is not tightened and it's twisted.",
+   "output": {
+    "kind": "other",
+    "room": "Hallway",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 15,
+   "t": 96.7,
+   "text": "And there are pencil marks on the wall as well that need to be removed.",
+   "output": {
+    "kind": "defect",
+    "room": null,
+    "continues_previous": false,
+    "defects": [
+     "And there are pencil marks on the wall as well that need to be removed"
+    ],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 15,
+   "t": 96.7,
+   "text": "And there are pencil marks on the wall as well that need to be removed.",
+   "output": {
+    "title": "And there are pencil marks on the wall as well that need to ",
+    "description": "And there are pencil marks on the wall as well that need to be removed.",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "general",
+    "severity": "cosmetic",
+    "room": "Hallway",
+    "confidence": 0.3
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 0,
+   "t": 1.18,
+   "text": "kitchen the coffee stain is cleaned up and fixed",
+   "output": {
+    "kind": "status_update",
+    "room": "Kitchen",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 1,
+   "t": 8.54,
+   "text": "the light bulb that was missing on the range hood is fixed",
+   "output": {
+    "kind": "status_update",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 2,
+   "t": 15.18,
+   "text": "The damaged stove top is fixed",
+   "output": {
+    "kind": "status_update",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 3,
+   "t": 20.54,
+   "text": "and the screw that was missing on the light switch is fixed.",
+   "output": {
+    "kind": "status_update",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 4,
+   "t": 28.14,
+   "text": "Bathroom the toothpaste smudge on the mirror is fixed.",
+   "output": {
+    "kind": "status_update",
+    "room": "Bathroom",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 5,
+   "t": 34.46,
+   "text": "the doorknob that was missing on the cabinet is fixed",
+   "output": {
+    "kind": "status_update",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 6,
+   "t": 39.9,
+   "text": "living room the fire alarm that was missing is now fixed",
+   "output": {
+    "kind": "status_update",
+    "room": "Living room",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 7,
+   "t": 46.38,
+   "text": "the window screen that was not properly placed is now fixed",
+   "output": {
+    "kind": "status_update",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 8,
+   "t": 53.02,
+   "text": "the pencil marks and screws on the wall are still there.",
+   "output": {
+    "kind": "status_update",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "not_fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 9,
+   "t": 60.78,
+   "text": "bedroom the nick on the wall is still there.",
+   "output": {
+    "kind": "status_update",
+    "room": "Bedroom",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "not_fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 10,
+   "t": 68.22,
+   "text": "hallway the outlet that was loose and crooked is fixed.",
+   "output": {
+    "kind": "status_update",
+    "room": "Hallway",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 11,
+   "t": 74.78,
+   "text": "and the pencil marks on the wall is fixed.",
+   "output": {
+    "kind": "status_update",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk3",
+   "task": "T1",
+   "turn_idx": 0,
+   "t": 0.46,
+   "text": "laundry room there is mold in the detergent compartment",
+   "output": {
+    "kind": "other",
+    "room": "Laundry room",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk3",
+   "task": "T1",
+   "turn_idx": 1,
+   "t": 9.66,
+   "text": "And there is spilled detergent on the laundry machine",
+   "output": {
+    "kind": "other",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  }
+ ]
+}

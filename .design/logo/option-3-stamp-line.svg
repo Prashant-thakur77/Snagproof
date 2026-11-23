@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Snagproof">
+  <rect x="14" y="14" width="92" height="92" rx="6" fill="none" stroke="#1F1C19" stroke-width="7"/>
+  <rect x="24" y="24" width="72" height="72" rx="2" fill="none" stroke="#1F1C19" stroke-width="2"/>
+  <line x1="4" y1="70" x2="116" y2="62" stroke="#37AAE3" stroke-width="5" stroke-linecap="round"/>
+  <path d="M74 36c-6-6-24-6-28 3c-5 11 30 12 26 26c-3 11-24 11-30 3" fill="none" stroke="#1F1C19" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="84" cy="84" r="6" fill="#D23E47"/>
+</svg>

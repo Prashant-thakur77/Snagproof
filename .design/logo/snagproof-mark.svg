@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 92" role="img" aria-label="Snagproof" color="#1F1C19">
+  <g fill="none" stroke="currentColor"><rect x="8" y="64" width="14" height="20" fill="currentColor" stroke="none"/><rect x="30" y="48.5" width="11" height="33" stroke-width="5"/><rect x="49" y="32.5" width="11" height="49" stroke-width="5"/></g><g transform="rotate(-6 80 46)"><path d="M68 10L71.5 6.5L75 9.5L79 5.5L83 9L87 6L90 9L92 7.5V82.5L88.5 85.5L85 82.5L81 86L77 82.5L73 85.5L70 83L68 84.5Z" fill="var(--tape, #6CB2EC)"/><path d="M73 50L79.5 56.5L89.5 41" fill="none" stroke="var(--tab-ink, #1F1C19)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
