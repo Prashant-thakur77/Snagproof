@@ -6,10 +6,10 @@ import { cx } from '../lib/cx';
 export type InferenceKind = 'on_device' | 'in_cloud' | 'queued' | 'rules' | 'running' | 'skipped';
 
 const STYLE: Record<InferenceKind, { label: string; cls: string; Icon: typeof Cpu }> = {
-  on_device: { label: 'On device', cls: 'bg-[#E6F4EC] text-[#1F7A50] border-[#BFE3CF]', Icon: Cpu },
-  in_cloud: { label: 'Cloud', cls: 'bg-tape-tint text-tape-ink border-[#C7DDF5]', Icon: Cloud },
-  queued: { label: 'Waiting for signal', cls: 'bg-hold-card text-hold-ink border-hold-border', Icon: CloudOff },
-  rules: { label: 'Rules, no AI', cls: 'bg-track text-pencil border-hairline', Icon: ListChecks },
+  on_device: { label: 'On device', cls: 'bg-[#CFF846] text-[#3B5700] border-[#B5DE2C]', Icon: Cpu },
+  in_cloud: { label: 'Cloud', cls: 'bg-[#D9EAFF] text-[#1E4798] border-[#B9D4F7]', Icon: Cloud },
+  queued: { label: 'Waiting for signal', cls: 'bg-[#DFDEDB] text-[#4F4D47] border-dashed border-[#8C8983]', Icon: CloudOff },
+  rules: { label: 'Rules, no AI', cls: 'bg-[#EBCFAD] text-[#6A4723] border-[#D9B78E]', Icon: ListChecks },
   running: { label: 'Working', cls: 'bg-sheet text-pencil border-hairline', Icon: Loader2 },
   skipped: { label: 'Skipped', cls: 'bg-track text-pencil border-hairline', Icon: ListChecks },
 };
