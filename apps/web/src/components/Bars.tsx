@@ -167,9 +167,9 @@ function RecordGlyph() {
 }
 
 const TABS = [
-  { to: '/', label: 'Punch list', icon: ListChecks, match: (p: string) => p === '/' || p.startsWith('/items') },
+  { to: '/app', label: 'Punch list', icon: ListChecks, match: (p: string) => p === '/app' || p.startsWith('/items') },
   { to: '/walks', label: 'Walks', icon: Video, match: (p: string) => p.startsWith('/walks') },
-  { to: '/record', label: 'Record', icon: null, match: (p: string) => p.startsWith('/record') },
+  { to: '/capture', label: 'Capture', icon: null, match: (p: string) => p.startsWith('/capture') || p.startsWith('/record') },
   { to: '/trades', label: 'Trades', icon: HardHat, match: (p: string) => p.startsWith('/trades') },
 ] as const;
 

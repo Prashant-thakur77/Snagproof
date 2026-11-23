@@ -73,7 +73,7 @@ export function mockApiPlugin(dataMode: string): Plugin {
       isBuild = config.command === 'build' && !process.env.VITEST;
     },
     closeBundle() {
-      if (!isBuild || dataMode !== 'mock') return;
+      if (!isBuild || (dataMode !== 'mock' && dataMode !== 'firebase')) return;
       if (!existsSync(FIXTURES_DIR)) {
         this.warn(`fixtures not found at ${FIXTURES_DIR}; the mock build has no data`);
         return;

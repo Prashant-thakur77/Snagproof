@@ -3,16 +3,23 @@
 // directly, so a live build drops the mock adapter and its /mock-api/ paths entirely.
 import type { Api } from './api';
 import { liveApi } from './live';
+import { createFirebaseApi } from './firebase';
 import { createMockApi, settingsFromLocation, type MockControl } from './mock';
 
-export type DataMode = 'mock' | 'live';
+export type DataMode = 'mock' | 'live' | 'firebase';
 
-export const DATA_MODE: DataMode = import.meta.env.VITE_DATA === 'mock' ? 'mock' : 'live';
+export const DATA_MODE: DataMode =
+  import.meta.env.VITE_DATA === 'mock' ? 'mock' : import.meta.env.VITE_DATA === 'live' ? 'live' : 'firebase';
 
 let mockControl: MockControl | null = null;
 
 function makeApi(): Api {
-  if (import.meta.env.VITE_DATA !== 'mock') return liveApi;
+  if (import.meta.env.VITE_DATA === 'live') return liveApi;
+  if (import.meta.env.VITE_DATA !== 'mock') {
+    // Real projects from Firestore, plus the bundled sample project.
+    const { api: sample } = createMockApi(undefined, { latencyMs: 0 });
+    return createFirebaseApi(sample);
+  }
   const { api, control } = createMockApi(undefined, { latencyMs: 0, ...settingsFromLocation() });
   mockControl = control;
   if (typeof window !== 'undefined') {

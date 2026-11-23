@@ -320,7 +320,7 @@ export function ProcessingBody({
               See what was signed off
             </ButtonLink>
           ) : (
-            <ButtonLink to="/" size="lg" block onClick={() => walkProjectId && setProjectId(walkProjectId)}>
+            <ButtonLink to="/app" size="lg" block onClick={() => walkProjectId && setProjectId(walkProjectId)}>
               Open punch list
             </ButtonLink>
           )}

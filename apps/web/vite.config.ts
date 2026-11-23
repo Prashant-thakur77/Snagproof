@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
   // Live by default: `pnpm build` and `pnpm dev` talk to the API. Mocks are for tests
   // (vitest forces them) and screenshots (screenshots/run.ts sets VITE_DATA=mock); `VITE_DATA=mock pnpm dev`
   // works offline.
-  const dataMode = process.env.VITEST ? 'mock' : (process.env.VITE_DATA ?? env.VITE_DATA ?? 'live');
+  const dataMode = process.env.VITEST ? 'mock' : (process.env.VITE_DATA ?? env.VITE_DATA ?? 'firebase');
   return {
     base: '/',
     plugins: [react(), tailwindcss(), mockApiPlugin(dataMode)],

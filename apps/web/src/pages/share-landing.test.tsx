@@ -25,7 +25,7 @@ describe('public share page', () => {
     expect(screen.getByText('Safety', { selector: 'span' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Sign off|More actions|Edit/ })).toBeNull();
     expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Open in Snagproof' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Open in Snagproof' })).toHaveAttribute('href', '/app');
   });
 
   it('says plainly when a link no longer opens an item', async () => {

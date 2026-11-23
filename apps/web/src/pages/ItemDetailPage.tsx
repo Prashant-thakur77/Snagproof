@@ -35,7 +35,7 @@ import { ErrorState } from './common';
 export default function ItemDetailPage() {
   const { id } = useParams();
   const location = useLocation();
-  const backTo = (location.state as { from?: string } | null)?.from ?? '/';
+  const backTo = (location.state as { from?: string } | null)?.from ?? '/app';
   const item = useItem(id);
   const [sheet, setSheet] = useState<ItemSheet>(null);
 

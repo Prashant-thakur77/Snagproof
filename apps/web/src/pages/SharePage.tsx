@@ -126,7 +126,7 @@ export function ShareBody({ s }: { s: ShareItemOut }) {
           ]}
         />
         <p className="mt-6 text-center">
-          <Link to="/" className="inline-flex min-h-11 items-center text-body text-tape-ink underline">
+          <Link to="/app" className="inline-flex min-h-11 items-center text-body text-tape-ink underline">
             Open in Snagproof
           </Link>
         </p>

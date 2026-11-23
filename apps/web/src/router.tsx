@@ -1,7 +1,6 @@
 // Every screen in DESIGN.md has a route here. Pages under TabLayout get the bottom tab bar;
 // item detail has its own bottom action bar; share and landing stand alone.
-import { Navigate, Outlet, ScrollRestoration, type RouteObject } from 'react-router';
-import { inFrame, isWide, landingSeen } from './features/landing/landing';
+import { Outlet, ScrollRestoration, type RouteObject } from 'react-router';
 import { TabBar } from './components';
 import GalleryPage from './pages/GalleryPage';
 import ItemDetailPage from './pages/ItemDetailPage';
@@ -16,6 +15,8 @@ import RewalkPage from './pages/RewalkPage';
 import WalksPage from './pages/WalksPage';
 import { EmptyState, ButtonLink } from './components';
 import AiCheckPage from './pages/AiCheckPage';
+import CapturePage from './pages/CapturePage';
+import { siteRoutes } from './site/routes';
 
 /** Desktop (>= 768 px): the app in a centered 440 px column on Primer with hairline edges. */
 function AppColumn() {
@@ -27,11 +28,6 @@ function AppColumn() {
   );
 }
 
-/** "/" is the punch list; a desktop visitor's first visit goes to the landing page instead (DESIGN.md). */
-function Home() {
-  if (isWide(1024) && !inFrame() && !landingSeen()) return <Navigate to="/landing" replace />;
-  return <PunchListPage />;
-}
 
 function TabLayout() {
   return (
@@ -50,7 +46,7 @@ function NotFound() {
       className="pt-24"
       title="There’s no screen here."
       body="The link may be old. The punch list has everything that’s still open."
-      action={<ButtonLink to="/">Open the punch list</ButtonLink>}
+      action={<ButtonLink to="/app">Open the punch list</ButtonLink>}
     />
   );
 }
@@ -58,13 +54,15 @@ function NotFound() {
 export const routes: RouteObject[] = [
   { path: '/landing', element: <LandingPage /> },
   { path: '/check', element: <AiCheckPage /> },
+  { path: '/capture', element: <CapturePage /> },
+  ...siteRoutes,
   {
     element: <AppColumn />,
     children: [
       {
         element: <TabLayout />,
         children: [
-          { path: '/', element: <Home /> },
+          { path: '/app', element: <PunchListPage /> },
           { path: '/walks', element: <WalksPage /> },
           { path: '/walks/:id', element: <WalkDetailPage /> },
           { path: '/walks/:id/rewalk', element: <RewalkPage /> },
@@ -77,8 +75,6 @@ export const routes: RouteObject[] = [
       { path: '/items/:id', element: <ItemDetailPage /> },
       { path: '/share/item/:token', element: <SharePage /> },
       { path: '/dev/components', element: <GalleryPage /> },
-      // manifest start_url (DESIGN.md "PWA")
-      { path: '/app', element: <Navigate to="/" replace /> },
       { path: '*', element: <NotFound /> },
     ],
   },
