@@ -1,0 +1,543 @@
+{
+ "version": 1,
+ "walks": [
+  {
+   "walk": "walk1",
+   "kind": "initial",
+   "rooms": [
+    "Kitchen",
+    "Bathroom",
+    "Bedroom",
+    "Hallway",
+    "Living room"
+   ],
+   "turns": [
+    {
+     "idx": 0,
+     "start_s": 0.46,
+     "end_s": 4.22,
+     "text": "kitchen,"
+    },
+    {
+     "idx": 1,
+     "start_s": 4.78,
+     "end_s": 10.38,
+     "text": "there are coffee stains stains on the right side of the counter,"
+    },
+    {
+     "idx": 2,
+     "start_s": 12.54,
+     "end_s": 16.54,
+     "text": "there is a light bulb missing on the range hood,"
+    },
+    {
+     "idx": 3,
+     "start_s": 19.42,
+     "end_s": 22.78,
+     "text": "the stove top is damaged,"
+    },
+    {
+     "idx": 4,
+     "start_s": 23.42,
+     "end_s": 26.46,
+     "text": "on the bottom left part"
+    },
+    {
+     "idx": 5,
+     "start_s": 28.94,
+     "end_s": 32.62,
+     "text": "this light switch is missing a screw."
+    },
+    {
+     "idx": 6,
+     "start_s": 35.82,
+     "end_s": 41.18,
+     "text": "bathroom, there is toothpaste smudged on the mirror."
+    },
+    {
+     "idx": 7,
+     "start_s": 42.94,
+     "end_s": 47.74,
+     "text": "there is a knob missing on the on the cabinet."
+    },
+    {
+     "idx": 8,
+     "start_s": 49.34,
+     "end_s": 55.1,
+     "text": "living room, there is a fire alarm missing on the ceiling."
+    },
+    {
+     "idx": 9,
+     "start_s": 55.66,
+     "end_s": 57.26,
+     "text": "and that's a fire hazard."
+    },
+    {
+     "idx": 10,
+     "start_s": 59.26,
+     "end_s": 63.5,
+     "text": "the window screen is not attached properly."
+    },
+    {
+     "idx": 11,
+     "start_s": 63.9,
+     "end_s": 65.98,
+     "text": "so it needs to be attached."
+    },
+    {
+     "idx": 12,
+     "start_s": 68.7,
+     "end_s": 76.62,
+     "text": "The the wall has pencil marks and screws so it needs to be repainted"
+    },
+    {
+     "idx": 13,
+     "start_s": 79.5,
+     "end_s": 86.62,
+     "text": "bedroom the wall has a a small nick so that may need to be repainted"
+    },
+    {
+     "idx": 14,
+     "start_s": 88.46,
+     "end_s": 95.18,
+     "text": "The hallway the outlet cover is not tightened and it's twisted."
+    },
+    {
+     "idx": 15,
+     "start_s": 96.7,
+     "end_s": 103.34,
+     "text": "And there are pencil marks on the wall as well that need to be removed."
+    }
+   ],
+   "labels": [
+    {
+     "item_no": 1,
+     "room": "Kitchen",
+     "description": "Coffee stains on the right side of the counter",
+     "trade": "cleaning",
+     "severity": "cosmetic",
+     "t": 5.0,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 2,
+     "room": "Kitchen",
+     "description": "Light bulb missing on the range hood",
+     "trade": "electrical",
+     "severity": "functional",
+     "t": 13.0,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 3,
+     "room": "Kitchen",
+     "description": "Stovetop damaged on the bottom-left",
+     "trade": "appliances",
+     "severity": "functional",
+     "t": 20.0,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 4,
+     "room": "Kitchen",
+     "description": "Light switch missing a screw",
+     "trade": "electrical",
+     "severity": "cosmetic",
+     "t": 30.0,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 5,
+     "room": "Bathroom",
+     "description": "Toothpaste smudged on the mirror",
+     "trade": "cleaning",
+     "severity": "cosmetic",
+     "t": 38.6,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 6,
+     "room": "Bathroom",
+     "description": "Knob missing on cabinet",
+     "trade": "carpentry_millwork",
+     "severity": "cosmetic",
+     "t": 42.6,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 7,
+     "room": "Living room",
+     "description": "Fire alarm missing on roof",
+     "trade": "electrical",
+     "severity": "safety",
+     "t": 52.1,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 8,
+     "room": "Living room",
+     "description": "Window screen not placed correctly",
+     "trade": "windows_glazing",
+     "severity": "functional",
+     "t": 60.1,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 9,
+     "room": "Living room",
+     "description": "Wall has pencil marks and screws in it",
+     "trade": "painting",
+     "severity": "cosmetic",
+     "t": 72.1,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 10,
+     "room": "Bedroom",
+     "description": "Wall has a nick on it",
+     "trade": "painting",
+     "severity": "cosmetic",
+     "t": 82.1,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 11,
+     "room": "Hallway",
+     "description": "Outlet loose and crooked",
+     "trade": "electrical",
+     "severity": "safety",
+     "t": 91.3,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 12,
+     "room": "Hallway",
+     "description": "Pencil marks on the wall",
+     "trade": "painting",
+     "severity": "cosmetic",
+     "t": 97.3,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "dev"
+    }
+   ]
+  },
+  {
+   "walk": "walk2",
+   "kind": "rewalk",
+   "rooms": [
+    "Kitchen",
+    "Bathroom",
+    "Bedroom",
+    "Hallway",
+    "Living room"
+   ],
+   "turns": [
+    {
+     "idx": 0,
+     "start_s": 1.18,
+     "end_s": 7.34,
+     "text": "kitchen the coffee stain is cleaned up and fixed"
+    },
+    {
+     "idx": 1,
+     "start_s": 8.54,
+     "end_s": 13.5,
+     "text": "the light bulb that was missing on the range hood is fixed"
+    },
+    {
+     "idx": 2,
+     "start_s": 15.18,
+     "end_s": 18.7,
+     "text": "The damaged stove top is fixed"
+    },
+    {
+     "idx": 3,
+     "start_s": 20.54,
+     "end_s": 25.66,
+     "text": "and the screw that was missing on the light switch is fixed."
+    },
+    {
+     "idx": 4,
+     "start_s": 28.14,
+     "end_s": 33.42,
+     "text": "Bathroom the toothpaste smudge on the mirror is fixed."
+    },
+    {
+     "idx": 5,
+     "start_s": 34.46,
+     "end_s": 38.78,
+     "text": "the doorknob that was missing on the cabinet is fixed"
+    },
+    {
+     "idx": 6,
+     "start_s": 39.9,
+     "end_s": 44.54,
+     "text": "living room the fire alarm that was missing is now fixed"
+    },
+    {
+     "idx": 7,
+     "start_s": 46.38,
+     "end_s": 51.42,
+     "text": "the window screen that was not properly placed is now fixed"
+    },
+    {
+     "idx": 8,
+     "start_s": 53.02,
+     "end_s": 58.38,
+     "text": "the pencil marks and screws on the wall are still there."
+    },
+    {
+     "idx": 9,
+     "start_s": 60.78,
+     "end_s": 65.58,
+     "text": "bedroom the nick on the wall is still there."
+    },
+    {
+     "idx": 10,
+     "start_s": 68.22,
+     "end_s": 73.82,
+     "text": "hallway the outlet that was loose and crooked is fixed."
+    },
+    {
+     "idx": 11,
+     "start_s": 74.78,
+     "end_s": 78.38,
+     "text": "and the pencil marks on the wall is fixed."
+    }
+   ],
+   "labels": [
+    {
+     "item_no": 1,
+     "room": "Kitchen",
+     "description": "Coffee stains on the right side of the counter",
+     "trade": "cleaning",
+     "severity": "cosmetic",
+     "t": 4.0,
+     "claimed_fixed": true,
+     "fixed": true,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 2,
+     "room": "Kitchen",
+     "description": "Light bulb missing on the range hood",
+     "trade": "electrical",
+     "severity": "functional",
+     "t": 9.0,
+     "claimed_fixed": true,
+     "fixed": true,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 3,
+     "room": "Kitchen",
+     "description": "Stovetop damaged on the bottom-left",
+     "trade": "appliances",
+     "severity": "functional",
+     "t": 16.0,
+     "claimed_fixed": true,
+     "fixed": false,
+     "planted": true,
+     "split": "dev"
+    },
+    {
+     "item_no": 4,
+     "room": "Kitchen",
+     "description": "Light switch missing a screw",
+     "trade": "electrical",
+     "severity": "cosmetic",
+     "t": 22.0,
+     "claimed_fixed": true,
+     "fixed": true,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 5,
+     "room": "Bathroom",
+     "description": "Toothpaste smudged on the mirror",
+     "trade": "cleaning",
+     "severity": "cosmetic",
+     "t": 29.8,
+     "claimed_fixed": true,
+     "fixed": true,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 6,
+     "room": "Bathroom",
+     "description": "Knob missing on cabinet",
+     "trade": "carpentry_millwork",
+     "severity": "cosmetic",
+     "t": 34.8,
+     "claimed_fixed": true,
+     "fixed": true,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 7,
+     "room": "Living room",
+     "description": "Fire alarm missing on roof",
+     "trade": "electrical",
+     "severity": "safety",
+     "t": 41.7,
+     "claimed_fixed": true,
+     "fixed": true,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 8,
+     "room": "Living room",
+     "description": "Window screen not placed correctly",
+     "trade": "windows_glazing",
+     "severity": "functional",
+     "t": 46.7,
+     "claimed_fixed": true,
+     "fixed": true,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 9,
+     "room": "Living room",
+     "description": "Wall has pencil marks and screws in it",
+     "trade": "painting",
+     "severity": "cosmetic",
+     "t": 53.7,
+     "claimed_fixed": false,
+     "fixed": false,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 10,
+     "room": "Bedroom",
+     "description": "Wall has a nick on it",
+     "trade": "painting",
+     "severity": "cosmetic",
+     "t": 63.5,
+     "claimed_fixed": false,
+     "fixed": false,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 11,
+     "room": "Hallway",
+     "description": "Outlet loose and crooked",
+     "trade": "electrical",
+     "severity": "safety",
+     "t": 70.0,
+     "claimed_fixed": true,
+     "fixed": true,
+     "planted": false,
+     "split": "dev"
+    },
+    {
+     "item_no": 12,
+     "room": "Hallway",
+     "description": "Pencil marks on the wall",
+     "trade": "painting",
+     "severity": "cosmetic",
+     "t": 75.0,
+     "claimed_fixed": true,
+     "fixed": false,
+     "planted": true,
+     "split": "dev"
+    }
+   ]
+  },
+  {
+   "walk": "walk3",
+   "kind": "initial",
+   "rooms": [
+    "Kitchen",
+    "Bathroom",
+    "Bedroom",
+    "Hallway",
+    "Living room",
+    "Laundry room"
+   ],
+   "turns": [
+    {
+     "idx": 0,
+     "start_s": 0.46,
+     "end_s": 6.3,
+     "text": "laundry room there is mold in the detergent compartment"
+    },
+    {
+     "idx": 1,
+     "start_s": 9.66,
+     "end_s": 13.98,
+     "text": "And there is spilled detergent on the laundry machine"
+    }
+   ],
+   "labels": [
+    {
+     "item_no": 13,
+     "room": "Laundry room",
+     "description": "Mold in the detergent compartment",
+     "trade": "cleaning",
+     "severity": "functional",
+     "t": 3.0,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "holdout"
+    },
+    {
+     "item_no": 14,
+     "room": "Laundry room",
+     "description": "Spilled detergent on laundry machine",
+     "trade": "cleaning",
+     "severity": "cosmetic",
+     "t": 10.0,
+     "claimed_fixed": null,
+     "fixed": null,
+     "planted": false,
+     "split": "holdout"
+    }
+   ]
+  }
+ ]
+}
