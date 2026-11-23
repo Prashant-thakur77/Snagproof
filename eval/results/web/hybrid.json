@@ -1,0 +1,985 @@
+{
+ "mode": "hybrid",
+ "nano": "unavailable",
+ "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "startedAt": "2026-11-30T14:58:00.249Z",
+ "records": [
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 0,
+   "t": 0.46,
+   "text": "kitchen,",
+   "output": {
+    "kind": "location",
+    "room": "Kitchen",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 2826,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 1,
+   "t": 4.78,
+   "text": "there are coffee stains stains on the right side of the counter,",
+   "output": {
+    "kind": "defect",
+    "room": "Kitchen",
+    "continues_previous": false,
+    "defects": [
+     "counter: coffee stains on the right side"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1938,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 1,
+   "t": 4.78,
+   "text": "there are coffee stains stains on the right side of the counter,",
+   "output": {
+    "title": "Coffee stains on kitchen counter",
+    "description": "There are coffee stains on the right side of the kitchen counter.",
+    "location_detail": "right side of counter",
+    "action": "Clean the coffee stains off the counter",
+    "trade": "cleaning",
+    "severity": "cosmetic",
+    "room": "Kitchen",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1862,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 2,
+   "t": 12.54,
+   "text": "there is a light bulb missing on the range hood,",
+   "output": {
+    "kind": "defect",
+    "room": "Kitchen",
+    "continues_previous": false,
+    "defects": [
+     "range hood: light bulb missing"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1763,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 2,
+   "t": 12.54,
+   "text": "there is a light bulb missing on the range hood,",
+   "output": {
+    "title": "Range hood light bulb missing",
+    "description": "The light on the range hood in the kitchen is missing a bulb.",
+    "location_detail": "range hood",
+    "action": "Install a light bulb in the range hood",
+    "trade": "electrical",
+    "severity": "functional",
+    "room": "Kitchen",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1860,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 3,
+   "t": 19.42,
+   "text": "the stove top is damaged,",
+   "output": {
+    "kind": "defect",
+    "room": "Kitchen",
+    "continues_previous": false,
+    "defects": [
+     "stove top is damaged"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 2214,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 3,
+   "t": 19.42,
+   "text": "the stove top is damaged,",
+   "output": {
+    "title": "Stove top damaged",
+    "description": "The stove top in the kitchen is damaged.",
+    "location_detail": "stove top",
+    "action": "Repair or replace the damaged stove top",
+    "trade": "appliances",
+    "severity": "functional",
+    "room": "Kitchen",
+    "confidence": 0.85
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1858,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 4,
+   "t": 23.42,
+   "text": "on the bottom left part",
+   "output": {
+    "kind": "defect",
+    "room": "Kitchen",
+    "continues_previous": true,
+    "defects": [
+     "stove top damaged, on the bottom left part"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1798,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 4,
+   "t": 23.42,
+   "text": "on the bottom left part",
+   "output": {
+    "title": "Stove top damaged",
+    "description": "The stove top is damaged on the bottom left part in the kitchen.",
+    "location_detail": "bottom left part",
+    "action": "Repair or replace the damaged stove top",
+    "trade": "appliances",
+    "severity": "functional",
+    "room": "Kitchen",
+    "confidence": 0.85
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 2085,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 5,
+   "t": 28.94,
+   "text": "this light switch is missing a screw.",
+   "output": {
+    "kind": "defect",
+    "room": null,
+    "continues_previous": false,
+    "defects": [
+     "light switch missing a screw"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1665,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 5,
+   "t": 28.94,
+   "text": "this light switch is missing a screw.",
+   "output": {
+    "title": "Light switch missing screw",
+    "description": "The light switch in the kitchen is missing a screw.",
+    "location_detail": "kitchen wall",
+    "action": "Install the missing screw on the light switch",
+    "trade": "electrical",
+    "severity": "cosmetic",
+    "room": "Kitchen",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1962,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 6,
+   "t": 35.82,
+   "text": "bathroom, there is toothpaste smudged on the mirror.",
+   "output": {
+    "kind": "defect",
+    "room": "Bathroom",
+    "continues_previous": false,
+    "defects": [
+     "mirror: toothpaste smudged"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1784,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 6,
+   "t": 35.82,
+   "text": "bathroom, there is toothpaste smudged on the mirror.",
+   "output": {
+    "title": "Toothpaste smudge on mirror",
+    "description": "Toothpaste is smudged on the bathroom mirror.",
+    "location_detail": "mirror",
+    "action": "Clean the toothpaste smudge off the mirror",
+    "trade": "cleaning",
+    "severity": "cosmetic",
+    "room": "Bathroom",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1867,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 7,
+   "t": 42.94,
+   "text": "there is a knob missing on the on the cabinet.",
+   "output": {
+    "kind": "defect",
+    "room": "Bathroom",
+    "continues_previous": false,
+    "defects": [
+     "cabinet: knob missing"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1763,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 7,
+   "t": 42.94,
+   "text": "there is a knob missing on the on the cabinet.",
+   "output": {
+    "title": "Cabinet knob missing",
+    "description": "A cabinet in the bathroom is missing its knob.",
+    "location_detail": "bathroom cabinet",
+    "action": "Install the missing cabinet knob",
+    "trade": "carpentry_millwork",
+    "severity": "cosmetic",
+    "room": "Bathroom",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1977,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 8,
+   "t": 49.34,
+   "text": "living room, there is a fire alarm missing on the ceiling.",
+   "output": {
+    "kind": "defect",
+    "room": "Living room",
+    "continues_previous": false,
+    "defects": [
+     "ceiling: fire alarm missing"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1904,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 8,
+   "t": 49.34,
+   "text": "living room, there is a fire alarm missing on the ceiling.",
+   "output": {
+    "title": "Fire alarm missing",
+    "description": "The living room ceiling is missing a fire alarm.",
+    "location_detail": "ceiling",
+    "action": "Install a fire alarm on the ceiling and test it",
+    "trade": "electrical",
+    "severity": "safety",
+    "room": "Living room",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1915,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 9,
+   "t": 55.66,
+   "text": "and that's a fire hazard.",
+   "output": {
+    "kind": "other",
+    "room": null,
+    "continues_previous": false,
+    "defects": [],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1862,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 10,
+   "t": 59.26,
+   "text": "the window screen is not attached properly.",
+   "output": {
+    "kind": "defect",
+    "room": "Living room",
+    "continues_previous": false,
+    "defects": [
+     "window screen not attached properly"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1799,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 10,
+   "t": 59.26,
+   "text": "the window screen is not attached properly.",
+   "output": {
+    "title": "Window screen loose",
+    "description": "The window screen in the living room is not attached properly.",
+    "location_detail": "living room window",
+    "action": "Securely attach the window screen",
+    "trade": "windows_glazing",
+    "severity": "functional",
+    "room": "Living room",
+    "confidence": 0.9
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1944,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 11,
+   "t": 63.9,
+   "text": "so it needs to be attached.",
+   "output": {
+    "kind": "defect",
+    "room": "Living room",
+    "continues_previous": true,
+    "defects": [
+     "window screen not attached properly"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1833,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 11,
+   "t": 63.9,
+   "text": "so it needs to be attached.",
+   "output": {
+    "title": "Window screen not attached",
+    "description": "The window screen in the living room is not attached properly.",
+    "location_detail": "living room window",
+    "action": "Secure the window screen properly",
+    "trade": "windows_glazing",
+    "severity": "functional",
+    "room": "Living room",
+    "confidence": 0.9
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1961,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 12,
+   "t": 68.7,
+   "text": "The the wall has pencil marks and screws so it needs to be repainted",
+   "output": {
+    "kind": "defect",
+    "room": "Living room",
+    "continues_previous": false,
+    "defects": [
+     "wall has pencil marks and screws and needs repainting"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1892,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 12,
+   "t": 68.7,
+   "text": "The the wall has pencil marks and screws so it needs to be repainted",
+   "output": {
+    "title": "Pencil marks and screws on wall",
+    "description": "The living room wall has pencil marks and exposed screws that need painting.",
+    "location_detail": "living room wall",
+    "action": "Remove screws, patch holes, and repaint the wall",
+    "trade": "painting",
+    "severity": "cosmetic",
+    "room": "Living room",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1883,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 13,
+   "t": 79.5,
+   "text": "bedroom the wall has a a small nick so that may need to be repainted",
+   "output": {
+    "kind": "defect",
+    "room": "Bedroom",
+    "continues_previous": false,
+    "defects": [
+     "wall has a small nick"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1670,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 13,
+   "t": 79.5,
+   "text": "bedroom the wall has a a small nick so that may need to be repainted",
+   "output": {
+    "title": "Wall nick in bedroom",
+    "description": "The bedroom wall has a small nick that needs touch-up painting.",
+    "location_detail": "bedroom wall",
+    "action": "Repair the nick and repaint the damaged area",
+    "trade": "painting",
+    "severity": "cosmetic",
+    "room": "Bedroom",
+    "confidence": 0.9
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1988,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 14,
+   "t": 88.46,
+   "text": "The hallway the outlet cover is not tightened and it's twisted.",
+   "output": {
+    "kind": "defect",
+    "room": "Hallway",
+    "continues_previous": false,
+    "defects": [
+     "outlet cover not tightened",
+     "outlet cover twisted"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1791,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 14,
+   "t": 88.46,
+   "text": "The hallway the outlet cover is not tightened and it's twisted.",
+   "output": {
+    "title": "Loose and twisted outlet cover",
+    "description": "The outlet cover in the hallway is loose and twisted.",
+    "location_detail": "hallway wall",
+    "action": "Tighten and straighten the outlet cover",
+    "trade": "electrical",
+    "severity": "safety",
+    "room": "Hallway",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1845,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 14,
+   "t": 88.46,
+   "text": "The hallway the outlet cover is not tightened and it's twisted.",
+   "output": {
+    "title": "Loose and twisted outlet cover",
+    "description": "The outlet cover in the hallway is twisted and loose.",
+    "location_detail": "hallway wall",
+    "action": "Straighten and tighten the outlet cover",
+    "trade": "electrical",
+    "severity": "safety",
+    "room": "Hallway",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1941,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T1",
+   "turn_idx": 15,
+   "t": 96.7,
+   "text": "And there are pencil marks on the wall as well that need to be removed.",
+   "output": {
+    "kind": "defect",
+    "room": "Hallway",
+    "continues_previous": false,
+    "defects": [
+     "wall: pencil marks"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1831,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 15,
+   "t": 96.7,
+   "text": "And there are pencil marks on the wall as well that need to be removed.",
+   "output": {
+    "title": "Pencil marks on hallway wall",
+    "description": "There are pencil marks on the wall in the hallway that need to be removed.",
+    "location_detail": "wall",
+    "action": "Remove the pencil marks and touch up paint as needed",
+    "trade": "painting",
+    "severity": "cosmetic",
+    "room": "Hallway",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 18106,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 0,
+   "t": 1.18,
+   "text": "kitchen the coffee stain is cleaned up and fixed",
+   "output": {
+    "kind": "status_update",
+    "room": "Kitchen",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1692,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 1,
+   "t": 8.54,
+   "text": "the light bulb that was missing on the range hood is fixed",
+   "output": {
+    "kind": "status_update",
+    "room": "Kitchen",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1768,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 2,
+   "t": 15.18,
+   "text": "The damaged stove top is fixed",
+   "output": {
+    "kind": "status_update",
+    "room": "Kitchen",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1687,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 3,
+   "t": 20.54,
+   "text": "and the screw that was missing on the light switch is fixed.",
+   "output": {
+    "kind": "status_update",
+    "room": "Kitchen",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1541,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 4,
+   "t": 28.14,
+   "text": "Bathroom the toothpaste smudge on the mirror is fixed.",
+   "output": {
+    "kind": "status_update",
+    "room": "Bathroom",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1745,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 5,
+   "t": 34.46,
+   "text": "the doorknob that was missing on the cabinet is fixed",
+   "output": {
+    "kind": "status_update",
+    "room": "Bathroom",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1424,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 6,
+   "t": 39.9,
+   "text": "living room the fire alarm that was missing is now fixed",
+   "output": {
+    "kind": "status_update",
+    "room": "Living room",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 2015,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 7,
+   "t": 46.38,
+   "text": "the window screen that was not properly placed is now fixed",
+   "output": {
+    "kind": "status_update",
+    "room": "Living room",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 2537,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 8,
+   "t": 53.02,
+   "text": "the pencil marks and screws on the wall are still there.",
+   "output": {
+    "kind": "status_update",
+    "room": "Living room",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "not_fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 3994,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 9,
+   "t": 60.78,
+   "text": "bedroom the nick on the wall is still there.",
+   "output": {
+    "kind": "status_update",
+    "room": "Bedroom",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "not_fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1898,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 10,
+   "t": 68.22,
+   "text": "hallway the outlet that was loose and crooked is fixed.",
+   "output": {
+    "kind": "status_update",
+    "room": "Hallway",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1860,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk2",
+   "task": "T1",
+   "turn_idx": 11,
+   "t": 74.78,
+   "text": "and the pencil marks on the wall is fixed.",
+   "output": {
+    "kind": "status_update",
+    "room": "Hallway",
+    "continues_previous": false,
+    "defects": [],
+    "claimed": "fixed"
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 2027,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk3",
+   "task": "T1",
+   "turn_idx": 0,
+   "t": 0.46,
+   "text": "laundry room there is mold in the detergent compartment",
+   "output": {
+    "kind": "defect",
+    "room": "Laundry room",
+    "continues_previous": false,
+    "defects": [
+     "detergent compartment: mold"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1820,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk3",
+   "task": "T2",
+   "turn_idx": 0,
+   "t": 0.46,
+   "text": "laundry room there is mold in the detergent compartment",
+   "output": {
+    "title": "Mold in detergent compartment",
+    "description": "Mold is present in the detergent compartment of the laundry room appliance.",
+    "location_detail": "detergent compartment",
+    "action": "Clean and remove mold from the detergent compartment",
+    "trade": "cleaning",
+    "severity": "functional",
+    "room": "Laundry room",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1804,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk3",
+   "task": "T1",
+   "turn_idx": 1,
+   "t": 9.66,
+   "text": "And there is spilled detergent on the laundry machine",
+   "output": {
+    "kind": "defect",
+    "room": "Laundry room",
+    "continues_previous": false,
+    "defects": [
+     "spilled detergent on the laundry machine"
+    ],
+    "claimed": null
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1876,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  },
+  {
+   "walk": "walk3",
+   "task": "T2",
+   "turn_idx": 1,
+   "t": 9.66,
+   "text": "And there is spilled detergent on the laundry machine",
+   "output": {
+    "title": "Spilled detergent on laundry machine",
+    "description": "There is spilled detergent on the laundry machine in the laundry room.",
+    "location_detail": "laundry machine",
+    "action": "Clean up the spilled detergent from the laundry machine",
+    "trade": "cleaning",
+    "severity": "cosmetic",
+    "room": "Laundry room",
+    "confidence": 0.95
+   },
+   "inference_source": "in_cloud",
+   "model": "gemini-3.5-flash-lite",
+   "latency_ms": 1905,
+   "router": "On-device model not ready: the cloud steps in",
+   "ok": true
+  }
+ ]
+}
