@@ -49,7 +49,7 @@ Every number below comes from [`eval/score.py`](eval/score.py) over the run file
 |---|---|---|---|---|---|---|---|---|---|
 | web | hybrid | 0 on device, 47 cloud | 14/14 | 11/11 | 11/11 | 11/11 | 12/12 | 1915 ms | $0.0155 |
 | web | cloud | 0 on device, 47 cloud | 14/14 | 10/11 | 11/11 | 10/11 | 12/12 | 2009 ms | $0.0155 |
-| web | rules | 0 on device, 0 cloud, 41 rules | 11/14 | 0/8 | 8/8 | 5/8 | 12/12 | n/a | $0.0000 |
+| web | rules | 0 on device, 0 cloud, 45 rules | 14/14 | 11/11 | 11/11 | 9/11 | 12/12 | n/a | $0.0000 |
 
 Text-only runs over 3 labelled walks (14 defects, 12 re-walk statements). Prompt-example items are left out of the field columns. The rules row is the no-AI baseline the router falls back to. Runs record whether Gemini Nano was available; a mode whose calls all show "cloud" ran where Nano wasn't available.
 <!-- eval:end -->

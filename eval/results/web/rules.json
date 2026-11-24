@@ -2,7 +2,7 @@
  "mode": "rules",
  "nano": "unavailable",
  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
- "startedAt": "2026-11-30T14:54:35.060Z",
+ "startedAt": "2026-11-30T15:22:17.797Z",
  "records": [
   {
    "walk": "walk1",
@@ -51,11 +51,11 @@
    "t": 4.78,
    "text": "there are coffee stains stains on the right side of the counter,",
    "output": {
-    "title": "there are coffee stains stains on the right side of the coun",
+    "title": "Coffee stains stains on the right side of the counter",
     "description": "there are coffee stains stains on the right side of the counter,",
     "location_detail": null,
     "action": "Review and fix",
-    "trade": "general",
+    "trade": "cleaning",
     "severity": "cosmetic",
     "room": "Kitchen",
     "confidence": 0.3
@@ -94,12 +94,12 @@
    "t": 12.54,
    "text": "there is a light bulb missing on the range hood,",
    "output": {
-    "title": "there is a light bulb missing on the range hood",
+    "title": "A light bulb missing on the range hood",
     "description": "there is a light bulb missing on the range hood,",
     "location_detail": null,
     "action": "Review and fix",
-    "trade": "general",
-    "severity": "cosmetic",
+    "trade": "electrical",
+    "severity": "functional",
     "room": "Kitchen",
     "confidence": 0.3
    },
@@ -137,12 +137,12 @@
    "t": 19.42,
    "text": "the stove top is damaged,",
    "output": {
-    "title": "the stove top is damaged",
+    "title": "Stove top is damaged",
     "description": "the stove top is damaged,",
     "location_detail": null,
     "action": "Review and fix",
-    "trade": "general",
-    "severity": "cosmetic",
+    "trade": "appliances",
+    "severity": "functional",
     "room": "Kitchen",
     "confidence": 0.3
    },
@@ -199,12 +199,12 @@
    "t": 28.94,
    "text": "this light switch is missing a screw.",
    "output": {
-    "title": "this light switch is missing a screw",
+    "title": "Light switch is missing a screw",
     "description": "this light switch is missing a screw.",
     "location_detail": null,
     "action": "Review and fix",
-    "trade": "general",
-    "severity": "cosmetic",
+    "trade": "electrical",
+    "severity": "functional",
     "room": "Kitchen",
     "confidence": 0.3
    },
@@ -242,11 +242,11 @@
    "t": 35.82,
    "text": "bathroom, there is toothpaste smudged on the mirror.",
    "output": {
-    "title": "bathroom, there is toothpaste smudged on the mirror",
+    "title": "Bathroom, there is toothpaste smudged on the mirror",
     "description": "bathroom, there is toothpaste smudged on the mirror.",
     "location_detail": null,
     "action": "Review and fix",
-    "trade": "general",
+    "trade": "cleaning",
     "severity": "cosmetic",
     "room": "Bathroom",
     "confidence": 0.3
@@ -285,12 +285,12 @@
    "t": 42.94,
    "text": "there is a knob missing on the on the cabinet.",
    "output": {
-    "title": "there is a knob missing on the on the cabinet",
+    "title": "A knob missing on the on the cabinet",
     "description": "there is a knob missing on the on the cabinet.",
     "location_detail": null,
     "action": "Review and fix",
-    "trade": "general",
-    "severity": "cosmetic",
+    "trade": "carpentry_millwork",
+    "severity": "functional",
     "room": "Bathroom",
     "confidence": 0.3
    },
@@ -328,12 +328,12 @@
    "t": 49.34,
    "text": "living room, there is a fire alarm missing on the ceiling.",
    "output": {
-    "title": "living room, there is a fire alarm missing on the ceiling",
+    "title": "Living room, there is a fire alarm missing on the ceiling",
     "description": "living room, there is a fire alarm missing on the ceiling.",
     "location_detail": null,
     "action": "Review and fix",
-    "trade": "general",
-    "severity": "cosmetic",
+    "trade": "electrical",
+    "severity": "safety",
     "room": "Living room",
     "confidence": 0.3
    },
@@ -369,11 +369,35 @@
    "t": 59.26,
    "text": "the window screen is not attached properly.",
    "output": {
-    "kind": "other",
+    "kind": "defect",
     "room": null,
     "continues_previous": false,
-    "defects": [],
+    "defects": [
+     "the window screen is not attached properly"
+    ],
     "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 10,
+   "t": 59.26,
+   "text": "the window screen is not attached properly.",
+   "output": {
+    "title": "Window screen is not attached properly",
+    "description": "the window screen is not attached properly.",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "windows_glazing",
+    "severity": "functional",
+    "room": "Living room",
+    "confidence": 0.3
    },
    "inference_source": "rules",
    "model": "rules",
@@ -409,7 +433,7 @@
    "t": 63.9,
    "text": "so it needs to be attached.",
    "output": {
-    "title": "so it needs to be attached",
+    "title": "So it needs to be attached",
     "description": "so it needs to be attached.",
     "location_detail": null,
     "action": "Review and fix",
@@ -452,11 +476,11 @@
    "t": 68.7,
    "text": "The the wall has pencil marks and screws so it needs to be repainted",
    "output": {
-    "title": "The the wall has pencil marks and screws so it needs to be r",
+    "title": "The wall has pencil marks and screws so it needs to be repai",
     "description": "The the wall has pencil marks and screws so it needs to be repainted",
     "location_detail": null,
     "action": "Review and fix",
-    "trade": "general",
+    "trade": "painting",
     "severity": "cosmetic",
     "room": "Living room",
     "confidence": 0.3
@@ -495,11 +519,11 @@
    "t": 79.5,
    "text": "bedroom the wall has a a small nick so that may need to be repainted",
    "output": {
-    "title": "bedroom the wall has a a small nick so that may need to be r",
+    "title": "Bedroom the wall has a a small nick so that may need to be r",
     "description": "bedroom the wall has a a small nick so that may need to be repainted",
     "location_detail": null,
     "action": "Review and fix",
-    "trade": "general",
+    "trade": "painting",
     "severity": "cosmetic",
     "room": "Bedroom",
     "confidence": 0.3
@@ -517,11 +541,35 @@
    "t": 88.46,
    "text": "The hallway the outlet cover is not tightened and it's twisted.",
    "output": {
-    "kind": "other",
+    "kind": "defect",
     "room": "Hallway",
     "continues_previous": false,
-    "defects": [],
+    "defects": [
+     "The hallway the outlet cover is not tightened and it's twisted"
+    ],
     "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk1",
+   "task": "T2",
+   "turn_idx": 14,
+   "t": 88.46,
+   "text": "The hallway the outlet cover is not tightened and it's twisted.",
+   "output": {
+    "title": "Hallway the outlet cover is not tightened and it's twisted",
+    "description": "The hallway the outlet cover is not tightened and it's twisted.",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "electrical",
+    "severity": "safety",
+    "room": "Hallway",
+    "confidence": 0.3
    },
    "inference_source": "rules",
    "model": "rules",
@@ -557,11 +605,11 @@
    "t": 96.7,
    "text": "And there are pencil marks on the wall as well that need to be removed.",
    "output": {
-    "title": "And there are pencil marks on the wall as well that need to ",
+    "title": "There are pencil marks on the wall as well that need to be r",
     "description": "And there are pencil marks on the wall as well that need to be removed.",
     "location_detail": null,
     "action": "Review and fix",
-    "trade": "general",
+    "trade": "painting",
     "severity": "cosmetic",
     "room": "Hallway",
     "confidence": 0.3
@@ -807,11 +855,35 @@
    "t": 0.46,
    "text": "laundry room there is mold in the detergent compartment",
    "output": {
-    "kind": "other",
+    "kind": "defect",
     "room": "Laundry room",
     "continues_previous": false,
-    "defects": [],
+    "defects": [
+     "laundry room there is mold in the detergent compartment"
+    ],
     "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk3",
+   "task": "T2",
+   "turn_idx": 0,
+   "t": 0.46,
+   "text": "laundry room there is mold in the detergent compartment",
+   "output": {
+    "title": "Laundry room there is mold in the detergent compartment",
+    "description": "laundry room there is mold in the detergent compartment",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "cleaning",
+    "severity": "cosmetic",
+    "room": "Laundry room",
+    "confidence": 0.3
    },
    "inference_source": "rules",
    "model": "rules",
@@ -826,11 +898,35 @@
    "t": 9.66,
    "text": "And there is spilled detergent on the laundry machine",
    "output": {
-    "kind": "other",
+    "kind": "defect",
     "room": null,
     "continues_previous": false,
-    "defects": [],
+    "defects": [
+     "And there is spilled detergent on the laundry machine"
+    ],
     "claimed": null
+   },
+   "inference_source": "rules",
+   "model": "rules",
+   "latency_ms": 0,
+   "router": "rules baseline",
+   "ok": true
+  },
+  {
+   "walk": "walk3",
+   "task": "T2",
+   "turn_idx": 1,
+   "t": 9.66,
+   "text": "And there is spilled detergent on the laundry machine",
+   "output": {
+    "title": "There is spilled detergent on the laundry machine",
+    "description": "And there is spilled detergent on the laundry machine",
+    "location_detail": null,
+    "action": "Review and fix",
+    "trade": "cleaning",
+    "severity": "cosmetic",
+    "room": "Laundry room",
+    "confidence": 0.3
    },
    "inference_source": "rules",
    "model": "rules",

@@ -791,16 +791,16 @@
    "nano": "unavailable",
    "walks": {
     "walk1": {
-     "matched": 11,
+     "matched": 12,
      "labels": 12,
-     "items": 11,
+     "items": 13,
      "rows": [
       {
        "label": 1,
-       "title": "there are coffee stains stains on the right side of the coun",
+       "title": "Coffee stains stains on the right side of the counter",
        "trade": [
         "cleaning",
-        "general"
+        "cleaning"
        ],
        "room": [
         "Kitchen",
@@ -814,10 +814,10 @@
       },
       {
        "label": 2,
-       "title": "there is a light bulb missing on the range hood",
+       "title": "A light bulb missing on the range hood",
        "trade": [
         "electrical",
-        "general"
+        "electrical"
        ],
        "room": [
         "Kitchen",
@@ -825,16 +825,16 @@
        ],
        "severity": [
         "functional",
-        "cosmetic"
+        "functional"
        ],
        "fewshot": true
       },
       {
        "label": 3,
-       "title": "the stove top is damaged",
+       "title": "Stove top is damaged",
        "trade": [
         "appliances",
-        "general"
+        "appliances"
        ],
        "room": [
         "Kitchen",
@@ -842,16 +842,16 @@
        ],
        "severity": [
         "functional",
-        "cosmetic"
+        "functional"
        ],
        "fewshot": false
       },
       {
        "label": 4,
-       "title": "this light switch is missing a screw",
+       "title": "Light switch is missing a screw",
        "trade": [
         "electrical",
-        "general"
+        "electrical"
        ],
        "room": [
         "Kitchen",
@@ -859,16 +859,16 @@
        ],
        "severity": [
         "cosmetic",
-        "cosmetic"
+        "functional"
        ],
        "fewshot": false
       },
       {
        "label": 5,
-       "title": "bathroom, there is toothpaste smudged on the mirror",
+       "title": "Bathroom, there is toothpaste smudged on the mirror",
        "trade": [
         "cleaning",
-        "general"
+        "cleaning"
        ],
        "room": [
         "Bathroom",
@@ -882,10 +882,10 @@
       },
       {
        "label": 6,
-       "title": "there is a knob missing on the on the cabinet",
+       "title": "A knob missing on the on the cabinet",
        "trade": [
         "carpentry_millwork",
-        "general"
+        "carpentry_millwork"
        ],
        "room": [
         "Bathroom",
@@ -893,16 +893,16 @@
        ],
        "severity": [
         "cosmetic",
-        "cosmetic"
+        "functional"
        ],
        "fewshot": true
       },
       {
        "label": 7,
-       "title": "living room, there is a fire alarm missing on the ceiling",
+       "title": "Living room, there is a fire alarm missing on the ceiling",
        "trade": [
         "electrical",
-        "general"
+        "electrical"
        ],
        "room": [
         "Living room",
@@ -910,16 +910,16 @@
        ],
        "severity": [
         "safety",
-        "cosmetic"
+        "safety"
        ],
        "fewshot": false
       },
       {
        "label": 8,
-       "title": "so it needs to be attached",
+       "title": "Window screen is not attached properly",
        "trade": [
         "windows_glazing",
-        "general"
+        "windows_glazing"
        ],
        "room": [
         "Living room",
@@ -927,16 +927,16 @@
        ],
        "severity": [
         "functional",
-        "cosmetic"
+        "functional"
        ],
        "fewshot": false
       },
       {
        "label": 9,
-       "title": "The the wall has pencil marks and screws so it needs to be r",
+       "title": "The wall has pencil marks and screws so it needs to be repai",
        "trade": [
         "painting",
-        "general"
+        "painting"
        ],
        "room": [
         "Living room",
@@ -950,10 +950,10 @@
       },
       {
        "label": 10,
-       "title": "bedroom the wall has a a small nick so that may need to be r",
+       "title": "Bedroom the wall has a a small nick so that may need to be r",
        "trade": [
         "painting",
-        "general"
+        "painting"
        ],
        "room": [
         "Bedroom",
@@ -966,11 +966,28 @@
        "fewshot": false
       },
       {
+       "label": 11,
+       "title": "Hallway the outlet cover is not tightened and it's twisted",
+       "trade": [
+        "electrical",
+        "electrical"
+       ],
+       "room": [
+        "Hallway",
+        "Hallway"
+       ],
+       "severity": [
+        "safety",
+        "safety"
+       ],
+       "fewshot": false
+      },
+      {
        "label": 12,
-       "title": "And there are pencil marks on the wall as well that need to ",
+       "title": "There are pencil marks on the wall as well that need to be r",
        "trade": [
         "painting",
-        "general"
+        "painting"
        ],
        "room": [
         "Hallway",
@@ -1061,37 +1078,72 @@
      ]
     },
     "walk3": {
-     "matched": 0,
+     "matched": 2,
      "labels": 2,
-     "items": 0,
-     "rows": []
+     "items": 2,
+     "rows": [
+      {
+       "label": 13,
+       "title": "Laundry room there is mold in the detergent compartment",
+       "trade": [
+        "cleaning",
+        "cleaning"
+       ],
+       "room": [
+        "Laundry room",
+        "Laundry room"
+       ],
+       "severity": [
+        "functional",
+        "cosmetic"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 14,
+       "title": "There is spilled detergent on the laundry machine",
+       "trade": [
+        "cleaning",
+        "cleaning"
+       ],
+       "room": [
+        "Laundry room",
+        "Laundry room"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": false
+      }
+     ]
     }
    },
    "metrics": {
     "recall": {
-     "num": 11,
+     "num": 14,
      "den": 14,
-     "value": 0.7857
+     "value": 1.0
     },
     "precision": {
+     "num": 14,
+     "den": 15,
+     "value": 0.9333
+    },
+    "trade": {
      "num": 11,
      "den": 11,
      "value": 1.0
     },
-    "trade": {
-     "num": 0,
-     "den": 8,
-     "value": 0.0
-    },
     "room": {
-     "num": 8,
-     "den": 8,
+     "num": 11,
+     "den": 11,
      "value": 1.0
     },
     "severity": {
-     "num": 5,
-     "den": 8,
-     "value": 0.625
+     "num": 9,
+     "den": 11,
+     "value": 0.8182
     },
     "claim_reading": {
      "num": 12,
@@ -1105,10 +1157,10 @@
     }
    },
    "calls": {
-    "total": 41,
+    "total": 45,
     "on_device": 0,
     "in_cloud": 0,
-    "rules": 41,
+    "rules": 45,
     "failed": 0
    },
    "latency": {},

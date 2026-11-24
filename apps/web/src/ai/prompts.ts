@@ -253,7 +253,7 @@ export interface ExtractedItems {
 const STATUS_FIXED = /\b(fixed|done|repaired|replaced|good now|looks good|complete[d]?|resolved)\b/i;
 const STATUS_NOT = /\b(still|not fixed|not done|remains|again|same as before)\b/i;
 const DEFECT_WORDS =
-  /\b(missing|loose|crooked|scuff\w*|crack\w*|chip\w*|stain\w*|smudge\w*|broken|damaged|gap|debris|dirty|drip\w*|won't|doesn't|not working|out|needs?|ding\w*|dent\w*|splatter\w*)\b/i;
+  /\b(missing|loose|crooked|scuff\w*|crack\w*|chip\w*|stain\w*|smudge\w*|broken|damaged|gap|debris|dirty|drip\w*|won't|doesn't|not working|out|needs?|ding\w*|dent\w*|splatter\w*|twist\w*|tighten\w*|nick\w*|marks?|mold\w*|spill\w*|leak\w*|holes?|exposed|scratch\w*|peel\w*|uneven|not attached|not placed|not properly|bent|stuck|sticks?|burnt?|rust\w*)\b/i;
 
 export function classifyByRules(text: string, rooms: string[], rewalk: boolean): TurnLabel {
   const lower = text.toLowerCase();
@@ -274,4 +274,38 @@ export function classifyByRules(text: string, rooms: string[], rewalk: boolean):
     return { kind: 'location', room, continues_previous: false, defects: [], claimed: null };
   }
   return { kind: 'other', room, continues_previous: false, defects: [], claimed: null };
+}
+
+// ---------- rules draft: the no-model fallback for T2 (keywords -> trade and severity) ----------
+const TRADE_RULES: [RegExp, TradeId][] = [
+  [/\b(outlet|switch|receptacle|light|bulb|fixture|wiring|wire|breaker|gfci|smoke|fire alarm|alarm|detector)\b/i, 'electrical'],
+  [/\b(faucet|tap|toilet|drain|pipe|leak\w*|shower head|p-trap|valve|sink)\b/i, 'plumbing'],
+  [/\b(stain\w*|smudge\w*|spill\w*|dirty|debris|dust|sawdust|toothpaste|mold\w*|residue|clean\w*)\b/i, 'cleaning'],
+  [/\b(stove|oven|range|hood|dishwasher|fridge|refrigerator|washer|dryer|microwave|appliance|detergent)\b/i, 'appliances'],
+  [/\b(cabinet|knob|drawer|shelf|trim|baseboard|casing|countertop|counter)\b/i, 'carpentry_millwork'],
+  [/\b(door|hinge|handle|lock|latch|strike|deadbolt)\b/i, 'doors_hardware'],
+  [/\b(window|screen|glass|pane|sash|sill)\b/i, 'windows_glazing'],
+  [/\b(floor\w*|tile|grout|carpet|threshold)\b/i, 'flooring'],
+  [/\b(vent|register|grille|thermostat|hvac|duct)\b/i, 'hvac'],
+  [/\b(drywall|nail pop|gwb)\b/i, 'drywall'],
+  [/\b(paint\w*|marks?|nick\w*|scuff\w*|scratch\w*|wall|ceiling|touch-up|pencil)\b/i, 'painting'],
+];
+const SAFETY = /\b(exposed|wiring|smoke|fire alarm|alarm|detector|trip|broken glass|sharp|gas|sparks?|shock|loose outlet|outlet cover)\b/i;
+const FUNCTIONAL = /\b(not working|doesn't|won't|missing|loose|leak\w*|stuck|sticks?|bulb|out|screen|not attached|damaged|broken)\b/i;
+
+export function draftByRules(quote: string, defect: string, room: string | null): ItemDraft {
+  const text = `${defect} ${quote}`;
+  const trade = TRADE_RULES.find(([re]) => re.test(text))?.[1] ?? 'general';
+  const severity: SeverityId = SAFETY.test(text) ? 'safety' : FUNCTIONAL.test(text) ? 'functional' : 'cosmetic';
+  const clean = defect.replace(/^(there is|there are|the|this|and)\s+/i, '').replace(/[,.]+$/, '').trim();
+  return {
+    title: (clean.charAt(0).toUpperCase() + clean.slice(1)).slice(0, 60),
+    description: quote,
+    location_detail: null,
+    action: 'Review and fix',
+    trade,
+    severity,
+    room,
+    confidence: 0.3,
+  };
 }
