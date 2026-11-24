@@ -48,3 +48,4 @@ PLAN.md
 apps/extension/*.zip
 apps/extension/dist/
 apps/web/public/apk/
+apps/web/dist/
