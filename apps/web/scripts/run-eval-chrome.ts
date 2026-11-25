@@ -22,10 +22,10 @@ page.on('console', (m) => m.text().includes('[snagproof]') && console.log(m.text
 if (process.env.APPCHECK_DEBUG_TOKEN) await page.goto(`${base}/check?judge=${encodeURIComponent(process.env.APPCHECK_DEBUG_TOKEN)}`);
 for (const mode of modes) {
   await page.goto(`${base}/eval`);
-  await page.evaluate(() => { delete window.__evalResult; });
+  await page.evaluate(() => { delete (window as unknown as { __evalResult?: unknown }).__evalResult; });
   await page.getByTestId(`run-${mode}`).click();
-  await page.waitForFunction(() => Boolean(window.__evalResult), null, { timeout: 30 * 60_000, polling: 1000 });
-  const result = await page.evaluate(() => window.__evalResult);
+  await page.waitForFunction(() => Boolean((window as unknown as { __evalResult?: unknown }).__evalResult), null, { timeout: 30 * 60_000, polling: 1000 });
+  const result = (await page.evaluate(() => (window as unknown as { __evalResult?: unknown }).__evalResult)) as { records: { inference_source: string }[]; nano: string } | undefined;
   const onDevice = result?.records.filter((r) => r.inference_source === 'on_device').length ?? 0;
   await fs.writeFile(path.join(outDir, `${mode}.json`), JSON.stringify(result, null, 1));
   console.log(`${mode}: ${result?.records.length} calls, ${onDevice} on device, Nano ${result?.nano}`);
