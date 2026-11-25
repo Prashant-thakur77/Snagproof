@@ -15,8 +15,8 @@ for (const mode of modes) {
   const page = await browser.newPage();
   await page.goto(`${base}/eval?judge=${encodeURIComponent(token)}`);
   await page.getByTestId(`run-${mode}`).click();
-  await page.waitForFunction(() => Boolean(window.__evalResult), null, { timeout: 15 * 60_000, polling: 1000 });
-  const result = await page.evaluate(() => window.__evalResult);
+  await page.waitForFunction(() => Boolean((window as unknown as { __evalResult?: unknown }).__evalResult), null, { timeout: 15 * 60_000, polling: 1000 });
+  const result = (await page.evaluate(() => (window as unknown as { __evalResult?: unknown }).__evalResult)) as { records: unknown[] } | undefined;
   const file = path.join(outDir, `${mode}.json`);
   await fs.writeFile(file, JSON.stringify(result, null, 1));
   console.log(`${mode}: ${result?.records.length} calls -> ${file}`);
