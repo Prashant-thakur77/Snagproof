@@ -3,8 +3,8 @@
 **Every snag, with proof.** Walk a unit with any camera glasses or a phone, point at each problem and say what's wrong. Snagproof writes the punch list **on the device as you speak**, even with zero bars in a basement or stairwell. When signal comes back, the cloud checks every item against its photo, flags anything that doesn't match, and gets each trade its own list.
 
 - **Live app:** https://snagproof-hybrid.web.app (punch list at [`/app`](https://snagproof-hybrid.web.app/app), Capture on Chrome at [`/capture`](https://snagproof-hybrid.web.app/capture), AI check at [`/check`](https://snagproof-hybrid.web.app/check))
-- **Android app:** [`/apk/snagproof-judge.apk`](https://snagproof-hybrid.web.app/apk/snagproof-judge.apk) (source in [`apps/android`](apps/android))
-- **Chrome extension:** source in [`apps/extension`](apps/extension), zip in the GitHub release
+- **Android app:** [judge APK](https://github.com/Prashant-thakur77/Snagproof/releases/tag/v1.0.0) (also at [`/apk/snagproof-judge.apk`](https://snagproof-hybrid.web.app/apk/snagproof-judge.apk); source in [`apps/android`](apps/android))
+- **Chrome extension:** [zip in the release](https://github.com/Prashant-thakur77/Snagproof/releases/tag/v1.0.0) (source in [`apps/extension`](apps/extension))
 - **Demo video:** _link added at submission_
 
 Built with **Firebase AI Logic hybrid inference**: Gemini Nano on Android and in Chrome, Gemini in the cloud, App Check, Auth, Firestore with offline persistence, Cloud Storage, Remote Config and Hosting.
