@@ -23,6 +23,7 @@ import {
   type TurnLabel,
 } from '../../ai/prompts';
 import { dataUrlBase64, type Frame } from './frames';
+import { markPointer, type Hold } from './pointing';
 import { localFrames } from '../../api/firebase';
 import type { InferenceKind } from '../../components/InferencePill';
 
@@ -45,6 +46,7 @@ export interface CapturedItem {
   precheck: Step & { ok?: boolean; issue?: string | null };
   verify: Step & { ok?: boolean; note?: string | null };
   offline: boolean;
+  pointer?: { x: number; y: number };
   needsRedraft?: boolean;
   defect?: string;
   room?: string | null;
@@ -121,7 +123,13 @@ export class WalkSession {
   }
 
   /** A finished sentence from speech (or typed). `pickFrame` returns the clearest frame for that span. */
-  async onSentence(text: string, startMs: number, endMs: number, pickFrame: (from: number, to: number) => Frame | null) {
+  async onSentence(
+    text: string,
+    startMs: number,
+    endMs: number,
+    pickFrame: (from: number, to: number) => Frame | null,
+    pointAt?: (from: number, to: number) => Hold | null,
+  ) {
     const idx = this.turns.length;
     const line: TurnLine = { idx, text, startMs, label: null, step: { kind: 'running' } };
     this.turns.push(line);
@@ -154,10 +162,13 @@ export class WalkSession {
 
     if (label.kind !== 'defect') return;
     const defects = label.defects.length ? label.defects : [text];
-    for (const defect of defects) await this.draft(text, defect, startMs, endMs, pickFrame(startMs - 1500, endMs + 500));
+    // A fingertip held still near this sentence marks the spot; the frame comes from the hold.
+    const hold = pointAt?.(startMs, endMs) ?? null;
+    const frame = hold ? pickFrame(hold.start, hold.end + 300) : pickFrame(startMs - 1500, endMs + 500);
+    for (const defect of defects) await this.draft(text, defect, startMs, endMs, frame, hold);
   }
 
-  private async draft(quote: string, defect: string, startMs: number, endMs: number, frame: Frame | null) {
+  private async draft(quote: string, defect: string, startMs: number, endMs: number, frame: Frame | null, hold: Hold | null = null) {
     const itemId = doc(collection(firestore(), 'projects', this.projectId, 'items')).id;
     const number = ++this.counter;
     const offline = deviceState().connectivity === 'offline';
@@ -179,10 +190,15 @@ export class WalkSession {
     this.items.unshift(item);
     this.emit();
 
-    const images = frame ? [{ base64: dataUrlBase64(frame.dataUrl), mimeType: 'image/jpeg' as const }] : [];
+    if (frame && hold) {
+      item.frame = { ...frame, dataUrl: await markPointer(frame.dataUrl, hold.x, hold.y) };
+      item.pointer = { x: hold.x, y: hold.y };
+    }
+    const shown = item.frame;
+    const images = shown ? [{ base64: dataUrlBase64(shown.dataUrl), mimeType: 'image/jpeg' as const }] : [];
     const r2 = await runTask<ItemDraft>({
       task: 'T2',
-      prompt: t2Prompt({ quote, defect, room: this.room, rooms: this.rooms, pointed: false, hasPhoto: images.length > 0 }),
+      prompt: t2Prompt({ quote, defect, room: this.room, rooms: this.rooms, pointed: Boolean(hold), hasPhoto: images.length > 0 }),
       images,
       schema: ItemDraftSchema,
       privacyStrict: this.privacyStrict,
@@ -210,7 +226,7 @@ export class WalkSession {
     if (images.length) {
       const r3 = await runTask<Precheck>({
         task: 'T3',
-        prompt: t3Prompt({ title: item.draft.title, description: item.draft.description, pointed: false }),
+        prompt: t3Prompt({ title: item.draft.title, description: item.draft.description, pointed: Boolean(item.pointer) }),
         images,
         schema: PrecheckSchema,
         context: this.ctx(itemId),
@@ -225,7 +241,7 @@ export class WalkSession {
     }
     this.emit();
 
-    if (frame) localFrames.set(`${this.projectId}~${itemId}`, frame.dataUrl);
+    if (item.frame) localFrames.set(`${this.projectId}~${itemId}`, item.frame.dataUrl);
     await setDoc(doc(firestore(), 'projects', this.projectId, 'items', itemId), {
       number,
       origin_walk_id: this.walkId,
@@ -242,7 +258,7 @@ export class WalkSession {
       quote_start_s: Math.round(startMs / 100) / 10,
       quote_end_s: Math.round(endMs / 100) / 10,
       confidence: item.draft.confidence,
-      evidence: frame ? { frame_gs: null, frame_url: null, t: Math.round(frame.t / 100) / 10, w: frame.w, h: frame.h, pointer: null } : null,
+      evidence: frame ? { frame_gs: null, frame_url: null, t: Math.round(frame.t / 100) / 10, w: frame.w, h: frame.h, pointer: item.pointer ?? null, grounding: item.pointer ? 'pointed_only' : 'none' } : null,
       precheck: item.precheck.ok === undefined ? null : { frame_shows_defect: item.precheck.ok, issue: item.precheck.issue ?? null, inference_source: item.precheck.kind },
       verification: null,
       provenance: {
@@ -295,7 +311,7 @@ export class WalkSession {
     const images = item.frame ? [{ base64: dataUrlBase64(item.frame.dataUrl), mimeType: 'image/jpeg' as const }] : [];
     const r = await runTask<ItemDraft>({
       task: 'T2',
-      prompt: t2Prompt({ quote: item.quote, defect: item.defect ?? item.quote, room: item.room ?? null, rooms: this.rooms, pointed: false, hasPhoto: images.length > 0 }),
+      prompt: t2Prompt({ quote: item.quote, defect: item.defect ?? item.quote, room: item.room ?? null, rooms: this.rooms, pointed: Boolean(item.pointer), hasPhoto: images.length > 0 }),
       images,
       schema: ItemDraftSchema,
       privacyStrict: this.privacyStrict,
@@ -334,7 +350,7 @@ export class WalkSession {
     this.emit();
     const r4 = await runTask<ItemCheck>({
       task: 'T4',
-      prompt: t4Prompt({ quote: item.quote, item: item.draft!, pointed: false }),
+      prompt: t4Prompt({ quote: item.quote, item: item.draft!, pointed: Boolean(item.pointer) }),
       images: [{ base64: dataUrlBase64(item.frame!.dataUrl), mimeType: 'image/jpeg' }],
       schema: ItemCheckSchema,
       cloudModelKey: 'model_cloud_vision',
@@ -347,7 +363,7 @@ export class WalkSession {
       // The vision model may not be enabled in this project yet: retry once on the text model id.
       const retry = await runTask<ItemCheck>({
         task: 'T4',
-        prompt: t4Prompt({ quote: item.quote, item: item.draft!, pointed: false }),
+        prompt: t4Prompt({ quote: item.quote, item: item.draft!, pointed: Boolean(item.pointer) }),
         images: [{ base64: dataUrlBase64(item.frame!.dataUrl), mimeType: 'image/jpeg' }],
         schema: ItemCheckSchema,
         cloudModelKey: 'model_cloud_text',

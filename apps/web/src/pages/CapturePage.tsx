@@ -9,6 +9,7 @@ import { deviceState, setRemoteConfig, setSimulateOffline, subscribeDevice } fro
 import { onDeviceStatus, prepareOnDeviceModel } from '../ai/hybrid';
 import { ensureOwnProject } from '../api/firebase';
 import { FrameBuffer } from '../features/capture/frames';
+import { FingertipTracker, loadHandLandmarker } from '../features/capture/pointing';
 import { installOnDeviceSpeech, Listener, onDeviceSpeechStatus } from '../features/capture/speech';
 import { WalkSession, type CapturedItem } from '../features/capture/session';
 import { InferencePill } from '../components/InferencePill';
@@ -56,6 +57,9 @@ export default function CapturePage() {
   const device = JSON.parse(useDevice()) as ReturnType<typeof deviceState>;
   const videoRef = useRef<HTMLVideoElement>(null);
   const frames = useRef<FrameBuffer | null>(null);
+  const tracker = useRef<FingertipTracker | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; pointing: boolean } | null>(null);
+  const [pointingReady, setPointingReady] = useState<'loading' | 'ready' | 'off'>('loading');
   const listener = useRef<Listener | null>(null);
   const session = useRef<WalkSession | null>(null);
   const timer = useRef<number | null>(null);
@@ -98,6 +102,20 @@ export default function CapturePage() {
   }, []);
 
   const pick = useCallback((from: number, to: number) => frames.current?.best(from, to) ?? null, []);
+  const pointAt = useCallback((from: number, to: number) => tracker.current?.holdFor(from, to) ?? null, []);
+
+  // Hand landmarks in the browser (MediaPipe, WebAssembly): a held fingertip marks the spot.
+  useEffect(() => {
+    let alive = true;
+    void loadHandLandmarker().then((lm) => {
+      if (!alive) return;
+      if (lm) tracker.current = new FingertipTracker(lm);
+      setPointingReady(lm ? 'ready' : 'off');
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   async function start() {
     if (!projectId) return;
@@ -115,10 +133,23 @@ export default function CapturePage() {
     timer.current = window.setInterval(() => {
       if (videoRef.current && frames.current && session.current) frames.current.grab(videoRef.current, session.current.now());
     }, 250);
+    const track = () => {
+      if (!session.current || session.current !== s) return;
+      if (videoRef.current && tracker.current) {
+        try {
+          const t = tracker.current.detect(videoRef.current, s.now());
+          setTip(t ? { x: t.x, y: t.y, pointing: t.pointing } : null);
+        } catch {
+          /* a dropped frame */
+        }
+      }
+      window.setTimeout(track, 100);
+    };
+    track();
     const l = new Listener(
       {
         onPartial: setPartial,
-        onFinal: (text, a, b) => void s.onSentence(text, a, b, pick),
+        onFinal: (text, a, b) => void s.onSentence(text, a, b, pick, pointAt),
         onError: (m) => setError(m === 'network' ? 'Speech needs a connection on this computer. Type instead, or install on-device speech.' : `Microphone: ${m}`),
       },
       () => s.now(),
@@ -152,7 +183,7 @@ export default function CapturePage() {
     const s = session.current;
     if (!s || !typed.trim()) return;
     const t = s.now();
-    void s.onSentence(typed.trim(), Math.max(0, t - 2500), t, pick);
+    void s.onSentence(typed.trim(), Math.max(0, t - 2500), t, pick, pointAt);
     setTyped('');
   }
 
@@ -204,6 +235,9 @@ export default function CapturePage() {
         <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-hairline bg-sheet px-3 text-[13px]">
           <Mic size={14} aria-hidden /> On-device speech: {speech}
         </span>
+        <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-hairline bg-sheet px-3 text-[13px]">
+          Pointing: {pointingReady === 'ready' ? 'hand tracking on (point and hold)' : pointingReady === 'loading' ? 'loading' : 'off'}
+        </span>
         {speech === 'downloadable' && (
           <button type="button" className="min-h-8 rounded-full border border-hairline bg-sheet px-3 text-[13px] font-semibold" onClick={async () => setSpeech((await installOnDeviceSpeech()) ? 'available' : speech)}>
             Install on-device speech
@@ -223,6 +257,13 @@ export default function CapturePage() {
               </div>
             )}
             {s?.room && <span className="absolute left-3 top-3 rounded-full bg-sheet/90 px-3 py-1 text-[13px] font-semibold">{s.room}</span>}
+            {recording && tip && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white"
+                style={{ left: `${tip.x * 100}%`, top: `${tip.y * 100}%`, background: tip.pointing ? '#1A57AD' : 'transparent' }}
+              />
+            )}
             {partial && <p className="absolute inset-x-3 bottom-3 rounded-[10px] bg-night/80 p-2 text-body text-night-text">{partial}</p>}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
