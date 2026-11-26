@@ -7,7 +7,7 @@
 - **Chrome extension:** [zip in the release](https://github.com/Prashant-thakur77/Snagproof/releases/tag/v1.0.0) (source in [`apps/extension`](apps/extension))
 - **Demo video:** _link added at submission_
 
-Built with **Firebase AI Logic hybrid inference**: Gemini Nano on Android and in Chrome, Gemini in the cloud, App Check, Auth, Firestore with offline persistence, Cloud Storage, Remote Config and Hosting.
+Built with **Firebase AI Logic hybrid inference** (Gemini Nano on Android and in Chrome, Gemini in the cloud), plus App Check, Authentication, Firestore with offline persistence and real-time sync, Cloud Storage, Cloud Functions, Remote Config with real-time updates, and Hosting.
 
 ## Why it matters
 
@@ -22,7 +22,7 @@ Snagproof keeps the live, private, frequent work on the device and sends only th
 
 ## How the hybrid works
 
-Every AI call goes through Firebase AI Logic. A **Smart Router** ([`apps/web/src/ai/router.ts`](apps/web/src/ai/router.ts), and the same table in Kotlin) picks the inference mode for each task from Remote Config, connectivity, battery, model status, prompt size and the kind of input. The app shows its choice on every item ("On device, 1.4 s", "Cloud", "Waiting for signal", "Rules") and explains why when you tap it. Each response's `inferenceSource` is logged to Firestore, because console monitoring doesn't show on-device calls.
+Every AI call goes through Firebase AI Logic. A **Smart Router** ([`apps/web/src/ai/router.ts`](apps/web/src/ai/router.ts), and the same table in Kotlin) picks the inference mode for each task from Remote Config, connectivity, battery, model status, prompt size and the kind of input. The app shows its choice on every item ("On device", "Cloud", "Waiting for signal", "Rules", with the measured latency) and explains why when you tap it. Each response's `inferenceSource` is logged to Firestore, because console monitoring doesn't show on-device calls.
 
 | Task | Where it runs | Mode | Why |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Every AI call goes through Firebase AI Logic. A **Smart Router** ([`apps/web/src
 | T2 Draft the item (title, trade, room, severity, action) | Gemini Nano with the clearest camera frame | `PREFER_ON_DEVICE` | The item appears seconds after it's said, with zero bars |
 | T3 Photo pre-check | Gemini Nano with the frame | `ONLY_ON_DEVICE` | A free first opinion offline; it can only flag, never clear |
 | T4 Verify item vs photo vs quote | Gemini in the cloud | `ONLY_IN_CLOUD` | The trust step needs the stronger vision model; queued until signal |
-| T7/T8 Re-walk: is the defect still visible? | Gemini in the cloud | `ONLY_IN_CLOUD` | Several photos and the highest stakes (sign-off releases payment) |
+| T7/T8 Re-walk: is the defect still visible? (designed; the demo's re-walk is sample data) | Gemini in the cloud | `ONLY_IN_CLOUD` | Several photos and the highest stakes (sign-off releases payment) |
 | T9 Owner update | Gemini Nano on the PM's laptop | `PREFER_ON_DEVICE`, cloud when too long | Client names and disputes stay on the laptop |
 | T10 Trade message | Gemini Nano | `PREFER_ON_DEVICE` | Short and private |
 | T11 Find punch items in any page (extension) | Gemini Nano in Chrome | `PREFER_ON_DEVICE` | A PM's emails stay local |
@@ -39,6 +39,253 @@ Every AI call goes through Firebase AI Logic. A **Smart Router** ([`apps/web/src
 **Router rules, in order:** kill switch → A/B switches (`router_force_cloud`, `router_force_on_device`) → input the on-device model can't take (audio, video, several photos) → too long for the on-device context → private site (keep on device) → on-device model busy (back off) → no signal (on device, or queue) → low battery (cloud) → the Remote Config default for the task.
 
 **Turn on-device off and the product visibly breaks:** with no signal there are no items until reconnect, private-site mode can't run, and every call costs money. **Turn cloud off and trust degrades:** items stay "Checked on device" and nothing is signed off automatically.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Field["Field (no signal is normal)"]
+    A1["Android app<br/>Kotlin, Compose, CameraX"]
+    W1["Capture on Chrome<br/>React, getUserMedia"]
+  end
+  subgraph Desk["Desk"]
+    W2["PM dashboard<br/>React, TanStack Query"]
+    X1["Chrome extension<br/>MV3 side panel"]
+  end
+  subgraph Device["On the device"]
+    STT["On-device speech<br/>SpeechRecognizer, Web Speech processLocally"]
+    HAND["MediaPipe hand landmarks<br/>(Android)"]
+    NANO["Gemini Nano<br/>AICore on Android, built-in AI in Chrome"]
+    R["Smart Router<br/>pure function, Remote Config driven"]
+    Q["Offline queue<br/>WorkManager, in-memory drain"]
+    CACHE["Firestore offline cache<br/>persistentLocalCache"]
+  end
+  subgraph Firebase["Firebase (project snagproof-hybrid, Blaze)"]
+    AC["App Check<br/>reCAPTCHA Enterprise, Play Integrity, debug"]
+    AIL["Firebase AI Logic<br/>hybrid inference"]
+    GEM["Gemini in the cloud<br/>3.5 Flash-Lite, 3.8 Flash"]
+    FS[("Cloud Firestore<br/>rules, 13 tests")]
+    ST[("Cloud Storage<br/>evidence photos")]
+    RC["Remote Config<br/>routes, kill switches, models"]
+    AU["Authentication<br/>anonymous, Google, email"]
+    FN["Cloud Functions<br/>audit log, walk stats, dispatch"]
+    HO["Hosting<br/>web app, site, APK"]
+  end
+  A1 & W1 --> STT --> R
+  A1 --> HAND
+  R -->|"ON_DEVICE"| NANO
+  R -->|"IN_CLOUD"| AIL
+  NANO -. "same SDK call" .- AIL
+  AIL --> AC
+  AIL --> GEM
+  A1 & W1 & W2 & X1 --> CACHE --> FS
+  Q -->|"on reconnect"| AIL
+  Q --> ST
+  RC --> R
+  FS --> FN
+  W2 & X1 --> R
+  AU --> FS
+```
+
+Every AI call, on the device or in the cloud, is the **same Firebase AI Logic call**. On web it's `getGenerativeModel(ai, { mode, inCloudParams, onDeviceParams })`; on Android it's `generativeModel(..., onDeviceConfig = OnDeviceConfig(mode))`. The SDK runs it on Gemini Nano when the router asks for on-device and the model is ready, and in the cloud otherwise. The response's `inferenceSource` says which one ran.
+
+## A walk, end to end
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor I as Inspector
+  participant S as On-device speech
+  participant R as Smart Router
+  participant N as Gemini Nano
+  participant C as Firestore (offline cache)
+  participant Q as Cloud queue
+  participant G as Gemini (cloud, via AI Logic)
+  participant St as Cloud Storage
+  participant F as Cloud Functions
+  I->>S: "Hallway, the outlet cover is cracked"
+  S->>R: sentence + time span
+  R->>N: T1 sort it (no signal: ONLY_ON_DEVICE)
+  N-->>R: defect, room Hallway
+  Note over R: sharpest camera frame from the last 1.5 s (Laplacian variance)
+  R->>N: T2 draft item (words + one JPEG)
+  N-->>C: title, trade, room, severity, action + inferenceSource
+  R->>N: T3 photo pre-check (can only flag)
+  C-->>Q: cloud check queued ("Waiting for signal")
+  Note over I,Q: signal returns
+  Q->>G: T4 verify item vs photo vs quote (ONLY_IN_CLOUD)
+  G-->>C: consistent / "The frame doesn't show the defect described."
+  Q->>St: upload frame.jpg
+  C->>F: item written
+  F->>C: audit entry + project counts
+```
+
+## The Smart Router
+
+```mermaid
+flowchart TD
+  S([task to run]) --> K{"Remote Config<br/>kill_Tn?"}
+  K -- yes --> SKIP[skip: Turned off by your admin]
+  K -- no --> AB{"router_force_cloud /<br/>router_force_on_device?"}
+  AB -- cloud --> CL1{offline?}
+  CL1 -- yes --> Q1[queue]
+  CL1 -- no --> CLOUD1[ONLY_IN_CLOUD]
+  AB -- device --> D1{model ready?}
+  D1 -- yes --> DEV1[ONLY_ON_DEVICE]
+  D1 -- no --> RULES1[rules or skip]
+  AB -- neither --> IN{"needs audio, video,<br/>2+ photos, or a cloud-only task?"}
+  IN -- yes --> CL2{offline?}
+  CL2 -- yes --> Q2["queue: Needs the cloud. Waiting for signal"]
+  CL2 -- no --> CLOUD2[ONLY_IN_CLOUD]
+  IN -- no --> TOK{"estimated tokens ><br/>platform budget?"}
+  TOK -- yes --> CH{offline?}
+  CH -- yes --> CHUNK[split into on-device parts, or queue]
+  CH -- no --> PIC[PREFER_IN_CLOUD: Too long for on-device]
+  TOK -- no --> PRIV{private site?}
+  PRIV -- yes --> PD{model ready?}
+  PD -- yes --> DEV2[ONLY_ON_DEVICE: kept on this device]
+  PD -- no --> RQ[rules or queue]
+  PRIV -- no --> BUSY{"model busy<br/>and backing off?"}
+  BUSY -- yes --> PIC2[PREFER_IN_CLOUD or queue]
+  BUSY -- no --> OFF{offline?}
+  OFF -- yes --> OD{model ready?}
+  OD -- yes --> DEV3[ONLY_ON_DEVICE: No signal]
+  OD -- no --> RULES2[rules or queue]
+  OFF -- no --> BAT{"battery below floor<br/>or power saver?"}
+  BAT -- yes --> PIC3[PREFER_IN_CLOUD: Saving battery]
+  BAT -- no --> DEF["Remote Config route_Tn<br/>(skip if ONLY_ON_DEVICE and no model)"]
+```
+
+Each leaf returns `{ action, mode, reason, explain }`. `explain` is the sentence on the item's pill. Token budgets per platform sit under the documented on-device limits: Android 3,600 of 4,000, iOS 3,700 of 4,096, Chrome 8,500 of 9,216. The estimate is characters ÷ 4, plus 1,200 tokens per image on web and 1,000 on Android.
+
+## The offline queue
+
+```mermaid
+stateDiagram-v2
+  [*] --> Drafted: item saved (Firestore offline cache)
+  Drafted --> Queued: needs a cloud step (photo check, or re-draft after rules)
+  Queued --> Running: connectivity != offline
+  Running --> Queued: signal dropped mid-call (kept, pill says Waiting for signal)
+  Running --> Done: cloud answered, cloud_tasks.Tn.done_key written
+  Running --> Failed: real error (not signal); after 8 tries on Android
+  Done --> [*]
+```
+
+## Data model
+
+```mermaid
+erDiagram
+  PROJECT ||--o{ ITEM : has
+  PROJECT ||--o{ WALK : has
+  PROJECT ||--o{ DISPATCH : sends
+  PROJECT ||--o{ AUDIT : "written by Functions only"
+  WALK ||--o{ TURN : "sentences"
+  WALK ||--o{ MODEL_CALL : "every AI call"
+  ITEM ||--o| VERIFICATION : "cloud check"
+  PROJECT {
+    string name
+    string[] member_uids
+    map roles "uid -> pm | inspector"
+    string[] rooms
+    map counts "kept by Functions"
+  }
+  ITEM {
+    int number
+    string title
+    string trade
+    string room
+    string severity
+    string status "open | needs_review | dispatched | closed"
+    map evidence "frame_gs, frame_url, pointer"
+    map provenance "drafted_by: inference_source, model, router_explain, latency_ms"
+    map cloud_tasks "Tn: done_key"
+  }
+  MODEL_CALL {
+    string task "T1..T12"
+    string inference_source "on_device | in_cloud | rules"
+    string model
+    string router_reason
+    int latency_ms
+    float est_cost_usd
+  }
+```
+
+## Security model
+
+| Layer | What it does |
+|---|---|
+| **App Check** | Required by Firebase AI Logic. reCAPTCHA Enterprise on the web, Play Integrity on Android, and registered debug tokens for judge builds and the extension. `useLimitedUseAppCheckTokens: true` everywhere. |
+| **Authentication** | Anonymous sign-in for judges and first-run users (one shared sign-in promise; see decision 9), plus Google and email. |
+| **Firestore rules** | Per-project membership and roles. Inspectors draft and edit items but can't sign off by hand. A re-walk signs off only with `closure.confirm.shows_fixed == 'yes'`. Only Functions write the audit log, and only PMs read project secrets. **13 emulator tests** in [`tests/rules`](tests/rules). |
+| **Storage rules** | Project members only, cross-checked against Firestore membership. JPEG, PNG, MP4, WAV and PDF only, under 25 MB. |
+| **Privacy routing** | A private-site project keeps T1, T2, T6, T9, T10 and T11 on the device (`ONLY_ON_DEVICE`) and never sends that text to the cloud. |
+
+## Remote Config
+
+| Parameter | Default | Effect |
+|---|---|---|
+| `route_T1` … `route_T12` | per the task table | The inference mode for each task |
+| `router_force_cloud`, `router_force_on_device` | `false` | The A/B switches the eval uses |
+| `kill_T1` … `kill_T12` | `false` | Turn a task off without a release |
+| `model_cloud_text`, `model_cloud_vision`, `model_cloud_compare`, `model_cloud_av` | `gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-3.8-flash` | Which cloud model each kind of job uses |
+| `token_budget_android`, `_ios`, `_web` | 3600, 3700, 8500 | When a prompt is too long for on-device |
+| `router_battery_floor_pct` | 15 | Below this, prefer the cloud |
+
+Real-time updates (`onConfigUpdate`) apply changes to open tabs without a reload.
+
+## Prompts and structured output
+
+| Task | Input | Output schema | On-device budget |
+|---|---|---|---|
+| T1 sort a sentence | sentence, previous sentence, current room, project rooms, 3 examples | `{kind, room, continues_previous, defects[], claimed}` | about 700 tokens in, 120 out |
+| T2 draft an item | quote, defect, room, one JPEG (Android, Chrome), 3 examples | `{title, description, location_detail, action, trade (12 values), severity, room, confidence}` | about 1,300 tokens + image in, 220 out |
+| T3 photo pre-check | title, description, one JPEG | `{frame_shows_defect, issue}` | 500 + image in, 60 out |
+| T4 cloud verify | quote, item JSON, JPEG | `{consistent, frame_shows_defect, issues[], suggested_fix, rationale}` | cloud only |
+| T9 owner update | counts, safety items, up to 60 item lines | streamed plain text | 8,500 on Chrome, then cloud |
+| T10 trade message | trade, company, counts | `{subject, intro}` | small |
+| T11 extract items (extension) | selected text, up to 6,000 tokens | `{items[]: title, room, trade, severity, quote}` | split when longer |
+
+On web, the same `Schema` object is sent as the cloud `responseSchema` and as Chrome's on-device `responseConstraint`. On Android, the data classes are `@Generable` and called with `generateObject(X.firebaseAISchema(), …)`. Prompts live in [`apps/web/src/ai/prompts.ts`](apps/web/src/ai/prompts.ts) and the Android `prompts` package.
+
+## Technology map
+
+| Technology | Used for |
+|---|---|
+| **Firebase AI Logic** (JS `firebase@13.4.0`, `@firebase/ai@3.1.0`; Android `firebase-ai` 18.2.0, `firebase-ai-ondevice` 16.0.0-beta08) | Every model call, with `InferenceMode` routing, `inferenceSource`, `initializeDeviceModel()`, `onDeviceExtension.checkStatus()/download()/warmUp()`, structured output and streaming |
+| **Gemini Nano** (AICore on Android; built-in AI in Chrome) | On-device T1, T2, T3, T9, T10, T11 |
+| **Gemini 3.5 Flash-Lite, 3.8 Flash** via the Agent Platform backend | Cloud fallback, cloud verification (T4) |
+| **App Check** (reCAPTCHA Enterprise, Play Integrity, debug) | Protects every AI Logic call; limited-use tokens |
+| **Cloud Firestore** | Offline-first data (`persistentLocalCache` with multi-tab), real-time `onSnapshot` sync, security rules |
+| **Cloud Storage** | Evidence photos |
+| **Cloud Functions** (2nd gen, Node 22) | Server-written audit log, live project counts, walk stats, trade dispatch |
+| **Remote Config** | Routing, kill switches, model names, budgets, with real-time updates |
+| **Authentication** | Anonymous, Google, email |
+| **Hosting** | Web app, public site, Android judge APK |
+| **Web Speech API** (`processLocally`), **Android `SpeechRecognizer`** | On-device speech to text |
+| **MediaPipe Hand Landmarker** (Android) | Fingertip hold detection, linking a pointed spot to the spoken defect |
+| **CameraX**, **WorkManager**, **Jetpack Compose** | Android capture, offline cloud queue, UI |
+| **React 19**, **TanStack Query**, **Vite**, **Tailwind** | Web app |
+| **Chrome MV3** side panel, context menus, `chrome.scripting` | Extension |
+| **Playwright**, **Python** (scipy Hungarian matching) | The routing eval |
+| **Vitest**, **JUnit**, **Firebase emulators** | 135 web tests, 42 Android tests, 13 security-rules tests |
+
+## Engineering decisions
+
+The full decision log, with alternatives and reasons, is in [`docs/DECISIONS.md`](docs/DECISIONS.md). In short:
+1. On-device first for live drafting, cloud for verification.
+2. The device can flag but only the cloud clears.
+3. One router as a pure, tested function.
+4. Cloud through the Agent Platform backend.
+5. App Check everywhere with limited-use tokens.
+6. Rules keep the walk going and heal on reconnect.
+7. The queue runs each task once and never loses one when signal flaps.
+8. Check first, upload second.
+9. One shared anonymous sign-in.
+10. Security rules written to be provable, and tested.
+11. Every call is logged by the app.
+12. Real-time sync everywhere it helps.
+13. An eval where only the routing changes.
+14. Scope said plainly.
 
 ## The numbers
 
