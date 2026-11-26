@@ -227,3 +227,64 @@ export async function runTask<T>(opts: RunTaskOptions<T>): Promise<TaskResult<T>
     return { data: null, text: '', decision, inferenceSource: 'in_cloud', model: cloudModel, latencyMs, error: message };
   }
 }
+
+/**
+ * Streaming variant for free text (the owner update): same routing and logging as runTask, but the text
+ * arrives as Gemini writes it (`generateContentStream`), on the device or in the cloud.
+ */
+export async function streamTask(opts: {
+  task: TaskId;
+  prompt: string;
+  privacyStrict?: boolean;
+  onText: (text: string) => void;
+  context?: Pick<ModelCallRecord, 'projectId' | 'walkId' | 'itemId'>;
+}): Promise<TaskResult<string>> {
+  const state = deviceState();
+  const status = await onDeviceStatus(false);
+  const decision = route({
+    task: opts.task,
+    platform: 'web',
+    connectivity: state.connectivity,
+    batteryPct: state.batteryPct,
+    lowPower: false,
+    model: status,
+    needs: { images: 0, audio: false, video: false, tools: false },
+    estTokens: estimateTokens(opts.prompt),
+    privacyStrict: Boolean(opts.privacyStrict),
+    rc: state.rc,
+  });
+  const cloudModel = state.rc.model_cloud_text || 'gemini-3.5-flash-lite';
+  if (decision.action !== 'call' && decision.action !== 'chunk') {
+    return { data: null, text: '', decision, inferenceSource: decision.action === 'skip' ? 'skipped' : 'queued', model: cloudModel, latencyMs: 0 };
+  }
+  const mode = decision.mode ?? InferenceMode.PREFER_ON_DEVICE;
+  const model = hybridModel({ mode, cloudModel });
+  const started = performance.now();
+  const base = { task: opts.task, routerReason: decision.reason, routerExplain: decision.explain, requestedMode: mode, ...opts.context };
+  try {
+    const result = await model.generateContentStream([{ type: 'text', text: opts.prompt }]);
+    let text = '';
+    let firstTokenMs: number | null = null;
+    for await (const chunk of result.stream) {
+      const piece = chunk.text();
+      if (piece && firstTokenMs == null) firstTokenMs = performance.now() - started;
+      text += piece;
+      opts.onText(text);
+    }
+    const final = await result.response;
+    const source = final.inferenceSource === InferenceSource.ON_DEVICE ? 'on_device' : 'in_cloud';
+    const latencyMs = performance.now() - started;
+    const tokensIn = final.usageMetadata?.promptTokenCount ?? estimateTokens(opts.prompt);
+    const tokensOut = final.usageMetadata?.candidatesTokenCount ?? Math.ceil(text.length / 4);
+    const price = PRICES[cloudModel] ?? PRICES['gemini-3.8-flash'];
+    const costUsd = source === 'in_cloud' ? (tokensIn * price[0] + tokensOut * price[1]) / 1e6 : 0;
+    const modelName = source === 'on_device' ? ON_DEVICE_MODEL_LABEL : cloudModel;
+    void logModelCall({ ...base, inferenceSource: source, model: modelName, latencyMs, ok: true, tokensIn, tokensOut, costUsd });
+    if (firstTokenMs != null) console.info(`[snagproof] ${opts.task} first words after ${Math.round(firstTokenMs)} ms`);
+    return { data: text, text, decision, inferenceSource: source, model: modelName, latencyMs };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    void logModelCall({ ...base, inferenceSource: 'in_cloud', model: cloudModel, latencyMs: performance.now() - started, ok: false, error: message.slice(0, 300), tokensIn: 0, tokensOut: 0, costUsd: 0 });
+    return { data: null, text: '', decision, inferenceSource: 'in_cloud', model: cloudModel, latencyMs: performance.now() - started, error: message };
+  }
+}

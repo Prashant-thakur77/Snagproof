@@ -195,6 +195,13 @@ Counts: ${p.counts}. Safety items: ${p.safety.join('; ') || 'none'}.
 Items:
 ${p.lines.join('\n')}`;
 }
+/** Plain-text owner update for streaming: a headline line, then up to three short paragraphs, then risks. */
+export function t9StreamPrompt(p: Parameters<typeof t9Prompt>[0]) {
+  return `${t9Prompt(p)}
+
+Write it as plain text, not JSON: the headline on the first line, then up to three short paragraphs, then a line starting "Risks:" if there are any.`;
+}
+
 export const SummarySchema = Schema.object({
   properties: {
     headline: Schema.string(),

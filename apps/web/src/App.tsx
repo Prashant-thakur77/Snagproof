@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { RouterProvider, type createBrowserRouter } from 'react-router';
 import { makeQueryClient } from './api/hooks';
 import { ProjectProvider } from './api/project';
+import { LiveSync } from './api/liveSync';
 import { ToastProvider } from './components';
 
 export function Providers({ children, client }: { children: ReactNode; client?: QueryClient }) {
@@ -10,6 +11,7 @@ export function Providers({ children, client }: { children: ReactNode; client?: 
   return (
     <QueryClientProvider client={qc}>
       <ProjectProvider>
+        <LiveSync />
         <ToastProvider>{children}</ToastProvider>
       </ProjectProvider>
     </QueryClientProvider>

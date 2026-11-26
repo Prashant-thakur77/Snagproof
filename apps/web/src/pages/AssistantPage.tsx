@@ -5,8 +5,8 @@ import { useCurrentProject } from '../api/project';
 import { useItems, useProject } from '../api/hooks';
 import { loadRemoteConfig } from '../firebase/app';
 import { setRemoteConfig } from '../ai/device';
-import { onDeviceStatus, prepareOnDeviceModel, runTask, type TaskResult } from '../ai/hybrid';
-import { SummarySchema, t9Prompt, t10Prompt, TradeMessageSchema, type Summary, type TradeMessage } from '../ai/prompts';
+import { onDeviceStatus, prepareOnDeviceModel, runTask, streamTask, type TaskResult } from '../ai/hybrid';
+import { t9StreamPrompt, t10Prompt, TradeMessageSchema, type TradeMessage } from '../ai/prompts';
 import { InferencePill, type InferenceKind } from '../components/InferencePill';
 import { PushedBar } from '../components';
 import { STATUS_LABEL, TRADE_LABEL, type Trade } from '../api/types';
@@ -21,7 +21,8 @@ export default function AssistantPage() {
   const [nano, setNano] = useState('checking');
   const [progress, setProgress] = useState<number | null>(null);
   const [privateSite, setPrivateSite] = useState(false);
-  const [summary, setSummary] = useState<TaskResult<Summary> | null>(null);
+  const [summary, setSummary] = useState<TaskResult<string> | null>(null);
+  const [streamed, setStreamed] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [trade, setTrade] = useState<Trade | ''>('');
   const [message, setMessage] = useState<TaskResult<TradeMessage> | null>(null);
@@ -37,18 +38,20 @@ export default function AssistantPage() {
   async function writeSummary() {
     if (!project.data) return;
     setBusy('summary');
+    setSummary(null);
+    setStreamed('');
     const counts = project.data.counts;
-    const r = await runTask<Summary>({
+    const r = await streamTask({
       task: 'T9',
-      prompt: t9Prompt({
+      prompt: t9StreamPrompt({
         project: project.data.name,
         asOf: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
         counts: `${counts.open} open, ${counts.needs_review} need a look, ${counts.signed_off} signed off`,
         safety: list.filter((i) => i.severity === 'safety' && i.status !== 'closed').map((i) => `${i.number}. ${i.title}`),
         lines: list.slice(0, 60).map((i) => `${i.number}. ${i.title} | ${TRADE_LABEL[i.trade]} | ${i.room ?? 'no room'} | ${STATUS_LABEL[i.status]}${i.review_reason ? ` | ${i.review_reason}` : ''}`),
       }),
-      schema: SummarySchema,
       privacyStrict: privateSite,
+      onText: setStreamed,
       context: { projectId: projectId ?? undefined },
     });
     setSummary(r);
@@ -108,28 +111,21 @@ export default function AssistantPage() {
           <button type="button" disabled={!project.data || busy != null} onClick={writeSummary} className="mt-3 min-h-12 rounded-[12px] bg-graphite px-4 font-semibold text-white disabled:opacity-50">
             {busy === 'summary' ? 'Writing…' : 'Write this week’s update'}
           </button>
-          {summary && (
+          {(busy === 'summary' || summary) && (
             <div className="mt-3 space-y-2" aria-live="polite">
-              <InferencePill kind={kindOf(summary)} model={summary.model} latencyMs={summary.latencyMs} why={summary.decision.explain} />
-              {summary.data ? (
-                <>
-                  <p className="text-body font-semibold">{summary.data.headline}</p>
-                  {summary.data.paragraphs.map((p, i) => (
-                    <p key={i} className="text-body">{p}</p>
-                  ))}
-                  {summary.data.risks.length > 0 && (
-                    <ul className="list-disc pl-5 text-body">
-                      {summary.data.risks.map((r, i) => (
-                        <li key={i}>{r}</li>
-                      ))}
-                    </ul>
-                  )}
-                  <button type="button" className="min-h-11 text-body text-tape-ink underline" onClick={() => navigator.clipboard?.writeText([summary.data!.headline, ...summary.data!.paragraphs, ...summary.data!.risks.map((r) => `- ${r}`)].join('\n\n'))}>
-                    Copy the update
-                  </button>
-                </>
+              {summary ? (
+                <InferencePill kind={kindOf(summary)} model={summary.model} latencyMs={summary.latencyMs} why={summary.decision.explain} />
               ) : (
+                <InferencePill kind="running" />
+              )}
+              {streamed && <div className="whitespace-pre-wrap text-body">{streamed}</div>}
+              {summary && !summary.data && (
                 <p className="text-body text-hold-ink">{summary.inferenceSource === 'queued' ? summary.decision.explain : `It didn’t go through: ${summary.error ?? 'no answer'}`}</p>
+              )}
+              {summary?.data && (
+                <button type="button" className="min-h-11 text-body text-tape-ink underline" onClick={() => navigator.clipboard?.writeText(summary.data!)}>
+                  Copy the update
+                </button>
               )}
             </div>
           )}
