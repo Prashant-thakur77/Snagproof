@@ -54,7 +54,7 @@ flowchart LR
   end
   subgraph Device["On the device"]
     STT["On-device speech<br/>SpeechRecognizer, Web Speech processLocally"]
-    HAND["MediaPipe hand landmarks<br/>(Android)"]
+    HAND["MediaPipe hand landmarks<br/>(Android, Chrome)"]
     NANO["Gemini Nano<br/>AICore on Android, built-in AI in Chrome"]
     R["Smart Router<br/>pure function, Remote Config driven"]
     Q["Offline queue<br/>WorkManager, in-memory drain"]
@@ -72,7 +72,7 @@ flowchart LR
     HO["Hosting<br/>web app, site, APK"]
   end
   A1 & W1 --> STT --> R
-  A1 --> HAND
+  A1 & W1 --> HAND
   R -->|"ON_DEVICE"| NANO
   R -->|"IN_CLOUD"| AIL
   NANO -. "same SDK call" .- AIL
@@ -262,12 +262,12 @@ On web, the same `Schema` object is sent as the cloud `responseSchema` and as Ch
 | **Authentication** | Anonymous, Google, email |
 | **Hosting** | Web app, public site, Android judge APK |
 | **Web Speech API** (`processLocally`), **Android `SpeechRecognizer`** | On-device speech to text |
-| **MediaPipe Hand Landmarker** (Android) | Fingertip hold detection, linking a pointed spot to the spoken defect |
+| **MediaPipe Hand Landmarker** (Android natively; Chrome via WebAssembly and the GPU delegate) | Fingertip hold detection (index fingertip still for 0.4 s or more while the finger is extended), linking a pointed spot to the spoken defect and marking it on the evidence photo |
 | **CameraX**, **WorkManager**, **Jetpack Compose** | Android capture, offline cloud queue, UI |
 | **React 19**, **TanStack Query**, **Vite**, **Tailwind** | Web app |
 | **Chrome MV3** side panel, context menus, `chrome.scripting` | Extension |
 | **Playwright**, **Python** (scipy Hungarian matching) | The routing eval |
-| **Vitest**, **JUnit**, **Firebase emulators** | 135 web tests, 42 Android tests, 13 security-rules tests |
+| **Vitest**, **JUnit**, **Firebase emulators** | 141 web tests, 42 Android tests, 13 security-rules tests |
 
 ## Engineering decisions
 
@@ -328,7 +328,7 @@ To register your own debug token for your own Firebase project: Firebase console
 ```bash
 pnpm -C apps/web install
 pnpm -C apps/web dev          # http://localhost:5173 (use ?judge=<token> once for App Check)
-pnpm -C apps/web test         # 134 tests
+pnpm -C apps/web test         # 141 tests
 pnpm -C apps/web build && firebase deploy --only hosting
 ```
 
