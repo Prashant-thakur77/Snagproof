@@ -36,7 +36,8 @@ service cloud.firestore {
     }
 
     match /projects/{p} {
-      allow read: if isMember(p);
+      // Checked against the document itself (not a get()), so "projects I belong to" queries can be proven.
+      allow read: if signedIn() && request.auth.uid in resource.data.member_uids;
       // A new project must list its creator as a member with the pm role.
       allow create: if signedIn()
         && request.auth.uid in request.resource.data.member_uids

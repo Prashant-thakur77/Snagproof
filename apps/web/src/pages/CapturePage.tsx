@@ -76,8 +76,9 @@ export default function CapturePage() {
     void onDeviceSpeechStatus().then(setSpeech);
     ensureOwnProject()
       .then(setProjectId)
-      .catch(() => {
+      .catch((err) => {
         // Sign-in isn't available (or the project can't be created): capture still works, items stay here.
+        console.warn('[snagproof] project setup failed:', err?.code ?? '', err?.message ?? err);
         setProjectId('local-only');
         setError('Sign-in isn’t available right now, so this walk stays on this computer. Drafting still works.');
       });

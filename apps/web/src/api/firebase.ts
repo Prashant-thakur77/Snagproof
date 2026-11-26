@@ -611,7 +611,9 @@ export function createFirebaseApi(sample: Api): Api {
 
 /** Creates the signed-in person's own project on first use. */
 export async function ensureOwnProject(): Promise<string> {
-  const user = await ensureSignedIn();
+  const user = await ensureSignedIn().catch((e) => {
+    throw Object.assign(new Error(`sign-in: ${e?.code ?? e}`), { code: e?.code });
+  });
   const id = `demo-${user.uid}`;
   const refDoc = doc(firestore(), 'projects', id);
   const snap = await getDoc(refDoc).catch(() => null);
@@ -625,6 +627,8 @@ export async function ensureOwnProject(): Promise<string> {
       privacy_strict: false,
       trades: [],
       created_at: serverTimestamp(),
+    }).catch((e) => {
+      throw Object.assign(new Error(`create project: ${e?.code ?? e}`), { code: e?.code });
     });
   }
   return id;

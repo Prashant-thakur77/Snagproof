@@ -6,7 +6,7 @@ import {
   ReCaptchaEnterpriseProvider,
   type AppCheck,
 } from 'firebase/app-check';
-import { getAuth, signInAnonymously, onAuthStateChanged, type Auth, type User } from 'firebase/auth';
+import { getAuth, signInAnonymously, type Auth, type User } from 'firebase/auth';
 import {
   initializeFirestore,
   persistentLocalCache,
@@ -126,27 +126,24 @@ export async function loadRemoteConfig(): Promise<Record<string, string>> {
   return { ...Object.fromEntries(Object.entries(RC_DEFAULTS).map(([k, v]) => [k, String(v)])), ...out };
 }
 
-/** Signs in anonymously when nobody is signed in. Resolves with the user. */
+/**
+ * Signs in anonymously when nobody is signed in, and resolves with the user. One shared promise: two screens
+ * asking at once must not create two anonymous users (Firestore would then send the second user's token for
+ * the first user's writes, and the rules would rightly refuse them).
+ */
+let signIn: Promise<User> | null = null;
 export function ensureSignedIn(): Promise<User> {
-  const a = firebaseAuth();
-  return new Promise((resolve, reject) => {
-    const stop = onAuthStateChanged(
-      a,
-      (user) => {
-        if (user) {
-          stop();
-          resolve(user);
-        } else {
-          signInAnonymously(a).catch((err) => {
-            stop();
-            reject(err);
-          });
-        }
-      },
-      (err) => {
-        stop();
-        reject(err);
-      },
-    );
-  });
+  if (!signIn) {
+    signIn = (async () => {
+      const a = firebaseAuth();
+      await a.authStateReady();
+      if (a.currentUser) return a.currentUser;
+      const cred = await signInAnonymously(a);
+      return cred.user;
+    })().catch((err) => {
+      signIn = null;
+      throw err;
+    });
+  }
+  return signIn;
 }
