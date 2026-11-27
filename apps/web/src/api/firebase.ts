@@ -18,7 +18,8 @@ import {
   type Timestamp,
 } from 'firebase/firestore';
 import { getDownloadURL, ref } from 'firebase/storage';
-import { ensureSignedIn, firebaseStorage, firestore } from '../firebase/app';
+import { ensureSignedIn, firebaseApp, firebaseStorage, firestore } from '../firebase/app';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 import { ApiError, type Api } from './api';
 import type {
   Channel,
@@ -572,6 +573,34 @@ export function createFirebaseApi(sample: Api): Api {
 
     async dispatch(projectId, trade, body): Promise<DispatchOut> {
       if (projectId.startsWith('prj_')) return sample.dispatch(projectId, trade, body);
+      // Preferred path: the dispatchToTrade Cloud Function (App Check enforced, single-use token). It checks
+      // membership and item status on the server, posts to Slack when the project has a webhook, writes the
+      // dispatch and marks the items sent. If it can't be reached (offline), fall back to a direct write.
+      try {
+        const call = httpsCallable<
+          { projectId: string; trade: string; itemIds: string[] },
+          { ok: boolean; channel: 'slack' | 'outbox'; summary: string; text: string; dispatch_id: string; item_ids: string[]; error: string | null }
+        >(getFunctions(firebaseApp(), 'us-central1'), 'dispatchToTrade', { limitedUseAppCheckTokens: true });
+        const ids = body.item_ids.map((id) => (isLiveId(id) ? splitId(id)[1] : id));
+        const { data } = await call({ projectId, trade, itemIds: ids });
+        return {
+          id: data.dispatch_id,
+          project_id: projectId,
+          trade,
+          company: null,
+          channel: data.channel,
+          channel_label: data.channel === 'slack' ? 'Slack' : 'Copy link',
+          summary: data.summary,
+          destination: null,
+          item_ids: data.item_ids.map((i) => liveId(projectId, i)),
+          sent_at: new Date().toISOString(),
+          ok: data.ok,
+          error: data.error,
+          payload: { text: data.text },
+        };
+      } catch {
+        /* fall through to the direct write */
+      }
       const preview = await api.dispatchPreview(projectId, trade);
       const ids = body.item_ids;
       const summary = `Copied a link for ${ids.length} ${ids.length === 1 ? 'item' : 'items'}`;
