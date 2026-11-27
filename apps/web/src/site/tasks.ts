@@ -1,6 +1,8 @@
-// The AI tasks as the public site explains them, plus a small copy of the Smart Router's decision order
-// (kill switch → cloud-only input → private site → no signal → default) for the signal slider.
-// The real router lives in src/ai/router.ts; this one only drives the explainer.
+// The AI tasks as the public site explains them. The signal slider runs them through the app's real
+// Smart Router (src/ai/router.ts) so visitors see the actual decisions and explanations.
+import { InferenceMode } from 'firebase/ai';
+import { route, type TaskId } from '../ai/router';
+import { RC_DEFAULTS } from '../firebase/rcDefaults';
 
 export type Where = 'device' | 'cloud' | 'queued' | 'rules';
 
@@ -134,27 +136,40 @@ export interface Decision {
   reason: string;
 }
 
+/**
+ * The slider asks the app's real Smart Router (src/ai/router.ts): the same pure function the Capture page and
+ * the Android app's Kotlin port use, with the bundled Remote Config defaults. Nothing here is a copy of the rules.
+ */
+const NEEDS: Partial<Record<string, { images: number; video?: boolean }>> = {
+  T2: { images: 1 },
+  T3: { images: 1 },
+  T4: { images: 1 },
+  T5: { images: 1 },
+  T7: { images: 4 },
+  T12: { images: 0, video: true },
+};
+const RC = Object.fromEntries(Object.entries(RC_DEFAULTS).map(([k, v]) => [k, String(v)]));
+
 export function decide(t: SiteTask, s: RouterState, moved = false): Decision {
-  const offline = s.signal === 0;
-  const home = moved ? (t.home === 'device' ? 'cloud' : 'device') : t.home;
-  if (home === 'cloud') {
-    if (offline) return { where: 'queued', reason: 'Needs the cloud. Waits in the queue until the bars come back, then runs once.' };
-    if (s.privateSite && !t.stays) return { where: 'queued', reason: 'Private site: kept off the cloud. Waits for the on-device model.' };
-    return { where: 'cloud', reason: moved ? t.moveCost ?? t.why : t.why };
-  }
-  // device-first task
-  if (s.modelReady) {
-    return { where: 'device', reason: offline ? 'No signal: running on this device.' : t.why };
-  }
-  if (s.privateSite) {
-    return t.rules
-      ? { where: 'rules', reason: 'Private site and no on-device model: drafted with rules for now.' }
-      : { where: 'queued', reason: 'Private site: waiting for the on-device model.' };
-  }
-  if (offline) {
-    return t.rules
-      ? { where: 'rules', reason: 'No model and no signal: a provisional draft from rules, rewritten when online.' }
-      : { where: 'queued', reason: 'No model and no signal: waits for the cloud.' };
-  }
-  return { where: 'cloud', reason: 'No on-device model on this phone: the same task runs in the cloud.' };
+  const rc = { ...RC };
+  if (moved) rc[`route_${t.id}`] = t.home === 'device' ? 'PREFER_IN_CLOUD' : 'PREFER_ON_DEVICE';
+  const needs = NEEDS[t.id] ?? { images: 0 };
+  const d = route({
+    task: t.id as TaskId,
+    platform: 'android',
+    connectivity: s.signal === 0 ? 'offline' : s.signal === 1 ? 'metered' : 'online',
+    batteryPct: 80,
+    lowPower: false,
+    model: s.modelReady ? 'available' : 'unavailable',
+    needs: { images: needs.images, audio: false, video: Boolean(needs.video), tools: false },
+    estTokens: 1200 + needs.images * 1000,
+    privacyStrict: s.privateSite,
+    rc,
+  });
+  const reason = d.reason === 'DEFAULT' && !moved ? t.why : moved && t.moveCost && d.action === 'call' ? `${d.explain}. ${t.moveCost}` : d.explain;
+  if (d.action === 'queue' || d.action === 'skip') return { where: 'queued', reason };
+  if (d.action === 'fallback_rules') return { where: 'rules', reason };
+  if (d.action === 'chunk' || d.mode === InferenceMode.ONLY_ON_DEVICE) return { where: 'device', reason };
+  if (d.mode === InferenceMode.PREFER_ON_DEVICE) return { where: s.modelReady ? 'device' : 'cloud', reason };
+  return { where: 'cloud', reason };
 }
