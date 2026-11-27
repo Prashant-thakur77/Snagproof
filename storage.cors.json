@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["https://snagproof-hybrid.web.app", "https://snagproof-hybrid.firebaseapp.com", "http://localhost:5173"],
+    "method": ["GET", "HEAD"],
+    "responseHeader": ["Content-Type", "Content-Length"],
+    "maxAgeSeconds": 3600
+  }
+]

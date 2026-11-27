@@ -1,7 +1,7 @@
 // One walk on this device: each spoken sentence -> T1 (sort it) -> T2 (draft the item with the clearest
 // frame) -> T3 (on-device photo pre-check) -> Firestore. Cloud steps (upload + T4 verify) wait in a queue
 // until there's signal, and run exactly once per item.
-import { addDoc, collection, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, doc, getDocs, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { firebaseAuth, firebaseStorage, firestore } from '../../firebase/app';
 import { runTask, type TaskResult } from '../../ai/hybrid';
@@ -21,6 +21,16 @@ import {
   type ItemDraft,
   type Precheck,
   type TurnLabel,
+  t6Prompt,
+  t7Prompt,
+  t8Prompt,
+  StatusMatchSchema,
+  FixCheckSchema,
+  FixConfirmSchema,
+  decideClosure,
+  type StatusMatch,
+  type FixCheck,
+  type FixConfirm,
 } from '../../ai/prompts';
 import { dataUrlBase64, type Frame } from './frames';
 import { markPointer, type Hold } from './pointing';
@@ -52,6 +62,29 @@ export interface CapturedItem {
   room?: string | null;
 }
 
+export interface OpenItem {
+  id: string;
+  number: number;
+  title: string;
+  description: string;
+  room: string | null;
+  location_detail: string | null;
+  beforeUrl: string | null;
+}
+
+export interface Recheck {
+  key: string;
+  quote: string;
+  item: OpenItem | null;
+  claimed: 'fixed' | 'not_fixed' | 'unclear';
+  after: Frame | null;
+  before: string | null;
+  match: Step;
+  look: Step & { answer?: 'yes' | 'no' | 'unclear'; note?: string };
+  confirm: Step & { answer?: 'yes' | 'no' | 'unclear' };
+  decision: { decision: string; status: string; note: string } | null;
+}
+
 export interface TurnLine {
   idx: number;
   text: string;
@@ -73,6 +106,9 @@ export class WalkSession {
   room: string | null = null;
   items: CapturedItem[] = [];
   turns: TurnLine[] = [];
+  openItems: OpenItem[] = [];
+  rechecks: Recheck[] = [];
+  private recheckQueue: string[] = [];
   private prev: string | null = null;
   private counter = 0;
   private queue: string[] = [];
@@ -91,7 +127,7 @@ export class WalkSession {
     this.listeners.forEach((l) => l());
   }
   get pendingCloud() {
-    return this.queue.length;
+    return this.queue.length + this.recheckQueue.length;
   }
   now() {
     return performance.now() - this.startedAt;
@@ -110,6 +146,33 @@ export class WalkSession {
       started_at: serverTimestamp(),
       counts: { items: 0 },
     });
+    if (this.kind === 'rewalk') await this.loadOpenItems();
+  }
+
+  get isRewalk() {
+    return this.kind === 'rewalk';
+  }
+
+  /** The items a re-walk checks: everything not signed off yet, with its first-walk photo. */
+  async loadOpenItems() {
+    const snap = await getDocs(collection(firestore(), 'projects', this.projectId, 'items')).catch(() => null);
+    this.openItems = (snap?.docs ?? [])
+      .map((d) => ({ id: d.id, ...(d.data() as Record<string, unknown>) }) as Record<string, unknown> & { id: string })
+      .filter((d) => !d.dismissed_at && d.status !== 'closed')
+      .map((d) => {
+        const ev = (d.evidence ?? {}) as { frame_url?: string | null };
+        return {
+          id: d.id,
+          number: Number(d.number ?? 0),
+          title: String(d.title ?? ''),
+          description: String(d.description ?? ''),
+          room: (d.room as string | null) ?? null,
+          location_detail: (d.location_detail as string | null) ?? null,
+          beforeUrl: localFrames.get(`${this.projectId}~${d.id}`) ?? ev.frame_url ?? null,
+        };
+      })
+      .sort((a, b) => a.number - b.number);
+    this.emit();
   }
 
   async end() {
@@ -160,6 +223,10 @@ export class WalkSession {
       stt: { engine: 'web-speech' },
     }).catch(() => {});
 
+    if (this.kind === 'rewalk' && (label.kind === 'status_update' || label.claimed)) {
+      await this.recheck(text, label, pickFrame(startMs - 500, endMs + 800));
+      return;
+    }
     if (label.kind !== 'defect') return;
     const defects = label.defects.length ? label.defects : [text];
     // A fingertip held still near this sentence marks the spot; the frame comes from the hold.
@@ -278,6 +345,134 @@ export class WalkSession {
     }
   }
 
+  /** Re-walk: which open item is this sentence about, and does the photo agree with "it's fixed"? */
+  private async recheck(quote: string, label: TurnLabel, after: Frame | null) {
+    const key = `r${this.rechecks.length + 1}`;
+    const rc: Recheck = {
+      key,
+      quote,
+      item: null,
+      claimed: label.claimed ?? 'unclear',
+      after,
+      before: null,
+      match: { kind: 'running' },
+      look: { kind: 'queued', why: 'Compared with the first-walk photo in the cloud once there is signal' },
+      confirm: { kind: 'skipped' },
+      decision: null,
+    };
+    this.rechecks.unshift(rc);
+    this.emit();
+    const words = (t: string) => new Set(t.toLowerCase().match(/[a-z]{3,}/g) ?? []);
+    const byWords = (): StatusMatch => {
+      const q = words(quote);
+      let best: OpenItem | null = null;
+      let score = 0;
+      for (const it of this.openItems) {
+        const w = words(`${it.title} ${it.description} ${it.location_detail ?? ''}`);
+        const overlap = [...q].filter((x) => w.has(x)).length / Math.max(1, Math.min(q.size, w.size));
+        if (overlap > score) {
+          score = overlap;
+          best = it;
+        }
+      }
+      return { item_number: best && score >= 0.2 ? best.number : null, claimed: label.claimed ?? 'unclear', confidence: Math.min(1, score + 0.3) };
+    };
+    const r6 = await runTask<StatusMatch>({
+      task: 'T6',
+      prompt: t6Prompt({ quote, room: this.room, items: this.openItems.map((i) => ({ number: i.number, title: i.title, room: i.room, location_detail: i.location_detail })) }),
+      schema: StatusMatchSchema,
+      privacyStrict: this.privacyStrict,
+      rules: byWords,
+      context: this.ctx(),
+    });
+    const m = r6.data ?? byWords();
+    rc.match = stepOf(r6);
+    rc.claimed = m.claimed ?? rc.claimed;
+    rc.item = m.confidence >= Number(deviceState().rc.rewalk_match_min_conf ?? 0.5) ? (this.openItems.find((i) => i.number === m.item_number) ?? null) : null;
+    this.emit();
+    if (!rc.item) {
+      rc.decision = { decision: 'not_matched', status: '', note: 'No open item matched these words.' };
+      rc.look = { kind: 'skipped' };
+      this.emit();
+      return;
+    }
+    if (rc.claimed !== 'fixed') {
+      rc.look = { kind: 'skipped', why: 'Only a "fixed" claim needs a photo check' };
+      await this.closeOut(rc, null, null);
+      return;
+    }
+    this.recheckQueue.push(key);
+    this.emit();
+    void this.drain();
+  }
+
+  /** Cloud before/after (T7) and, if it looks fixed, an independent second look (T8). False = try again later. */
+  private async compare(rc: Recheck): Promise<boolean> {
+    if (!rc.item || !rc.after) {
+      rc.look = { kind: 'skipped', why: 'No re-walk photo' };
+      await this.closeOut(rc, 'unclear', null);
+      return true;
+    }
+    if (!rc.before && rc.item.beforeUrl) {
+      rc.before = rc.item.beforeUrl.startsWith('data:') ? rc.item.beforeUrl : await fetch(rc.item.beforeUrl).then((r) => r.blob()).then((b) => new Promise<string>((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.readAsDataURL(b); })).catch(() => null);
+    }
+    if (!rc.before) {
+      rc.look = { kind: 'skipped', why: 'No first-walk photo to compare with' };
+      await this.closeOut(rc, 'unclear', null);
+      return true;
+    }
+    rc.look = { kind: 'running' };
+    this.emit();
+    const images = [rc.before, rc.after.dataUrl].map((u) => ({ base64: dataUrlBase64(u), mimeType: 'image/jpeg' as const }));
+    const ask = async <T,>(task: 'T7' | 'T8', prompt: string, schema: typeof FixCheckSchema | typeof FixConfirmSchema) => {
+      let r = await runTask<T>({ task, prompt, images, schema, cloudModelKey: 'model_cloud_compare', context: this.ctx(rc.item!.id) });
+      if (!r.data && r.error && deviceState().connectivity !== 'offline') {
+        r = await runTask<T>({ task, prompt, images, schema, cloudModelKey: 'model_cloud_vision', context: this.ctx(rc.item!.id) });
+      }
+      return r;
+    };
+    const r7 = await ask<FixCheck>('T7', t7Prompt({ title: rc.item.title, description: rc.item.description }), FixCheckSchema);
+    if (r7.inferenceSource === 'queued' || (!r7.data && deviceState().connectivity === 'offline')) {
+      rc.look = { kind: 'queued', why: r7.decision.explain };
+      this.emit();
+      return false;
+    }
+    rc.look = { ...stepOf(r7), answer: r7.data?.defect_still_present, note: r7.data?.note };
+    this.emit();
+    let confirm: 'yes' | 'no' | 'unclear' | null = null;
+    if (r7.data?.defect_still_present === 'no') {
+      rc.confirm = { kind: 'running' };
+      this.emit();
+      const r8 = await ask<FixConfirm>('T8', t8Prompt({ title: rc.item.title, description: rc.item.description }), FixConfirmSchema);
+      confirm = r8.data?.shows_fixed ?? 'unclear';
+      rc.confirm = { ...stepOf(r8), answer: confirm };
+    }
+    await this.closeOut(rc, r7.data?.defect_still_present ?? 'unclear', confirm);
+    return true;
+  }
+
+  private async closeOut(rc: Recheck, look: 'yes' | 'no' | 'unclear' | null, confirm: 'yes' | 'no' | 'unclear' | null) {
+    const d = decideClosure(rc.claimed, look, confirm);
+    rc.decision = d;
+    this.emit();
+    if (!rc.item) return;
+    await updateDoc(doc(firestore(), 'projects', this.projectId, 'items', rc.item.id), {
+      status: d.status,
+      review_reason: d.status === 'needs_review' ? d.note : null,
+      closure: {
+        rewalk_id: this.walkId,
+        quote: rc.quote,
+        voice_status: rc.claimed,
+        vision_status: look === 'yes' ? 'still_visible' : look === 'no' ? 'fixed' : look === 'unclear' ? 'unclear' : 'not_checked',
+        decision: d.decision,
+        note: d.note,
+        confirm: confirm ? { shows_fixed: confirm } : null,
+        decided_at: serverTimestamp(),
+      },
+      updated_at: serverTimestamp(),
+    }).catch(() => {});
+  }
+
   /** Runs queued cloud work (upload + verify) when there's signal. Safe to call any time. */
   async drain() {
     if (this.draining) return;
@@ -298,10 +493,16 @@ export class WalkSession {
         this.queue.shift();
         this.emit();
       }
+      while (this.recheckQueue.length && deviceState().connectivity !== 'offline') {
+        const rc = this.rechecks.find((r) => r.key === this.recheckQueue[0]);
+        if (rc && !(await this.compare(rc))) break;
+        this.recheckQueue.shift();
+        this.emit();
+      }
     } finally {
       this.draining = false;
     }
-    if (this.queue.length && deviceState().connectivity !== 'offline') setTimeout(() => void this.drain(), 4000);
+    if ((this.queue.length || this.recheckQueue.length) && deviceState().connectivity !== 'offline') setTimeout(() => void this.drain(), 4000);
   }
 
   /** Signal is back: rewrite an item that was drafted with rules while no model could run. */

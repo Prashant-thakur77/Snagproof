@@ -316,3 +316,79 @@ export function draftByRules(quote: string, defect: string, room: string | null)
     confidence: 0.3,
   };
 }
+
+// ---------- T6: re-walk, match a sentence to one open item (on-device first) ----------
+export function t6Prompt(p: { quote: string; room: string | null; items: { number: number; title: string; room: string | null; location_detail: string | null }[] }) {
+  return `You match what an inspector says on a re-walk to one open punch-list item. Return JSON only.
+Return the number of the one open item the words are about, or null if none fits (a new defect, or chatter).
+The words and the room decide. If the words clearly name one item, return it.
+claimed: "fixed" if they say it is fixed, done or good; "not_fixed" if still there, not done, or they describe the defect again; "unclear" otherwise.
+confidence is between 0 and 1.
+
+The inspector said on the re-walk: "${p.quote}"
+Room in effect: ${p.room ?? 'not said'}.
+Open items: ${JSON.stringify(p.items.slice(0, 25))}`;
+}
+export const StatusMatchSchema = Schema.object({
+  properties: {
+    item_number: Schema.integer({ nullable: true }),
+    claimed: Schema.enumString({ enum: [...CLAIMS] }),
+    confidence: Schema.number(),
+  },
+});
+export interface StatusMatch {
+  item_number: number | null;
+  claimed: (typeof CLAIMS)[number];
+  confidence: number;
+}
+
+// ---------- T7: before/after, is the problem still there? (cloud) ----------
+const LOOK_ANSWERS = `Answer about the PROBLEM, not about whether the object is still in the picture: a fixed "missing" item is now in place, a fixed "loose" or "crooked" item is now tight and straight, a fixed mark, stain or residue is gone, fixed damage looks repaired. "yes": the problem is still there. "no": it has been fixed. "unclear": the re-walk photo doesn't show it well enough. Keep note and rationale short and plain.`;
+
+export function t7Prompt(p: { title: string; description: string }) {
+  return `You check whether a construction defect was fixed, by comparing photos of the same spot from two walks.
+Photo 1 is from the first walk. Photo 2 is from the re-walk, after the trade said it was fixed.
+${LOOK_ANSWERS}
+
+The problem: ${p.title}. ${p.description}`;
+}
+export const FixCheckSchema = Schema.object({
+  properties: {
+    defect_still_present: Schema.enumString({ enum: ['yes', 'no', 'unclear'] }),
+    note: Schema.string(),
+    rationale: Schema.string(),
+  },
+});
+export interface FixCheck {
+  defect_still_present: 'yes' | 'no' | 'unclear';
+  note: string;
+  rationale: string;
+}
+
+// ---------- T8: independent second look before an automatic sign-off (cloud) ----------
+export function t8Prompt(p: { title: string; description: string }) {
+  return `You double-check a construction punch item that was reported fixed.
+Photo 1 is the same spot on the first walk; photo 2 is the re-walk.
+Question: does the re-walk photo clearly show the problem FIXED, the way a fixed version of it looks (the missing part now in place, the loose or crooked part now straight and tight, the mark or stain gone, the damage repaired)? "yes": clearly fixed. "no": the problem is still there. "unclear": the re-walk photo doesn't show it well enough to be sure. Keep the note short and plain.
+
+The problem that was reported: ${p.title}. ${p.description}`;
+}
+export const FixConfirmSchema = Schema.object({
+  properties: { shows_fixed: Schema.enumString({ enum: ['yes', 'no', 'unclear'] }), note: Schema.string() },
+});
+export interface FixConfirm {
+  shows_fixed: 'yes' | 'no' | 'unclear';
+  note: string;
+}
+
+export const REVIEW_FALSE_FIX = 'Marked fixed on the re-walk, but the defect is still visible.';
+
+/** The closure decision table (said x camera x confirmation). */
+export function decideClosure(said: 'fixed' | 'not_fixed' | 'unclear', look: 'yes' | 'no' | 'unclear' | null, confirm: 'yes' | 'no' | 'unclear' | null) {
+  if (said === 'fixed' && look === 'no' && confirm === 'yes') return { decision: 'signed_off' as const, status: 'closed' as const, note: 'Signed off: the photo shows it fixed, confirmed by a second check.' };
+  if (said === 'fixed' && look === 'no') return { decision: 'needs_review' as const, status: 'needs_review' as const, note: 'Fix not confirmed by a second check.' };
+  if (said === 'fixed' && look === 'yes') return { decision: 'needs_review' as const, status: 'needs_review' as const, note: REVIEW_FALSE_FIX };
+  if (said === 'fixed') return { decision: 'needs_review' as const, status: 'needs_review' as const, note: 'Said fixed, but the photo doesn’t show it clearly.' };
+  if (said === 'unclear' && look === 'no') return { decision: 'needs_review' as const, status: 'needs_review' as const, note: 'Looks fixed, but the inspector didn’t say so.' };
+  return { decision: 'still_open' as const, status: 'open' as const, note: 'Still open after the re-walk.' };
+}

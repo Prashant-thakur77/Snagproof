@@ -11,7 +11,7 @@ import { ensureOwnProject } from '../api/firebase';
 import { FrameBuffer } from '../features/capture/frames';
 import { FingertipTracker, loadHandLandmarker } from '../features/capture/pointing';
 import { installOnDeviceSpeech, Listener, onDeviceSpeechStatus } from '../features/capture/speech';
-import { WalkSession, type CapturedItem } from '../features/capture/session';
+import { WalkSession, type CapturedItem, type Recheck } from '../features/capture/session';
 import { InferencePill } from '../components/InferencePill';
 import { TapeTab } from '../components/TapeTab';
 import { TRADE_LABEL, SEVERITY_LABEL } from '../api/types';
@@ -53,6 +53,44 @@ function ItemCard({ item, projectId }: { item: CapturedItem; projectId: string }
   );
 }
 
+function RecheckCard({ rc }: { rc: Recheck }) {
+  const caught = rc.decision?.note?.startsWith('Marked fixed on the re-walk');
+  const signed = rc.decision?.decision === 'signed_off';
+  return (
+    <article className={cx('rounded-[14px] border bg-sheet p-3', caught ? 'border-[#D23E47]' : 'border-hairline')} aria-live="polite">
+      <div className="flex items-center gap-2">
+        {rc.item ? <TapeTab number={rc.item.number} size="sm" badge={signed ? 'signed' : caught ? 'hold' : null} /> : null}
+        <h3 className="text-row font-semibold">{rc.item ? rc.item.title : 'Matching…'}</h3>
+      </div>
+      <p className="mt-1 text-secondary italic text-pencil">“{rc.quote}”</p>
+      <p className="text-secondary text-pencil">Said: {rc.claimed === 'fixed' ? 'fixed' : rc.claimed === 'not_fixed' ? 'not fixed' : 'unclear'}</p>
+      {(rc.before || rc.after) && (
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <figure>
+            {rc.before ? <img src={rc.before} alt="First walk" className="aspect-[4/3] w-full rounded-[10px] object-cover" /> : <div className="aspect-[4/3] rounded-[10px] bg-track" />}
+            <figcaption className="text-[12px] text-pencil">First walk</figcaption>
+          </figure>
+          <figure>
+            {rc.after ? <img src={rc.after.dataUrl} alt="Re-walk" className={cx('aspect-[4/3] w-full rounded-[10px] object-cover', caught && 'ring-4 ring-[#D23E47]')} /> : <div className="aspect-[4/3] rounded-[10px] bg-track" />}
+            <figcaption className="text-[12px] text-pencil">Re-walk</figcaption>
+          </figure>
+        </div>
+      )}
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <InferencePill kind={rc.match.kind} model={rc.match.model} latencyMs={rc.match.latencyMs} why={`Matched to an open item. ${rc.match.why ?? ''}`} />
+        {rc.look.kind !== 'skipped' && <InferencePill kind={rc.look.kind} model={rc.look.model} latencyMs={rc.look.latencyMs} why={`Before/after photo check. ${rc.look.why ?? ''}`} />}
+        {rc.confirm.kind !== 'skipped' && <InferencePill kind={rc.confirm.kind} model={rc.confirm.model} latencyMs={rc.confirm.latencyMs} why="Second check before signing off" />}
+      </div>
+      {rc.decision && (
+        <p className={cx('mt-2 text-body font-semibold', caught ? 'text-[#B71824]' : signed ? 'text-signed-ink' : 'text-graphite')}>
+          {caught ? <><s>Fixed</s> {rc.decision.note}</> : rc.decision.note}
+        </p>
+      )}
+      {rc.look.note && <p className="text-secondary text-pencil">Photo check: {rc.look.note}</p>}
+    </article>
+  );
+}
+
 export default function CapturePage() {
   const device = JSON.parse(useDevice()) as ReturnType<typeof deviceState>;
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -73,6 +111,7 @@ export default function CapturePage() {
   const [recording, setRecording] = useState(false);
   const [typed, setTyped] = useState('');
   const [speechMode, setSpeechMode] = useState<string>('none');
+  const [walkKind, setWalkKind] = useState<'initial' | 'rewalk'>('initial');
 
   useEffect(() => {
     void loadRemoteConfig().then(setRemoteConfig);
@@ -126,7 +165,7 @@ export default function CapturePage() {
       setError('Camera unavailable. Items will be drafted without photos.');
     }
     frames.current = new FrameBuffer();
-    const s = new WalkSession(projectId, ROOMS, false);
+    const s = new WalkSession(projectId, ROOMS, false, walkKind);
     session.current = s;
     s.subscribe(() => force((n) => n + 1));
     await s.begin().catch(() => {});
@@ -266,6 +305,21 @@ export default function CapturePage() {
             )}
             {partial && <p className="absolute inset-x-3 bottom-3 rounded-[10px] bg-night/80 p-2 text-body text-night-text">{partial}</p>}
           </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="This walk is">
+            {(['initial', 'rewalk'] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={walkKind === k}
+                disabled={recording}
+                onClick={() => setWalkKind(k)}
+                className={cx('min-h-11 rounded-full border px-4 text-body font-medium', walkKind === k ? 'border-graphite bg-graphite text-white' : 'border-hairline bg-sheet')}
+              >
+                {k === 'initial' ? 'First walk' : 'Re-walk: check fixes'}
+              </button>
+            ))}
+          </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             {!recording ? (
               <button type="button" disabled={!projectId} onClick={start} className="inline-flex min-h-16 items-center gap-2 rounded-[14px] bg-tape px-6 text-card font-semibold text-white disabled:opacity-50">
@@ -299,6 +353,19 @@ export default function CapturePage() {
         </section>
 
         <section aria-label="Items drafted on this walk">
+          {s?.isRewalk && (
+            <div className="mb-4">
+              <h2 className="text-title font-semibold">Re-walk checks</h2>
+              <p className="text-secondary text-pencil">
+                {s.openItems.length} open {s.openItems.length === 1 ? 'item' : 'items'} to check. At each one, name it and say whether it’s fixed; a “fixed” is checked against the first-walk photo.
+              </p>
+              <div className="mt-2 space-y-2">
+                {s.rechecks.map((rc) => (
+                  <RecheckCard key={rc.key} rc={rc} />
+                ))}
+              </div>
+            </div>
+          )}
           <h2 className="text-title font-semibold">
             {s ? `${s.items.length} ${s.items.length === 1 ? 'item' : 'items'}` : 'Items appear here as you speak'}
           </h2>
