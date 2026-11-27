@@ -257,7 +257,7 @@ On web, the same `Schema` object is sent as the cloud `responseSchema` and as Ch
 | **App Check** (reCAPTCHA Enterprise, Play Integrity, debug) | Protects every AI Logic call; limited-use tokens |
 | **Cloud Firestore** | Offline-first data (`persistentLocalCache` with multi-tab), real-time `onSnapshot` sync, security rules |
 | **Cloud Storage** | Evidence photos |
-| **Cloud Functions** (2nd gen, Node 22) | Server-written audit log, live project counts, walk stats, trade dispatch |
+| **Cloud Functions** (2nd gen, Node 22) | `onItemWritten`: server-written audit log per changed field and live project counts. `onModelCallCreated`: per-walk stats (calls on device, in the cloud, with rules, latency and cost). `dispatchToTrade`: a callable with `enforceAppCheck` and `consumeAppCheckToken` (replay protection) that checks membership, posts to Slack or returns the share text, and marks items sent |
 | **Remote Config** | Routing, kill switches, model names, budgets, with real-time updates |
 | **Authentication** | Anonymous, Google, email |
 | **Hosting** | Web app, public site, Android judge APK |
@@ -267,7 +267,7 @@ On web, the same `Schema` object is sent as the cloud `responseSchema` and as Ch
 | **React 19**, **TanStack Query**, **Vite**, **Tailwind** | Web app |
 | **Chrome MV3** side panel, context menus, `chrome.scripting` | Extension |
 | **Playwright**, **Python** (scipy Hungarian matching) | The routing eval |
-| **Vitest**, **JUnit**, **Firebase emulators** | 141 web tests, 42 Android tests, 13 security-rules tests |
+| **Vitest**, **JUnit**, **Firebase emulators** | 141 web tests, 42 Android tests, 13 security-rules tests, 13 Cloud Functions tests (10 unit, 3 emulator) |
 
 ## Engineering decisions
 
@@ -359,6 +359,9 @@ pnpm -C apps/extension install && pnpm -C apps/extension build
 Then go to `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose `apps/extension/dist` (or unzip the release zip). Requires Chrome 138+. Select text on any page and choose **Find punch items with Snagproof**, or draft a trade message from the side panel. The extension asks once for the App Check debug token. Details: [`apps/extension/README.md`](apps/extension/README.md).
 
 ### Firebase project
+
+Cloud Functions: `cd functions && npm install && npm test`, then `firebase deploy --only functions`. Because `dispatchToTrade` consumes single-use App Check tokens, the Functions runtime service account needs the **Firebase App Check Token Verifier** role (`roles/firebaseappcheck.tokenVerifier`).
+
 
 `firebase.json` deploys Firestore and Storage rules, Firestore indexes, the Remote Config template and Hosting. The security rules ([`firestore.rules`](firestore.rules), [`storage.rules`](storage.rules)) give access per project member and role. Only a project manager signs off by hand, a re-walk can sign off only when the cloud confirmation says yes, clients can't write the audit log, and only project managers read project secrets. The rules are tested against the emulators (13 tests, Java 21 needed):
 
