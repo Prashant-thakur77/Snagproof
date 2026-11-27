@@ -16,6 +16,7 @@ An inspector walks a unit with any camera glasses or a phone, points at each pro
 - **When signal returns:** queued cloud checks run exactly once per item. Gemini in the cloud verifies each item against its photo and the inspector's words, and flags anything that doesn't match for a human look.
 - **For the project manager (Chrome):** a punch list on Firestore, an owner update and trade messages written by Gemini Nano on the laptop (client names stay local), and a Chrome extension that finds punch items in any email or page.
 - **Pointing:** hand landmarks (MediaPipe, on Android and in Chrome through WebAssembly) find the fingertip held still while the inspector speaks, and mark that spot on the evidence photo the model sees.
+- **Re-walk that catches false fixes:** say "the stove top is fixed". The device matches the claim to the open item, Gemini in the cloud compares the first-walk photo with the re-walk photo, and if the defect is still there the item goes back to "Needs a look": "Marked fixed on the re-walk, but the defect is still visible." A sign-off needs an independent second check, and the security rules enforce that.
 - **Live everywhere:** the dashboard updates in real time through Firestore listeners when a phone syncs; Remote Config changes (routing, kill switches, model names) reach open apps in real time; the owner update streams as Gemini writes it.
 - **Trust:** every item shows where each AI step ran ("On device, 1.4 s", "Cloud", "Waiting for signal", "Rules") and why, plus a "How this walk was processed" log of every model call with its latency and cost.
 
@@ -75,7 +76,7 @@ From `eval/score.py` on labelled walks; the same items in every routing mode (se
 
 - iOS with Apple Foundation Models.
 - Live glasses streams through a capture-source adapter. Imported glasses videos already work through the share sheet.
-- Before/after re-walk photo comparison on every platform.
+- The re-walk check on Android (it ships on Chrome today).
 - Trade dispatch over Slack and email through Cloud Functions.
 
 ## Testing instructions (for the private "testing" field)

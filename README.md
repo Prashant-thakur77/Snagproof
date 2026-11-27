@@ -31,12 +31,15 @@ Every AI call goes through Firebase AI Logic. A **Smart Router** ([`apps/web/src
 | T2 Draft the item (title, trade, room, severity, action) | Gemini Nano with the clearest camera frame | `PREFER_ON_DEVICE` | The item appears seconds after it's said, with zero bars |
 | T3 Photo pre-check | Gemini Nano with the frame | `ONLY_ON_DEVICE` | A free first opinion offline; it can only flag, never clear |
 | T4 Verify item vs photo vs quote | Gemini in the cloud | `ONLY_IN_CLOUD` | The trust step needs the stronger vision model; queued until signal |
-| T7/T8 Re-walk: is the defect still visible? (designed; the demo's re-walk is sample data) | Gemini in the cloud | `ONLY_IN_CLOUD` | Several photos and the highest stakes (sign-off releases payment) |
+| T6 Re-walk: which open item is this "it's fixed" about? | Gemini Nano | `PREFER_ON_DEVICE` | Matches words to the project's open items while walking, privately |
+| T7 Re-walk: is the defect still visible? T8: independent second look before any sign-off | Gemini in the cloud (`gemini-4-hydrogen`, falling back to 3.8 Flash) | `ONLY_IN_CLOUD` | Two photos (first walk and re-walk) and the highest stakes: sign-off releases payment |
 | T9 Owner update | Gemini Nano on the PM's laptop | `PREFER_ON_DEVICE`, cloud when too long | Client names and disputes stay on the laptop |
 | T10 Trade message | Gemini Nano | `PREFER_ON_DEVICE` | Short and private |
 | T11 Find punch items in any page (extension) | Gemini Nano in Chrome | `PREFER_ON_DEVICE` | A PM's emails stay local |
 
 **Router rules, in order:** kill switch → A/B switches (`router_force_cloud`, `router_force_on_device`) → input the on-device model can't take (audio, video, several photos) → too long for the on-device context → private site (keep on device) → on-device model busy (back off) → no signal (on device, or queue) → low battery (cloud) → the Remote Config default for the task.
+
+**The re-walk catch, live.** In Capture's re-walk mode, the inspector says "the stove top damage is fixed". T6 matches that to open item #1. T7 compares the first-walk photo with the current frame in the cloud. Because the burn mark is still there, the item goes to Needs a look: ~~Fixed~~ *"Marked fixed on the re-walk, but the defect is still visible."* If T7 sees it fixed, T8 must independently say "yes" before the item is signed off. The Firestore rules refuse a re-walk sign-off without that confirmation. The decision table is `decideClosure` in [`apps/web/src/ai/prompts.ts`](apps/web/src/ai/prompts.ts), with 6 tests.
 
 **Turn on-device off and the product visibly breaks:** with no signal there are no items until reconnect, private-site mode can't run, and every call costs money. **Turn cloud off and trust degrades:** items stay "Checked on device" and nothing is signed off automatically.
 
