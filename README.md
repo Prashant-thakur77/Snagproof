@@ -20,6 +20,20 @@ Two things make it hard to fix with an AI app:
 
 Snagproof keeps the live, private, frequent work on the device and sends only the jobs that need a bigger model to the cloud.
 
+## Built for AI wearables
+
+Inspection work happens with your hands full. Snagproof is built for **AI wearables**: point at the problem, say what's wrong, and Gemini Nano writes the punch item while you keep walking.
+
+| Device | How it works with Snagproof today |
+|---|---|
+| **Phone** (Android, or Chrome on a laptop or tablet) | Live capture: camera, on-device speech, fingertip pointing, on-device drafting |
+| **Camera glasses** | Record the walk on the glasses, then share the video to Snagproof from the glasses' companion app (share sheet or file import) |
+| **Helmet cams, body cams, clip-on cameras** | Same as glasses: any device that saves a video file |
+| **Voice-only AI pendants and earbuds** | The spoken notes become items; the photo comes from the phone |
+| **Live wearable streams** (next) | Glasses SDKs that stream frames and audio plug into the same capture adapter (`CaptureSource`), so the rest of the app doesn't change |
+
+The same walk-and-say pattern fits other jobs with checklists and no signal: home inspections, property handovers, insurance claims, facilities rounds in plant rooms, hotel turnovers, rental move-in and move-out reports, and factory quality checks.
+
 ## How the hybrid works
 
 Every AI call goes through Firebase AI Logic. A **Smart Router** ([`apps/web/src/ai/router.ts`](apps/web/src/ai/router.ts), and the same table in Kotlin) picks the inference mode for each task from Remote Config, connectivity, battery, model status, prompt size and the kind of input. The app shows its choice on every item ("On device", "Cloud", "Waiting for signal", "Rules", with the measured latency) and explains why when you tap it. Each response's `inferenceSource` is logged to Firestore, because console monitoring doesn't show on-device calls.
