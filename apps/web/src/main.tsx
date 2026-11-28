@@ -12,3 +12,10 @@ createRoot(document.getElementById('root')!).render(
     <App router={router} />
   </StrictMode>,
 );
+
+// Offline: a service worker keeps the app opening with zero bars (production builds only).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

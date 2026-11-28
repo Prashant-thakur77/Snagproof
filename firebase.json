@@ -25,6 +25,10 @@
       {
         "source": "/apk/**",
         "headers": [{ "key": "Content-Disposition", "value": "attachment" }]
+      },
+      {
+        "source": "/sw.js",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       }
     ],
     "rewrites": [

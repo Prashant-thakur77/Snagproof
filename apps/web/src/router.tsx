@@ -4,26 +4,27 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { Outlet, ScrollRestoration, type RouteObject } from 'react-router';
 import { TabBar } from './components';
 import { EmptyState, ButtonLink } from './components';
+import PunchListPage from './pages/PunchListPage';
+import ItemDetailPage from './pages/ItemDetailPage';
+import CapturePage from './pages/CapturePage';
+import WalksPage from './pages/WalksPage';
 import { siteRoutes } from './site/routes';
 
 const GalleryPage = lazy(() => import('./pages/GalleryPage'));
-const ItemDetailPage = lazy(() => import('./pages/ItemDetailPage'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
-const PunchListPage = lazy(() => import('./pages/PunchListPage'));
 const RecordPage = lazy(() => import('./pages/RecordPage'));
 const SharePage = lazy(() => import('./pages/SharePage'));
 const WalkDetailPage = lazy(() => import('./pages/WalkDetailPage'));
 const ProcessedPage = lazy(() => import('./pages/ProcessedPage'));
 const RewalkPage = lazy(() => import('./pages/RewalkPage'));
-const WalksPage = lazy(() => import('./pages/WalksPage'));
 const AiCheckPage = lazy(() => import('./pages/AiCheckPage'));
-const CapturePage = lazy(() => import('./pages/CapturePage'));
 const AssistantPage = lazy(() => import('./pages/AssistantPage'));
 const EvalPage = lazy(() => import('./pages/EvalPage'));
 const TradesPage = lazy(() => import('./pages/TradesPage').then((m) => ({ default: m.TradesPage })));
 const TradePage = lazy(() => import('./pages/TradesPage').then((m) => ({ default: m.TradePage })));
 
-// App screens load on demand, so the public site paints without waiting for the whole app.
+// Field screens (punch list, item, walks, Capture) ship in the main bundle so they open offline from the
+// service worker cache; the public site and less-used screens load on demand.
 const page = (node: ReactNode) => <Suspense fallback={null}>{node}</Suspense>;
 
 
