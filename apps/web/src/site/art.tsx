@@ -293,3 +293,71 @@ export function StepArt({ step }: { step: 1 | 2 | 3 | 4 | 5 }) {
     </svg>
   );
 }
+
+/* ---------- wearables (generic, no brand) ---------- */
+/** Static camera glasses: the fallback when WebGL is not available. viewBox 0 0 480 220. */
+export function GlassesArt({ className = '' }: { className?: string }) {
+  const rim = 'M0 -46C40 -50 74 -46 84 -30C92 -14 88 22 70 38C52 52 -52 52 -70 38C-88 22 -92 -14 -84 -30C-74 -46 -40 -50 0 -46Z';
+  return (
+    <svg className={className} viewBox="0 0 480 220" aria-hidden="true">
+      <ellipse cx="240" cy="200" rx="190" ry="10" fill="var(--graphite)" opacity="0.08" />
+      <g fill="none" stroke="var(--graphite)" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M424 74L456 92L462 160" strokeWidth="11" />
+        <path d="M56 74L40 90" strokeWidth="11" />
+      </g>
+      {[148, 332].map((x) => (
+        <g key={x} transform={`translate(${x} 104)`}>
+          <path d={rim} fill="#2c3a46" fillOpacity="0.16" stroke="var(--graphite)" strokeWidth="16" />
+          <path d="M-52 -22C-40 -32 -22 -34 -8 -30" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.7" />
+        </g>
+      ))}
+      <path d="M226 84Q240 74 254 84" fill="none" stroke="var(--graphite)" strokeWidth="11" strokeLinecap="round" />
+      <rect x="408" y="62" width="30" height="34" rx="9" fill="var(--graphite)" />
+      <rect x="42" y="62" width="30" height="34" rx="9" fill="var(--graphite)" />
+      <circle cx="423" cy="79" r="10" fill="none" stroke="var(--tape)" strokeWidth="3.5" />
+      <circle cx="423" cy="79" r="5.5" fill="#0b0a09" />
+      <g transform="translate(436 116) rotate(62)">
+        <path d="M3 0H33L35 3L33 6L35 9L33 12L35 15L33 18H3L1 15L3 12L1 9L3 6L1 3Z" fill="var(--tape)" />
+        <path d="M11 9.5L16 14L25 4.5" fill="none" stroke="#1F1C19" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </svg>
+  );
+}
+
+export type WearableKind = 'glasses' | 'helmet' | 'clip' | 'phone';
+/** Small line icons for the wearable family. viewBox 0 0 64 48. */
+export function WearableIcon({ kind }: { kind: WearableKind }) {
+  const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  return (
+    <svg viewBox="0 0 64 48" aria-hidden="true" className="wear-ic">
+      {kind === 'glasses' ? (
+        <>
+          <rect x="6" y="16" width="22" height="16" rx="6" {...p} />
+          <rect x="36" y="16" width="22" height="16" rx="6" {...p} />
+          <path d="M28 20q4-3 8 0M6 18L2 14M58 18l4-4" {...p} />
+          <circle cx="56" cy="14" r="3" fill="var(--tape)" />
+        </>
+      ) : kind === 'helmet' ? (
+        <>
+          <path d="M10 34a22 22 0 0 1 44 0Z" {...p} />
+          <path d="M6 34h52M32 12v8" {...p} />
+          <rect x="40" y="16" width="14" height="9" rx="2" {...p} />
+          <circle cx="54" cy="20.5" r="2.5" fill="var(--tape)" />
+        </>
+      ) : kind === 'clip' ? (
+        <>
+          <rect x="18" y="8" width="28" height="34" rx="6" {...p} />
+          <circle cx="32" cy="22" r="7" {...p} />
+          <circle cx="32" cy="22" r="2.5" fill="var(--tape)" />
+          <path d="M24 42v4M40 42v4M26 34h12" {...p} />
+        </>
+      ) : (
+        <>
+          <rect x="20" y="4" width="24" height="40" rx="4" {...p} />
+          <path d="M29 38h6" {...p} />
+          <circle cx="32" cy="11" r="2.5" fill="var(--tape)" />
+        </>
+      )}
+    </svg>
+  );
+}

@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { StepArt } from '../art';
 import { BeforeAfter } from '../BeforeAfter';
 import { proofData } from '../proof-data';
+import { GlassesTour } from '../Glasses';
 import { Signature } from '../Signature';
 import { SignalRouter } from '../SignalRouter';
 import { Arrow, LINKS, MaskLines, Pill, SectionHead, SiteLink, TapeTab, useTitle } from '../ui';
@@ -43,6 +44,8 @@ export default function Home() {
   return (
     <>
       <Signature />
+
+      <GlassesTour />
 
       {/* Two brains */}
       <section className="section" aria-labelledby="h-brains" id="two-brains">
@@ -118,7 +121,7 @@ export default function Home() {
 
       <section className="section" aria-labelledby="h-proof">
         <div className="wrap">
-          <SectionHead readout="Proof" title={['Every number', 'comes from a script.']} lead="The eval scripts replay labelled walks through the same app with only the router changed. First results: text only, 3 labelled walks, run in the cloud because Gemini Nano was unavailable on the eval machine. On-device numbers are being measured." />
+          <SectionHead readout="Proof" title={['Every number', 'comes from a script.']} lead="The eval scripts replay labelled walks through the same app with only the router changed. Text only, 3 labelled walks; every number is read from the eval results files." />
           <div className="ruled">
             {[...proofData.rows.slice(0, 3), ...proofData.rows.filter((x) => x.id === 'on-device')].map((r, i) => (
               <div key={r.id} className="ruled-row">
