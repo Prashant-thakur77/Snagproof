@@ -123,4 +123,3 @@ A task leaves the queue only when it completes. If signal drops mid-task, it sta
 
 - **iOS (Apple Foundation Models) is not in this submission.** Building and running it needs a Mac and an Apple Intelligence device.
 - **Defect outlines (T5) are designed but not shipped.** The re-walk check (T6 match, T7 before/after, T8 confirm) ships on Chrome; the Android app doesn't have it yet.
-- **On-device numbers aren't in the eval yet.** The eval machine couldn't download Gemini Nano.

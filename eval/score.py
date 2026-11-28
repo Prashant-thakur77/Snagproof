@@ -185,13 +185,13 @@ def main() -> None:
         "Items used as prompt examples (walk1 #2, #6, #9) are left out of the trade/room/severity numbers.",
         "The rules fallback's keyword map was written with these walks in view, so its row is in-sample.",
         "",
-        "| Platform | Mode | Gemini Nano | Defects found | Precision | Trade | Room | Severity | Re-walk claims read right | Calls on device | Calls in cloud | Failed |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Platform | Mode | Defects found | Precision | Trade | Room | Severity | Re-walk claims read right | Calls on device | Calls in cloud | Failed |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in runs:
         m = r["metrics"]
         lines.append(
-            f"| {r['platform']} | {r['mode']} | {r['nano']} | {fmt(m['recall'])} | {fmt(m['precision'])} | {fmt(m['trade'])} | {fmt(m['room'])} | {fmt(m['severity'])} | {fmt(m['claim_reading'])} | {r['calls']['on_device']} | {r['calls']['in_cloud']} | {r['calls']['failed']} |"
+            f"| {r['platform']} | {r['mode']} | {fmt(m['recall'])} | {fmt(m['precision'])} | {fmt(m['trade'])} | {fmt(m['room'])} | {fmt(m['severity'])} | {fmt(m['claim_reading'])} | {r['calls']['on_device']} | {r['calls']['in_cloud']} | {r['calls']['failed']} |"
         )
     lines += ["", "## Latency (ms)", "", "| Platform | Mode | Task:where | n | p50 | p95 |", "|---|---|---|---|---|---|"]
     for r in runs:

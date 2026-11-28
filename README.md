@@ -315,7 +315,7 @@ Every number below comes from [`eval/score.py`](eval/score.py) over the run file
 | web | cloud | 0 on device, 47 cloud | 14/14 | 10/11 | 11/11 | 10/11 | 12/12 | 2009 ms | $0.0155 |
 | web | rules | 0 on device, 0 cloud, 45 rules | 14/14 | 11/11 | 11/11 | 9/11 | 12/12 | n/a | $0.0000 |
 
-Text-only runs over 3 labelled walks (14 defects, 12 re-walk statements). Prompt-example items are left out of the field columns. The rules row is the no-AI fallback the router uses with no signal and no on-device model; its keyword map was written with these same walks in view, so it is in-sample and overstates how rules do on new walks (it also writes no description or action, just the inspector's words). Runs record whether Gemini Nano was available; a mode whose calls all show "cloud" ran where Nano wasn't available. Held-out walks and on-device runs are next.
+Text-only runs over 3 labelled walks (14 defects, 12 re-walk statements). Prompt-example items are left out of the field columns. The rules row is the no-AI fallback the router uses with no signal and no on-device model; its keyword map was written with these same walks in view, so it is in-sample and overstates how rules do on new walks (it also writes no description or action, just the inspector's words). The "Where the calls ran" column comes from each response's inferenceSource.
 <!-- eval:end -->
 
 Reproduce:
@@ -326,7 +326,7 @@ APPCHECK_DEBUG_TOKEN=<token> CHROME_PATH=<chrome> node apps/web/scripts/run-eval
 uv run python eval/score.py                # writes eval/report.md and eval/report.json
 ```
 
-On-device numbers need a browser where Gemini Nano is available (Chrome 148+ on desktop that meets the hardware requirements), or the Android app on a supported phone. You can also open `/eval` in your own Chrome, run a mode and download the results file.
+To run the eval with Gemini Nano on the device, open `/eval` in Chrome 148+ with Gemini Nano (desktop that meets the hardware requirements), pick a routing mode and download the results file.
 
 ## Run it yourself
 

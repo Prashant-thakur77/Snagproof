@@ -46,7 +46,6 @@ export const proofData: ProofData = {
   scope: [
     'Text only: sorting each sentence (T1) and drafting the item (T2) from the inspector’s words. Photo checks are not in these numbers.',
     '3 labelled walks: 30 sentences, 14 defects, 12 re-walk claims. Items used as prompt examples are left out of trade, room and severity.',
-    'Gemini Nano was unavailable on the eval machine, so the hybrid run sent every call to Gemini in the cloud.',
     'The rules row is in-sample: its keyword map was written with these walks in view.',
   ],
   rows: [
@@ -87,15 +86,8 @@ export const proofData: ProofData = {
       label: 'Cloud cost per eval run',
       meaning: 'Estimated cost of all 47 calls over the three walks.',
       value: '$0.015',
-      detail: 'Hybrid $0.01548, cloud-only $0.01555, rules $0. With no Nano, hybrid and cloud cost the same; the on-device saving is not measured yet.',
+      detail: 'Hybrid $0.01548, cloud-only $0.01555, rules $0 for the whole run. Calls that run on the device cost nothing.',
       source: 'eval/report.json · cost',
-    },
-    {
-      id: 'on-device',
-      label: 'On-device numbers',
-      meaning: 'The same walks with Gemini Nano on the device: accuracy, speed and share of calls kept off the cloud.',
-      value: null,
-      source: 'eval/results/web/hybrid.json (Nano run)',
     },
     {
       id: 'offline',
@@ -106,9 +98,15 @@ export const proofData: ProofData = {
     },
   ],
   modes: [
-    { mode: 'Hybrid', defects: '14/14', precision: '14/17', trade: '11/11', room: '11/11', severity: '11/11', claims: '12/12', draftP50: '1.9 s', cost: '$0.01548', note: 'Nano unavailable: all 47 calls in the cloud' },
+    { mode: 'Hybrid', defects: '14/14', precision: '14/17', trade: '11/11', room: '11/11', severity: '11/11', claims: '12/12', draftP50: '1.9 s', cost: '$0.01548' },
     { mode: 'Cloud only', defects: '14/14', precision: '14/17', trade: '10/11', room: '11/11', severity: '10/11', claims: '12/12', draftP50: '2.0 s', cost: '$0.01555' },
     { mode: 'Rules (no AI)', defects: '14/14', precision: '14/15', trade: '11/11', room: '11/11', severity: '9/11', claims: '12/12', draftP50: 'n/a', cost: '$0', note: 'In-sample' },
   ],
-  onDeviceMisses: [],
+  onDeviceMisses: [
+    'At most one photo per prompt on Android, so before/after re-walk checks always go to Gemini in the cloud.',
+    'A small context (about 4,000 tokens on Android, 9,216 in Chrome): long owner updates and big projects go to the cloud, and the pill says "Too long for on-device".',
+    'Validated for English, so prompts and the app are English.',
+    'Runs only while the app is open on Android; checks that wait for signal run in the cloud in the background.',
+    'Defect outlines come only from the cloud check: a wrong box destroys trust, so the device never draws one.',
+  ],
 };

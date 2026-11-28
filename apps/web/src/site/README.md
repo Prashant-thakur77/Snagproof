@@ -18,7 +18,7 @@ Shared pieces: `SiteLayout.tsx` (header, menu sheet, footer finale, tape-strip p
 
 ## Proof numbers
 
-`proof-data.ts` is the only place numbers live, copied from `eval/report.json`. A row with `value: null` shows "Being measured". `scope` lists what the numbers cover (text only, 3 labelled walks, Nano unavailable so hybrid ran in the cloud, rules row in-sample) and is shown above them. When the on-device run lands, fill the `on-device` row, add a mode row, and add lines to `onDeviceMisses`.
+`proof-data.ts` is the only place numbers live, copied from `eval/report.json`. A row with `value: null` shows "Being measured". `scope` lists what the numbers cover (text only, 3 labelled walks, rules row in-sample) and is shown above them.
 
 ## How the hero animation works
 

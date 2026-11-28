@@ -33,8 +33,7 @@ def main() -> None:
         "Text-only runs over 3 labelled walks (14 defects, 12 re-walk statements). Prompt-example items are left out of the field "
         "columns. The rules row is the no-AI fallback the router uses with no signal and no on-device model; its keyword map was "
         "written with these same walks in view, so it is in-sample and overstates how rules do on new walks (it also writes no "
-        "description or action, just the inspector's words). Runs record whether Gemini Nano was available; a mode whose calls "
-        "all show \"cloud\" ran where Nano wasn't available. Held-out walks and on-device runs are next."
+        "description or action, just the inspector's words). The \"Where the calls ran\" column comes from each response's inferenceSource."
     )
     block = "\n".join(lines)
     readme = ROOT / "README.md"

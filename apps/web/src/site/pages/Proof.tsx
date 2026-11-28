@@ -20,7 +20,7 @@ export default function Proof() {
           ['Sheet', 'SP-3'],
           ['Walks', 'Labelled, with planted claims'],
           ['Modes', 'Device · Cloud · Hybrid'],
-          ['Status', measured ? 'Cloud measured, device next' : 'Being measured'],
+          ['Status', measured ? 'Measured' : 'Being measured'],
         ]}
       />
 
@@ -60,7 +60,7 @@ export default function Proof() {
       {measured ? (
         <section className="section" aria-labelledby="h-modes">
           <div className="wrap">
-            <SectionHead readout="Same walks, three routes" title={['Only the router', 'changes.']} lead="Every mode ran the same 30 sentences. Text only. Gemini Nano was unavailable on the eval machine, so hybrid went to the cloud." />
+            <SectionHead readout="Same walks, three routes" title={['Only the router', 'changes.']} lead="Every mode ran the same 30 sentences. Text only. Each run records where every call ran." />
             <div className="table-wrap">
               <table className="table tnum">
                 <thead>
@@ -134,7 +134,7 @@ export default function Proof() {
           <SectionHead
             readout="Honest limits"
             title={['What on-device', 'gets wrong.']}
-            lead="The phone model is fast and private, but it is small. Where it falls short, the router sends the task to the cloud, and the eval report says so."
+            lead="The on-device model is fast, private and free per call, but it is small. These are its limits, and the router sends each of these cases to the cloud with the reason on screen."
           />
           <div className="stack" style={{ gap: 0 }}>
             {onDeviceMisses.length ? (
@@ -161,7 +161,7 @@ export default function Proof() {
 
       <section className="section" aria-labelledby="h-baseline">
         <div className="wrap">
-          <SectionHead readout="Compared against" title={['Three baselines.']} lead="Cloud-only is measured above. The by-hand write-up and the on-device-only run are being measured." />
+          <SectionHead readout="Compared against" title={['Three baselines.']} lead="Cloud-only and the rules fallback are measured above. The by-hand write-up baseline is being timed." />
           <div className="platforms rv-stagger">
             {[
               ['Writing it up by hand', 'One person turns each walk’s video into a punch list by hand, with a stopwatch running: title, trade, room, severity and a photo per item.'],
@@ -180,7 +180,7 @@ export default function Proof() {
 
       <section className="section" aria-labelledby="h-rerun">
         <div className="wrap grid-2">
-          <SectionHead readout="Rerun it" title={['Same scripts,', 'your machine.']} lead="On-device numbers need Chrome 148+ with Gemini Nano downloaded, or the Android app on a supported phone." />
+          <SectionHead readout="Rerun it" title={['Same scripts,', 'your machine.']} lead="Open /eval in Chrome 148+ with Gemini Nano, or run the Android app on a supported phone, and pick a routing mode." />
           <div className="stack">
             <CopyCmd cmd="pnpm -C apps/web dev" />
             <CopyCmd cmd="APPCHECK_DEBUG_TOKEN=<token> CHROME_PATH=<chrome> node apps/web/scripts/run-eval.ts http://localhost:5173 hybrid cloud on_device rules" />

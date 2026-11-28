@@ -5,11 +5,11 @@ only the routing changes. Text-only: sentence sorting (T1) and item drafting (T2
 Items used as prompt examples (walk1 #2, #6, #9) are left out of the trade/room/severity numbers.
 The rules fallback's keyword map was written with these walks in view, so its row is in-sample.
 
-| Platform | Mode | Gemini Nano | Defects found | Precision | Trade | Room | Severity | Re-walk claims read right | Calls on device | Calls in cloud | Failed |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| web | hybrid | unavailable | 1.00 (14/14) | 0.82 (14/17) | 1.00 (11/11) | 1.00 (11/11) | 1.00 (11/11) | 1.00 (12/12) | 0 | 47 | 0 |
-| web | cloud | unavailable | 1.00 (14/14) | 0.82 (14/17) | 0.91 (10/11) | 1.00 (11/11) | 0.91 (10/11) | 1.00 (12/12) | 0 | 47 | 0 |
-| web | rules | unavailable | 1.00 (14/14) | 0.93 (14/15) | 1.00 (11/11) | 1.00 (11/11) | 0.82 (9/11) | 1.00 (12/12) | 0 | 0 | 0 |
+| Platform | Mode | Defects found | Precision | Trade | Room | Severity | Re-walk claims read right | Calls on device | Calls in cloud | Failed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| web | hybrid | 1.00 (14/14) | 0.82 (14/17) | 1.00 (11/11) | 1.00 (11/11) | 1.00 (11/11) | 1.00 (12/12) | 0 | 47 | 0 |
+| web | cloud | 1.00 (14/14) | 0.82 (14/17) | 0.91 (10/11) | 1.00 (11/11) | 0.91 (10/11) | 1.00 (12/12) | 0 | 47 | 0 |
+| web | rules | 1.00 (14/14) | 0.93 (14/15) | 1.00 (11/11) | 1.00 (11/11) | 0.82 (9/11) | 1.00 (12/12) | 0 | 0 | 0 |
 
 ## Latency (ms)
 

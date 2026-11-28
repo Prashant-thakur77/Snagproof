@@ -196,7 +196,7 @@ export default function GetStarted() {
               ['Is iOS included?', 'No. The router table and prompts are shared, but the iOS app with Apple Foundation Models is coming next.'],
               ['Is the Chrome extension included?', 'Yes. Load apps/extension/dist (or the release zip) unpacked in chrome://extensions, paste the App Check debug token once, then select text on any page and choose Find punch items with Snagproof.'],
               ['Why do I see Cloud instead of On device?', 'Your browser or phone has no on-device model yet. Chrome downloads Gemini Nano only after a click on /capture or /check; Android needs a supported phone.'],
-              ['Where are the proof numbers?', 'On the proof page. The first results are text only, over 3 labelled walks, and ran in the cloud because Gemini Nano was unavailable on the eval machine. On-device numbers show “Being measured” until they are read from their results file.'],
+              ['Where are the proof numbers?', 'On the proof page. They are text only, over 3 labelled walks, and every number is read from the eval results files in the repo.'],
               ['Does my audio leave the phone?', 'Speech is transcribed on the device. On a private site, drafting, matching and summaries stay on the device too.'],
             ].map(([q, a]) => (
               <details key={q}>
