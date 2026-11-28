@@ -10,6 +10,8 @@ At the end of every construction job, a superintendent walks each unit and write
 
 ## What it does
 
+Built for AI wearables and hands-busy work: camera glasses, helmet and body cams, clip-on cameras, or just a phone. Point, talk, keep walking; Gemini Nano writes it up.
+
 An inspector walks a unit with any camera glasses or a phone, points at each problem and says what's wrong.
 
 - **On the device, as they speak:** speech is recognised locally, each sentence is sorted (defect, room, "it's fixed"), and Gemini Nano drafts the punch item (title, trade, room, severity, action) from the words and the clearest camera frame. It works with zero bars.
