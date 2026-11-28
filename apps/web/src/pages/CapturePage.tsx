@@ -165,7 +165,7 @@ export default function CapturePage() {
       setError('Camera unavailable. Items will be drafted without photos.');
     }
     frames.current = new FrameBuffer();
-    const s = new WalkSession(projectId, ROOMS, false, walkKind);
+    const s = new WalkSession(projectId, ROOMS, device.privateSite, walkKind);
     session.current = s;
     s.subscribe(() => force((n) => n + 1));
     await s.begin().catch(() => {});
@@ -242,7 +242,8 @@ export default function CapturePage() {
         <button type="button" onClick={toggleSignal} className="min-h-11 rounded-[12px] border border-hairline bg-sheet px-3 text-body font-medium" aria-pressed={device.simulateOffline}>
           {device.simulateOffline ? 'Turn signal back on' : 'Simulate no signal'}
         </button>
-        <Link to="/app" className="ml-auto text-body text-tape-ink underline">Punch list</Link>
+        <Link to="/console" className="ml-auto text-body text-tape-ink underline">Hybrid Console</Link>
+        <Link to="/app" className="text-body text-tape-ink underline">Punch list</Link>
       </header>
 
       <p className="mt-2 max-w-[70ch] text-body text-pencil">

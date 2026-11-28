@@ -8,6 +8,8 @@ interface DeviceState {
   rc: Record<string, string>;
   /** Debug switch: behave as if there were no signal (the app also blocks its own cloud calls). */
   simulateOffline: boolean;
+  /** Private site: keep the words of a walk on this device (router rule 5). */
+  privateSite: boolean;
 }
 
 const state: DeviceState = {
@@ -15,6 +17,13 @@ const state: DeviceState = {
   batteryPct: 100,
   rc: Object.fromEntries(Object.entries(RC_DEFAULTS).map(([k, v]) => [k, String(v)])),
   simulateOffline: false,
+  privateSite: (() => {
+    try {
+      return typeof localStorage !== 'undefined' && localStorage.getItem('snagproof.privateSite') === '1';
+    } catch {
+      return false;
+    }
+  })(),
 };
 
 const listeners = new Set<() => void>();
@@ -40,6 +49,16 @@ export function setRemoteConfig(values: Record<string, string>) {
 export function setOverride(key: 'router_force_cloud' | 'router_force_on_device', on: boolean) {
   state.rc = { ...state.rc, [key]: on ? 'true' : 'false' };
   if (on) state.rc[key === 'router_force_cloud' ? 'router_force_on_device' : 'router_force_cloud'] = 'false';
+  emit();
+}
+
+export function setPrivateSite(on: boolean) {
+  state.privateSite = on;
+  try {
+    localStorage.setItem('snagproof.privateSite', on ? '1' : '0');
+  } catch {
+    /* ignore */
+  }
   emit();
 }
 

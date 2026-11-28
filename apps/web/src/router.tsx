@@ -20,6 +20,7 @@ const RewalkPage = lazy(() => import('./pages/RewalkPage'));
 const AiCheckPage = lazy(() => import('./pages/AiCheckPage'));
 const AssistantPage = lazy(() => import('./pages/AssistantPage'));
 const EvalPage = lazy(() => import('./pages/EvalPage'));
+const ConsolePage = lazy(() => import('./pages/ConsolePage'));
 const TradesPage = lazy(() => import('./pages/TradesPage').then((m) => ({ default: m.TradesPage })));
 const TradePage = lazy(() => import('./pages/TradesPage').then((m) => ({ default: m.TradePage })));
 
@@ -66,6 +67,7 @@ export const routes: RouteObject[] = [
   { path: '/check', element: page(<AiCheckPage />) },
   { path: '/capture', element: page(<CapturePage />) },
   { path: '/eval', element: page(<EvalPage />) },
+  { path: '/console', element: page(<ConsolePage />) },
   ...siteRoutes,
   {
     element: <AppColumn />,

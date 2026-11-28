@@ -180,7 +180,7 @@ export async function runTask<T>(opts: RunTaskOptions<T>): Promise<TaskResult<T>
     model: status,
     needs: { images: images.length, audio: false, video: false, tools: false },
     estTokens: estimateTokens(opts.prompt, images.length),
-    privacyStrict: Boolean(opts.privacyStrict),
+    privacyStrict: Boolean(opts.privacyStrict) || state.privateSite,
     rc: state.rc,
   });
   const cloudModel = state.rc[opts.cloudModelKey ?? 'model_cloud_text'] || 'gemini-3.5-flash-lite';
@@ -250,7 +250,7 @@ export async function streamTask(opts: {
     model: status,
     needs: { images: 0, audio: false, video: false, tools: false },
     estTokens: estimateTokens(opts.prompt),
-    privacyStrict: Boolean(opts.privacyStrict),
+    privacyStrict: Boolean(opts.privacyStrict) || state.privateSite,
     rc: state.rc,
   });
   const cloudModel = state.rc.model_cloud_text || 'gemini-3.5-flash-lite';
