@@ -39,6 +39,8 @@ class RemoteSettings(private val rc: FirebaseRemoteConfig) {
 
     val modelCloudText: String get() = rc.getString("model_cloud_text").ifBlank { "gemini-3.5-flash-lite" }
     val modelCloudVision: String get() = rc.getString("model_cloud_vision").ifBlank { "gemini-3.8-flash" }
+    val modelCloudCompare: String get() = rc.getString("model_cloud_compare").ifBlank { "gemini-4-hydrogen" }
+    val rewalkMatchMinConf: Double get() = rc.getDouble("rewalk_match_min_conf").takeIf { it > 0.0 } ?: 0.5
 
     fun routerConfig(forceCloud: Boolean, forceOnDevice: Boolean): RouterConfig = RouterConfig(
         routes = TaskId.entries.associateWith { t ->

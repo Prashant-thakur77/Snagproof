@@ -12,13 +12,19 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import app.snagproof.ai.AiResult
+import app.snagproof.ai.FixCheck
+import app.snagproof.ai.FixConfirm
 import app.snagproof.ai.HybridAi
+import app.snagproof.ai.Rewalk
 import app.snagproof.ai.ItemCheck
 import app.snagproof.ai.ItemDraft
 import app.snagproof.ai.Prompts
 import app.snagproof.ai.firebaseAISchema
 import app.snagproof.android.Graph
 import app.snagproof.data.PendingTask
+import app.snagproof.data.RecheckBus
+import app.snagproof.data.RecheckUpdate
 import app.snagproof.data.tradeLabel
 import app.snagproof.router.Action
 import app.snagproof.router.Mode
@@ -29,10 +35,13 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageMetadata
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.File
+import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
@@ -40,6 +49,7 @@ import java.util.concurrent.TimeUnit
  * Runs queued cloud tasks when there is signal (PLAN §4.8):
  *  - T2: cloud rewrite of an item drafted without AI.
  *  - T4: upload the evidence frame, then verify item vs photo vs quote in the cloud.
+ *  - T7: re-walk before/after check of a "fixed" claim, then T8 confirm, then the closure decision.
  * Idempotent per item and task via items/{i}.cloud_tasks.{task}.done_key.
  */
 class CloudTaskWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
@@ -50,7 +60,8 @@ class CloudTaskWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         val itemId = inputData.getString(K_ITEM) ?: return Result.failure()
         val walkId = inputData.getString(K_WALK) ?: return Result.failure()
         val path = inputData.getString(K_PATH) ?: return Result.failure()
-        val key = "$task-$itemId"
+        val quote = inputData.getString(K_QUOTE) ?: ""
+        val key = PendingTask(task, p, itemId, walkId, path, quote).key
 
         if (Graph.debug.simulateOffline.value) return Result.retry()
         if (Graph.repo.auth.currentUser == null) return Result.retry()
@@ -58,6 +69,7 @@ class CloudTaskWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         return try {
             val done = when (task) {
                 "T2" -> rewrite(p, itemId, walkId, path)
+                "T7" -> recheck(p, itemId, walkId, path, quote, key)
                 else -> verify(p, itemId, walkId, path)
             }
             if (done) {
@@ -76,6 +88,7 @@ class CloudTaskWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
     /** Stop retrying, and say so on the item so the PM can see the cloud check didn't run. */
     private fun giveUp(p: String, itemId: String, task: String, key: String, why: String): Result {
         Graph.queue.remove(key)
+        if (task == "T7") RecheckBus.put(RecheckUpdate(key, "queued", "Cloud check gave up: $why"))
         Graph.repo.itemRef(p, itemId).update(
             "cloud_tasks.$task", mapOf("failed_at" to FieldValue.serverTimestamp(), "error" to why),
         )
@@ -161,6 +174,95 @@ class CloudTaskWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         return true
     }
 
+    /**
+     * Re-walk check of a "fixed" claim: T7 compares the first-walk and re-walk photos in the cloud; if it looks fixed,
+     * T8 takes an independent second look. decideClosure then writes items/{i}.closure (PLAN §4.4).
+     */
+    private suspend fun recheck(p: String, itemId: String, walkId: String, afterPath: String, quote: String, key: String): Boolean {
+        val ref = Graph.repo.itemRef(p, itemId)
+        val snap = ref.get().await()
+        if (!snap.exists()) return true
+        @Suppress("UNCHECKED_CAST")
+        val prior = snap.get("closure") as? Map<String, Any?>
+        if (prior?.get("rewalk_id") == walkId && prior["decision"] != null) return true
+
+        val title = snap.getString("title") ?: ""
+        val description = snap.getString("description") ?: ""
+        val after = File(afterPath).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) }
+        val beforeLocal = snap.getString("evidence.local_path")?.takeIf { File(it).exists() }
+        val beforeUrl = snap.getString("evidence.frame_url")
+        val before = beforeLocal?.let { BitmapFactory.decodeFile(it) }
+            ?: beforeUrl?.let { u -> runCatching { withContext(Dispatchers.IO) { URL(u).openStream().use { BitmapFactory.decodeStream(it) } } }.getOrNull() }
+        if (after == null || before == null) {
+            val why = if (after == null) "No re-walk photo" else "No first-walk photo to compare with"
+            return closeOut(ref, walkId, quote, key, null, null, RecheckUpdate(key, "in_cloud", why, look = "unclear"), forceLook = "unclear")
+        }
+
+        val decision = Graph.route(TaskId.T7, Needs(image = 2), SmartRouter.estimateTokens(Prompts.t7(title, description).length, 2))
+        if (decision.action != Action.CALL) {
+            RecheckBus.put(RecheckUpdate(key, "queued", decision.explain)); return false
+        }
+        RecheckBus.put(RecheckUpdate(key, "checking", decision.explain))
+        val cloud = decision.copy(mode = Mode.ONLY_IN_CLOUD)
+        val models = listOf(Graph.remote.modelCloudCompare, Graph.remote.modelCloudVision, HybridAi.FALLBACK_CLOUD_MODEL).distinct()
+
+        suspend fun <T : Any> ask(task: TaskId, prompt: String, schema: com.google.firebase.ai.type.JsonSchema<T>, ser: kotlinx.serialization.KSerializer<T>): AiResult<T>? {
+            var last: AiResult<T>? = null
+            for ((i, m) in models.withIndex()) {
+                val d = if (i == 0) cloud else cloud.copy(explain = "${cloud.explain} (fallback model after an error)")
+                val r = Graph.ai.generate(task, d, m, schema, ser, prompt, before, 512, more = listOf(after))
+                Graph.repo.logCall(p, walkId, task, d, r, false, itemId)
+                last = r
+                if (r.ok) return r
+                if (Graph.isOffline()) return null
+            }
+            return last
+        }
+
+        val r7 = ask(TaskId.T7, Prompts.t7(title, description), FixCheck.firebaseAISchema(), FixCheck.serializer())
+        if (r7?.value == null && (Graph.isOffline() || runAttemptCount < 2)) {
+            RecheckBus.put(RecheckUpdate(key, "queued", "No answer from the cloud yet: trying again")); return false
+        }
+        val look = Rewalk.normAnswer(r7?.value?.defect_still_present)
+        var u = RecheckUpdate(key, "in_cloud", decision.explain, r7?.model ?: "", r7?.latencyMs ?: 0, look, r7?.value?.note)
+        RecheckBus.put(u)
+        var confirm: String? = null
+        if (look == "no") {
+            val r8 = ask(TaskId.T8, Prompts.t8(title, description), FixConfirm.firebaseAISchema(), FixConfirm.serializer())
+            confirm = Rewalk.normAnswer(r8?.value?.shows_fixed)
+            u = u.copy(confirm = confirm, confirmModel = r8?.model ?: "", confirmLatencyMs = r8?.latencyMs ?: 0)
+        }
+        return closeOut(ref, walkId, quote, key, look, confirm, u)
+    }
+
+    private suspend fun closeOut(
+        ref: com.google.firebase.firestore.DocumentReference, walkId: String, quote: String, key: String,
+        look: String?, confirm: String?, u: RecheckUpdate, forceLook: String? = null,
+    ): Boolean {
+        val l = look ?: forceLook
+        val d = Rewalk.decideClosure("fixed", l, confirm)
+        RecheckBus.put(u.copy(decision = d))
+        ref.update(
+            mapOf(
+                "status" to d.status,
+                "review_reason" to if (d.status == "needs_review") d.note else null,
+                "closure" to mapOf(
+                    "rewalk_id" to walkId,
+                    "quote" to quote,
+                    "voice_status" to "fixed",
+                    "vision_status" to Rewalk.visionStatus(l),
+                    "decision" to d.decision,
+                    "note" to d.note,
+                    "confirm" to confirm?.let { mapOf("shows_fixed" to it) },
+                    "decided_at" to FieldValue.serverTimestamp(),
+                ),
+                "cloud_tasks.T7" to mapOf("done_key" to sha256("T7|${ref.id}|$walkId"), "at" to FieldValue.serverTimestamp()),
+                "updated_at" to FieldValue.serverTimestamp(),
+            ),
+        ).await()
+        return true
+    }
+
     private suspend fun rewrite(p: String, itemId: String, walkId: String, path: String): Boolean {
         val ref = Graph.repo.itemRef(p, itemId)
         val snap = ref.get().await()
@@ -207,13 +309,13 @@ class CloudTaskWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         const val TAG = "CloudTask"
         const val MAX_ATTEMPTS = 8
         const val K_TASK = "task"; const val K_PROJECT = "project"; const val K_ITEM = "item"
-        const val K_WALK = "walk"; const val K_PATH = "path"
+        const val K_WALK = "walk"; const val K_PATH = "path"; const val K_QUOTE = "quote"
 
         fun enqueue(ctx: Context, t: PendingTask, replace: Boolean = false) {
             val req = OneTimeWorkRequestBuilder<CloudTaskWorker>()
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.SECONDS)
-                .setInputData(workDataOf(K_TASK to t.task, K_PROJECT to t.projectId, K_ITEM to t.itemId, K_WALK to t.walkId, K_PATH to t.localPath))
+                .setInputData(workDataOf(K_TASK to t.task, K_PROJECT to t.projectId, K_ITEM to t.itemId, K_WALK to t.walkId, K_PATH to t.localPath, K_QUOTE to t.quote))
                 .addTag("cloud")
                 .build()
             WorkManager.getInstance(ctx).enqueueUniqueWork(t.key, if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, req)

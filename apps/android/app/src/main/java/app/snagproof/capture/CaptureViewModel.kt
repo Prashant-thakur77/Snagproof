@@ -8,6 +8,10 @@ import androidx.camera.core.ImageProxy
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.snagproof.ai.AiResult
+import app.snagproof.ai.ClosureDecision
+import app.snagproof.ai.OpenItem
+import app.snagproof.ai.Rewalk
+import app.snagproof.ai.StatusMatch
 import app.snagproof.ai.ItemDraft
 import app.snagproof.ai.KeywordRules
 import app.snagproof.ai.Precheck
@@ -17,6 +21,8 @@ import app.snagproof.ai.explainFor
 import app.snagproof.ai.firebaseAISchema
 import app.snagproof.android.Graph
 import app.snagproof.data.PendingTask
+import app.snagproof.data.RecheckBus
+import app.snagproof.data.RecheckUpdate
 import app.snagproof.data.Project
 import app.snagproof.data.tradeLabel
 import app.snagproof.router.Action
@@ -36,6 +42,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.put
 import java.io.File
 
 data class TranscriptLine(val text: String, val tag: String)
@@ -55,8 +64,35 @@ data class DraftCard(
     val pill: PillInfo,
 )
 
+/** One re-walk check on the capture screen: T6 match, then (for "fixed") T7 before/after and T8 confirm. */
+data class RecheckCard(
+    val key: String,
+    /** PendingTask key of the queued cloud check, when there is one. */
+    val busKey: String?,
+    val quote: String,
+    val number: Int?,
+    val title: String?,
+    val claimed: String,
+    val beforeLocal: String?,
+    val beforeUrl: String?,
+    val after: Bitmap?,
+    val match: PillInfo,
+    val look: PillInfo? = null,
+    val confirm: PillInfo? = null,
+    val lookAnswer: String? = null,
+    val decision: ClosureDecision? = null,
+) {
+    /** Said fixed, but the cloud still sees the defect. */
+    val falseFix: Boolean get() = decision?.note == Rewalk.REVIEW_FALSE_FIX
+}
+
 data class CaptureUi(
     val recording: Boolean = false,
+    /** "First walk" or "Re-walk: check fixes". */
+    val rewalk: Boolean = false,
+    val openItems: List<OpenItem> = emptyList(),
+    val loadingOpen: Boolean = false,
+    val rechecks: List<RecheckCard> = emptyList(),
     val partial: String = "",
     val lines: List<TranscriptLine> = emptyList(),
     val room: String? = null,
@@ -92,6 +128,12 @@ class CaptureViewModel : ViewModel() {
     private var itemCount = 0
     private var onDeviceCalls = 0
     private var cloudCalls = 0
+    private var recheckCount = 0
+    private val announced = mutableSetOf<String>()
+
+    init {
+        viewModelScope.launch { RecheckBus.updates.collect { applyRecheckUpdates(it) } }
+    }
 
     private val repo get() = Graph.repo
     private val ai get() = Graph.ai
@@ -128,7 +170,7 @@ class CaptureViewModel : ViewModel() {
         val p = repo.project ?: return null
         _ui.value.walkId?.let { return it }
         walkStartMs = SystemClock.elapsedRealtime()
-        val id = repo.startWalk(p.id, ai.modelState.value.name.lowercase())
+        val id = repo.startWalk(p.id, ai.modelState.value.name.lowercase(), if (_ui.value.rewalk) "rewalk" else "initial")
         _ui.update { it.copy(walkId = id, room = it.room ?: p.rooms.firstOrNull()) }
         return id
     }
@@ -143,6 +185,28 @@ class CaptureViewModel : ViewModel() {
         val w = _ui.value.walkId ?: return
         repo.endWalk(p.id, w, (SystemClock.elapsedRealtime() - walkStartMs) / 1000.0, itemCount, onDeviceCalls, cloudCalls)
         _ui.update { it.copy(recording = false) }
+    }
+
+    /** Switch between a first walk and a re-walk. A walk already started under the other kind is closed first. */
+    fun setWalkKind(rewalk: Boolean) {
+        if (_ui.value.rewalk == rewalk) return
+        val wasRecording = _ui.value.recording
+        if (_ui.value.walkId != null) {
+            finishWalk()
+            itemCount = 0; onDeviceCalls = 0; cloudCalls = 0; prevText = null
+            _ui.update { it.copy(walkId = null, recording = wasRecording) }
+        }
+        _ui.update { it.copy(rewalk = rewalk) }
+        if (rewalk) loadOpenItems()
+    }
+
+    fun loadOpenItems() {
+        val p = repo.project ?: return
+        _ui.update { it.copy(loadingOpen = true) }
+        viewModelScope.launch {
+            val items = runCatching { repo.openItems(p.id) }.getOrDefault(emptyList())
+            _ui.update { it.copy(openItems = items, loadingOpen = false) }
+        }
     }
 
     fun onTyped(text: String) {
@@ -175,7 +239,8 @@ class CaptureViewModel : ViewModel() {
         val room = _ui.value.room
 
         // T1: classify the turn.
-        val prompt1 = Prompts.t1(u.text, prevText, p.rooms, room)
+        val rewalk = _ui.value.rewalk
+        val prompt1 = Prompts.t1(u.text, prevText, p.rooms, room, rewalk)
         val d1 = Graph.route(TaskId.T1, Needs(), SmartRouter.estimateTokens(prompt1.length))
         var r1: AiResult<TurnLabel>? = null
         if (d1.action == Action.CALL) {
@@ -199,10 +264,113 @@ class CaptureViewModel : ViewModel() {
         _ui.update { it.copy(lines = (it.lines + TranscriptLine(u.text, tag)).takeLast(30), lastPill = t1Pill) }
         prevText = u.text
 
+        if (rewalk && (label.kind == "status_update" || label.claimed != null)) {
+            recheck(p, walkId, u, label, offline)
+            return
+        }
         if (label.kind == "defect") {
             val defects = label.defects.filter { it.isNotBlank() }.ifEmpty { listOf(u.text) }.take(2)
             for (defect in defects) draftItem(p, walkId, u, defect, _ui.value.room, offline)
         }
+    }
+
+    /** Re-walk: which open item is this sentence about (T6), and does the photo agree with "it's fixed" (T7, T8)? */
+    private suspend fun recheck(p: Project, walkId: String, u: Utterance, label: TurnLabel, offline: Boolean) {
+        val key = "r${++recheckCount}"
+        val frame = ring.sharpest(u.startMs - 500, SystemClock.elapsedRealtime())
+        val afterBmp = withContext(Dispatchers.Default) { frame?.bitmap() }
+        val open = _ui.value.openItems.ifEmpty {
+            runCatching { repo.openItems(p.id) }.getOrDefault(emptyList()).also { items -> _ui.update { it.copy(openItems = items) } }
+        }
+        var card = RecheckCard(
+            key, null, u.text, null, null, Rewalk.normClaim(label.claimed), null, null, afterBmp?.let { thumb(it) },
+            match = PillInfo("checking", 0, "Matching to an open item", ""),
+        )
+        fun show(c: RecheckCard) { card = c; _ui.update { s -> s.copy(rechecks = (listOf(c) + s.rechecks.filterNot { it.key == c.key }).take(20)) } }
+        show(card)
+
+        // T6: match the sentence to one open item (text only; on device first).
+        val itemsJson = buildJsonArray {
+            open.take(25).forEach { i ->
+                addJsonObject { put("number", i.number); put("title", i.title); put("room", i.room); put("location_detail", i.locationDetail) }
+            }
+        }.toString()
+        val prompt6 = Prompts.t6(u.text, _ui.value.room, itemsJson)
+        val d6 = Graph.route(TaskId.T6, Needs(), SmartRouter.estimateTokens(prompt6.length))
+        var r6: AiResult<StatusMatch>? = null
+        if (open.isNotEmpty() && d6.action == Action.CALL) {
+            r6 = ai.generate(TaskId.T6, d6, Graph.remote.modelCloudText, StatusMatch.firebaseAISchema(), StatusMatch.serializer(), prompt6, null, 96)
+            count(r6)
+            repo.logCall(p.id, walkId, TaskId.T6, d6.explainFor(r6), r6, offline)
+        }
+        val byModel = r6?.value
+        val rulesDecision = d6.copy(
+            action = Action.FALLBACK_RULES, mode = null,
+            explain = if (r6 != null) "Model call failed: matched by keywords" else "${d6.explain}: matched by keywords",
+        )
+        if (byModel == null) repo.logCall(p.id, walkId, TaskId.T6, rulesDecision, null, offline)
+        val m = byModel ?: Rewalk.matchByWords(u.text, open, label.claimed)
+        val claimed = Rewalk.normClaim(m.claimed)
+        val item = Rewalk.pick(m, open, Graph.remote.rewalkMatchMinConf)
+        val matchPill = if (byModel != null) PillInfo(r6!!.source, r6.latencyMs, d6.explainFor(r6).explain, r6.model)
+        else PillInfo("rules", 0, rulesDecision.explain, "keyword rules")
+        show(card.copy(match = matchPill, claimed = claimed, number = item?.number, title = item?.title,
+            beforeLocal = item?.beforeLocal, beforeUrl = item?.beforeUrl))
+        _ui.update { it.copy(lastPill = matchPill) }
+
+        if (item == null) {
+            show(card.copy(decision = ClosureDecision("not_matched", "", "No open item matched these words.")))
+            return
+        }
+        if (claimed != "fixed") {
+            // Only a "fixed" claim needs a photo check.
+            val d = Rewalk.decideClosure(claimed, null, null)
+            show(card.copy(decision = d))
+            repo.itemRef(p.id, item.id).update(
+                mapOf(
+                    "status" to d.status,
+                    "review_reason" to if (d.status == "needs_review") d.note else null,
+                    "closure" to mapOf(
+                        "rewalk_id" to walkId, "quote" to u.text, "voice_status" to claimed, "vision_status" to Rewalk.visionStatus(null),
+                        "decision" to d.decision, "note" to d.note, "confirm" to null, "decided_at" to FieldValue.serverTimestamp(),
+                    ),
+                    "updated_at" to FieldValue.serverTimestamp(),
+                ),
+            ).addOnFailureListener { Log.w(TAG, "closure write failed", it) }
+            _announce.tryEmit("Item ${item.number}: ${d.note}")
+            return
+        }
+
+        // Said fixed: the after frame goes to disk, and the cloud compares it with the first-walk photo.
+        val afterFile = File(Graph.app.filesDir, "rewalk/${walkId}_${item.id}.jpg")
+        if (frame != null) withContext(Dispatchers.IO) { afterFile.parentFile?.mkdirs(); afterFile.writeBytes(frame.jpeg) }
+        val task = PendingTask("T7", p.id, item.id, walkId, afterFile.absolutePath, u.text)
+        val d7 = Graph.route(TaskId.T7, Needs(image = 2), SmartRouter.estimateTokens(Prompts.t7(item.title, item.description).length, 2))
+        val lookPill = if (d7.action == Action.CALL) PillInfo("checking", 0, d7.explain, Graph.remote.modelCloudCompare)
+        else PillInfo("queued", 0, d7.explain, Graph.remote.modelCloudCompare)
+        show(card.copy(busKey = task.key, look = lookPill))
+        Graph.enqueueCloud(task)
+        RecheckBus.updates.value[task.key]?.let { applyRecheckUpdates(mapOf(task.key to it)) }
+        _announce.tryEmit("Item ${item.number}: said fixed. Checking the photos in the cloud.")
+    }
+
+    /** Worker progress (T7, T8, decision) onto the re-walk cards; announces a caught false fix once. */
+    private fun applyRecheckUpdates(m: Map<String, RecheckUpdate>) {
+        val caught = mutableListOf<Int>()
+        _ui.update { s ->
+            s.copy(rechecks = s.rechecks.map { c ->
+                val u = c.busKey?.let { m[it] } ?: return@map c
+                val next = c.copy(
+                    look = PillInfo(u.lookSource, u.lookLatencyMs, u.lookExplain, u.lookModel),
+                    lookAnswer = u.look,
+                    confirm = u.confirm?.let { PillInfo("in_cloud", u.confirmLatencyMs, "Second look before sign-off: ${it}", u.confirmModel) },
+                    decision = u.decision ?: c.decision,
+                )
+                if (next.falseFix && announced.add(c.key)) next.number?.let { caught += it }
+                next
+            })
+        }
+        caught.forEach { _announce.tryEmit("Item $it: marked fixed but still visible") }
     }
 
     private fun sanitize(l: TurnLabel): TurnLabel {

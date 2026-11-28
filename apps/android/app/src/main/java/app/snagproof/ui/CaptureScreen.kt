@@ -129,6 +129,7 @@ fun CaptureScreen(onDone: (walked: Boolean) -> Unit, onItem: (String) -> Unit) {
 
     Column(Modifier.fillMaxSize().background(Color.Black).statusBarsPadding().navigationBarsPadding().imePadding()) {
         SignalBar(conn, pending.size, sim)
+        WalkKindSwitch(ui.rewalk, ui.openItems.size, ui.loadingOpen, vm::setWalkKind)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (camOk) {
                 CameraPreview(vm)
@@ -162,6 +163,7 @@ fun CaptureScreen(onDone: (walked: Boolean) -> Unit, onItem: (String) -> Unit) {
                 val last = ui.lines.lastOrNull()
                 if (ui.partial.isNotBlank()) Text(ui.partial, color = Color.White, style = MaterialTheme.typography.bodyLarge)
                 else if (last != null) Text("“${last.text}” · ${last.tag}", color = Color.White, style = MaterialTheme.typography.bodyLarge)
+                else if (ui.rewalk) Text("Point at an item and say if it's fixed: \"kitchen knob, fixed\".", color = Color.White, style = MaterialTheme.typography.bodyLarge)
                 else Text("Point at the problem and say what's wrong.", color = Color.White, style = MaterialTheme.typography.bodyLarge)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -172,6 +174,16 @@ fun CaptureScreen(onDone: (walked: Boolean) -> Unit, onItem: (String) -> Unit) {
                     ui.lastPill?.let { InferencePill(pillKindFor(it.source), it.latencyMs, it.explain, it.model, small = true) }
                 }
                 if (ui.working > 0) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp), color = Snag.TapeTab)
+            }
+        }
+        // Re-walk checks: matched item, before/after, and whether the fix holds up.
+        if (ui.rewalk && ui.rechecks.isNotEmpty()) {
+            RecheckHeader(ui.rechecks.size)
+            LazyRow(
+                Modifier.fillMaxWidth().background(Snag.Background),
+                contentPadding = PaddingValues(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(ui.rechecks, key = { it.key }) { c -> RecheckCardView(c) }
             }
         }
         // Drafted items slide in.
@@ -213,7 +225,11 @@ fun CaptureScreen(onDone: (walked: Boolean) -> Unit, onItem: (String) -> Unit) {
             ) { Icon(if (ui.recording) Icons.Filled.Pause else Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(32.dp)) }
             Column(Modifier.weight(1f)) {
                 Text(if (ui.recording) "Recording" else "Tap to listen", fontWeight = FontWeight.Bold)
-                Text("${ui.cards.size} items this walk · room: ${ui.room ?: "not set"}", color = Snag.Secondary, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    if (ui.rewalk) "${ui.rechecks.size} checked · ${ui.openItems.size} open · room: ${ui.room ?: "not set"}"
+                    else "${ui.cards.size} items this walk · room: ${ui.room ?: "not set"}",
+                    color = Snag.Secondary, style = MaterialTheme.typography.bodyMedium,
+                )
             }
             Button(
                 onClick = { vm.finishWalk(); onDone(ui.walkId != null) },

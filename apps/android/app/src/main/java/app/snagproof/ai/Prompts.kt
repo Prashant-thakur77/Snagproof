@@ -114,6 +114,39 @@ Keep rationale to one short sentence.
         )
     }
 
+    // ---------- T6: re-walk, match a sentence to one open item (on-device first) ----------
+    fun t6(quote: String, room: String?, itemsJson: String): String = """
+You match what an inspector says on a re-walk to one open punch-list item. Return JSON only.
+Return the number of the one open item the words are about, or null if none fits (a new defect, or chatter).
+The words and the room decide. If the words clearly name one item, return it.
+claimed: "fixed" if they say it is fixed, done or good; "not_fixed" if still there, not done, or they describe the defect again; "unclear" otherwise.
+confidence is between 0 and 1.
+
+The inspector said on the re-walk: "$quote"
+Room in effect: ${room ?: "not said"}.
+Open items: $itemsJson
+""".trim()
+
+    private const val LOOK_ANSWERS = "Answer about the PROBLEM, not about whether the object is still in the picture: a fixed \"missing\" item is now in place, a fixed \"loose\" or \"crooked\" item is now tight and straight, a fixed mark, stain or residue is gone, fixed damage looks repaired. \"yes\": the problem is still there. \"no\": it has been fixed. \"unclear\": the re-walk photo doesn't show it well enough. Keep note and rationale short and plain."
+
+    // ---------- T7: before/after, is the problem still there? (cloud) ----------
+    fun t7(title: String, description: String): String = """
+You check whether a construction defect was fixed, by comparing photos of the same spot from two walks.
+Photo 1 is from the first walk. Photo 2 is from the re-walk, after the trade said it was fixed.
+$LOOK_ANSWERS
+
+The problem: $title. $description
+""".trim()
+
+    // ---------- T8: independent second look before an automatic sign-off (cloud) ----------
+    fun t8(title: String, description: String): String = """
+You double-check a construction punch item that was reported fixed.
+Photo 1 is the same spot on the first walk; photo 2 is the re-walk.
+Question: does the re-walk photo clearly show the problem FIXED, the way a fixed version of it looks (the missing part now in place, the loose or crooked part now straight and tight, the mark or stain gone, the damage repaired)? "yes": clearly fixed. "no": the problem is still there. "unclear": the re-walk photo doesn't show it well enough to be sure. Keep the note short and plain.
+
+The problem that was reported: $title. $description
+""".trim()
+
     const val REVIEW_NOT_IN_FRAME = "The frame doesn't show the defect described."
     const val REVIEW_NO_AI = "Drafted without AI; will be rewritten when online"
 }

@@ -53,6 +53,7 @@ object Pricing {
     private val PRICES = mapOf(
         "gemini-3.5-flash-lite" to (0.30 to 2.50),
         "gemini-3.8-flash" to (0.75 to 3.75),
+        "gemini-4-hydrogen" to (1.5 to 7.5),
     )
 
     fun cost(source: String, model: String, tokensIn: Int, tokensOut: Int): Double {
@@ -180,11 +181,13 @@ class HybridAi {
         prompt: String,
         image: Bitmap? = null,
         maxOut: Int = 256,
+        /** Further photos after `image` (T7/T8 send before + after); cloud only. */
+        more: List<Bitmap> = emptyList(),
     ): AiResult<T> {
         val mode = decision.mode ?: Mode.PREFER_ON_DEVICE
         val m = model(cloudModel, mode, maxOut)
-        val input = buildContent(prompt, image)
-        val estIn = ceil(prompt.length / 4.0).toInt() + if (image != null) 1000 else 0
+        val input = buildContent(prompt, image, more)
+        val estIn = ceil(prompt.length / 4.0).toInt() + 1000 * ((if (image != null) 1 else 0) + more.size)
         val t0 = System.nanoTime()
         return try {
             val resp = m.generateObject(schema, input)
@@ -198,7 +201,7 @@ class HybridAi {
             onError(t)
             if (isNotFound(t) || isOnDeviceUnavailable(t) || isBusy(t)) return failure(t, mode, cloudModel, t0, estIn)
             try {
-                val resp = m.generateContent(buildContent("$prompt\nReturn one JSON object only.", image))
+                val resp = m.generateContent(buildContent("$prompt\nReturn one JSON object only.", image, more))
                 val ms = (System.nanoTime() - t0) / 1_000_000
                 val text = resp.text.orEmpty()
                 val obj = json.decodeFromString(serializer, extractJson(text))
@@ -211,9 +214,10 @@ class HybridAi {
         }
     }
 
-    private fun buildContent(text: String, image: Bitmap?): Content {
+    private fun buildContent(text: String, image: Bitmap?, more: List<Bitmap> = emptyList()): Content {
         val b = Content.Builder()
         if (image != null) b.image(image)
+        more.forEach { b.image(it) }
         b.text(text)
         return b.build()
     }

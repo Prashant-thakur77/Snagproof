@@ -130,11 +130,11 @@ class Repo(private val context: Context) {
         return n
     }
 
-    fun startWalk(projectId: String, modelStatus: String): String {
+    fun startWalk(projectId: String, modelStatus: String, kind: String = "initial"): String {
         val ref = db.collection("projects").document(projectId).collection("walks").document()
         ref.set(
             mapOf(
-                "kind" to "initial",
+                "kind" to kind,
                 "status" to "recording",
                 "platform" to "android",
                 "capture" to mapOf("source_kind" to "phone_camera", "adapter_version" to BuildConfig.VERSION_NAME),
@@ -192,6 +192,26 @@ class Repo(private val context: Context) {
                 "at" to FieldValue.serverTimestamp(),
             ),
         ).addOnFailureListener { Log.w(TAG, "modelCall log failed", it) }
+    }
+
+    /** Re-walk: every item not signed off and not dismissed, with its first-walk photo (cache first when offline). */
+    suspend fun openItems(projectId: String): List<app.snagproof.ai.OpenItem> {
+        val col = db.collection("projects").document(projectId).collection("items")
+        val qs = runCatching { withTimeoutOrNull(8_000) { col.get().await() } }.getOrNull()
+            ?: runCatching { col.get(com.google.firebase.firestore.Source.CACHE).await() }.getOrNull()
+            ?: return emptyList()
+        return qs.documents
+            .filter { it.get("dismissed_at") == null && it.getString("status") != "closed" }
+            .map { d ->
+                val it = Item.from(d)
+                app.snagproof.ai.OpenItem(
+                    id = it.id, number = it.number, title = it.title, description = it.description, room = it.room,
+                    locationDetail = it.locationDetail,
+                    beforeLocal = it.localPath?.takeIf { p -> java.io.File(p).exists() },
+                    beforeUrl = it.frameUrl,
+                )
+            }
+            .sortedBy { it.number }
     }
 
     companion object {

@@ -193,4 +193,60 @@ class SmartRouterTest {
         assertEquals(1000 + 3, SmartRouter.estimateTokens(10, images = 1))
         assertEquals(0, SmartRouter.estimateTokens(0))
     }
+
+    // ---- Re-walk tasks ----
+
+    @Test fun t6MatchRunsOnDeviceFirst() {
+        val r = d(input(task = TaskId.T6))
+        assertEquals(Action.CALL, r.action)
+        assertEquals(Mode.PREFER_ON_DEVICE, r.mode)
+    }
+
+    @Test fun t6OfflineWithModelStaysOnDevice() {
+        val r = d(input(task = TaskId.T6, conn = Connectivity.OFFLINE))
+        assertEquals(Action.CALL, r.action)
+        assertEquals(Mode.ONLY_ON_DEVICE, r.mode)
+    }
+
+    @Test fun t6OfflineWithoutModelWaits() {
+        // The capture screen then matches by keywords instead.
+        val r = d(input(task = TaskId.T6, conn = Connectivity.OFFLINE, model = ModelState.UNAVAILABLE))
+        assertEquals(Action.QUEUE, r.action)
+    }
+
+    @Test fun t6PrivateSiteKeptOnDevice() {
+        val r = d(input(task = TaskId.T6, privacy = true))
+        assertEquals(Action.CALL, r.action)
+        assertEquals(Mode.ONLY_ON_DEVICE, r.mode)
+    }
+
+    @Test fun t7BeforeAfterOnlineIsCloudOnly() {
+        val r = d(input(task = TaskId.T7, needs = Needs(image = 2)))
+        assertEquals(Action.CALL, r.action)
+        assertEquals(Mode.ONLY_IN_CLOUD, r.mode)
+        assertEquals(ReasonCode.NEEDS_CLOUD, r.reason)
+    }
+
+    @Test fun t7BeforeAfterOfflineQueues() {
+        val r = d(input(task = TaskId.T7, conn = Connectivity.OFFLINE, needs = Needs(image = 2)))
+        assertEquals(Action.QUEUE, r.action)
+        assertEquals(Mode.ONLY_IN_CLOUD, r.mode)
+        assertEquals("Needs the cloud: photo comparison. Waiting for signal", r.explain)
+    }
+
+    @Test fun t7IgnoresForcedOnDevice() {
+        val r = d(input(task = TaskId.T7, needs = Needs(image = 2), rc = RouterConfig(forceOnDevice = true)))
+        assertEquals(Mode.ONLY_IN_CLOUD, r.mode)
+    }
+
+    @Test fun t8ConfirmOfflineQueues() {
+        val r = d(input(task = TaskId.T8, conn = Connectivity.OFFLINE, needs = Needs(image = 2)))
+        assertEquals(Action.QUEUE, r.action)
+    }
+
+    @Test fun t7InBackgroundStillCallsCloudWhenOnline() {
+        val r = d(input(task = TaskId.T7, needs = Needs(image = 2), foreground = false))
+        assertEquals(Action.CALL, r.action)
+        assertEquals(Mode.ONLY_IN_CLOUD, r.mode)
+    }
 }

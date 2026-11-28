@@ -49,3 +49,27 @@ Next: hand-pointing dot (MediaPipe) on evidence frames, keyword-rule tests.
 - Open: `gradle.properties` sets `-Djava.io.tmpdir=/home/prashant/.cache/cc-tmp` as asked; that path doesn't exist on
   other machines and will break their builds. Remove it (or move it to ~/.gradle/gradle.properties) before publishing.
 - Size: unminified because R8 can't be tested here; turning on minify for `judge` should cut it below 30 MB.
+
+## 2026-11-30 23:01 IST — re-walk: catch a false "fixed"
+
+- Judge APK rebuilt 23:01 IST: `apps/android/app/build/outputs/apk/judge/app-judge.apk` (~132 MB, unminified).
+- Tests: 62 JVM unit tests pass (38 router, 11 re-walk, 7 pointing, 6 keyword rules).
+- Capture has a 64 dp "First walk" / "Re-walk: check fixes" switch. Re-walk mode loads the project's open items
+  (status != closed, not dismissed) with `evidence.frame_url`, and uses the local first-walk frame when it is still on
+  the phone. Walks are written with `kind: "rewalk"`; switching kind mid-walk closes the current walk.
+- A status sentence (T1 `status_update` or `claimed` set) goes to T6 (router default PREFER_ON_DEVICE, text only,
+  `@Generable StatusMatch`), with the web's keyword-overlap matcher as the no-model fallback. Matches below Remote
+  Config `rewalk_match_min_conf` (0.5) are dropped.
+- "Fixed" claims queue a `T7` PendingTask (WorkManager key `T7-{item}-{rewalk}`; the after frame is saved to
+  `files/rewalk/`). CloudTaskWorker downloads the before photo (local file first, else `frame_url`), runs T7 with both
+  photos ONLY_IN_CLOUD on `model_cloud_compare`, falling back to `model_cloud_vision` and then gemini-3.5-flash-lite on
+  error, runs T8 when T7 says "no", then `Rewalk.decideClosure` (ported, same table as the web) writes `status`,
+  `review_reason` and `closure {rewalk_id, quote, voice_status, vision_status, decision, note, confirm, decided_at}`.
+  "Not fixed" / "unclear" claims are closed out on the phone with no photo check. Every T6/T7/T8 call is logged
+  to modelCalls.
+- Re-walk checks list on Capture: tape tab, title, quote, "Said: Fixed", before/after thumbnails, T6/T7/T8 pills
+  (offline T7 shows "Waiting for signal"), decision line. A caught false fix strikes through "Fixed", shows the
+  REVIEW_FALSE_FIX sentence in redline text with a redline border, and TalkBack says "Item N: marked fixed but still
+  visible".
+- Not verified at runtime (no device). Worker progress reaches the screen through an in-process `RecheckBus`; after
+  a process restart the result is only in Firestore (the punch list), not on the Capture card.

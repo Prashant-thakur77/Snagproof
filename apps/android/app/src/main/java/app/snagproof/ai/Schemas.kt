@@ -78,3 +78,43 @@ data class ItemCheck(
 ) {
     companion object
 }
+
+/** T6 output: which open item a re-walk sentence is about, and what was claimed. */
+@Serializable
+@Generable(description = "Match of a re-walk sentence to one open punch-list item")
+data class StatusMatch(
+    @Guide(description = "Number of the one open item the words are about, or null if none fits")
+    val item_number: Int? = null,
+    @Guide(description = "fixed, not_fixed or unclear", enumValues = ["fixed", "not_fixed", "unclear"])
+    val claimed: String = "unclear",
+    @Guide(description = "0 to 1", minimum = 0.0, maximum = 1.0)
+    val confidence: Double = 0.0,
+) {
+    companion object
+}
+
+/** T7 output: before/after comparison, is the problem still there? */
+@Serializable
+@Generable(description = "Whether a construction defect is still present on the re-walk photo")
+data class FixCheck(
+    @Guide(description = "yes, no or unclear", enumValues = ["yes", "no", "unclear"])
+    val defect_still_present: String,
+    @Guide(description = "Short and plain")
+    val note: String = "",
+    @Guide(description = "Short and plain")
+    val rationale: String = "",
+) {
+    companion object
+}
+
+/** T8 output: independent second look before an automatic sign-off. */
+@Serializable
+@Generable(description = "Whether the re-walk photo clearly shows the problem fixed")
+data class FixConfirm(
+    @Guide(description = "yes, no or unclear", enumValues = ["yes", "no", "unclear"])
+    val shows_fixed: String,
+    @Guide(description = "Short and plain")
+    val note: String = "",
+) {
+    companion object
+}
