@@ -1,15 +1,15 @@
 // PM tools: the owner update (T9) and trade message intros (T10), written on this computer by Gemini Nano
 // when Chrome has it (client names and disputes stay on the laptop), with the cloud as the fallback.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useCurrentProject } from '../api/project';
 import { useItems, useProject } from '../api/hooks';
 import { loadRemoteConfig } from '../firebase/app';
-import { setRemoteConfig } from '../ai/device';
+import { deviceState, setPrivateSite, setRemoteConfig, subscribeDevice } from '../ai/device';
 import { onDeviceStatus, prepareOnDeviceModel, runTask, streamTask, type TaskResult } from '../ai/hybrid';
 import { t9StreamPrompt, t10Prompt, TradeMessageSchema, type TradeMessage } from '../ai/prompts';
 import { InferencePill, type InferenceKind } from '../components/InferencePill';
 import { PushedBar } from '../components';
-import { STATUS_LABEL, TRADE_LABEL, type Trade } from '../api/types';
+import { SEVERITY_LABEL, STATUS_LABEL, TRADE_LABEL, type Trade } from '../api/types';
 
 const kindOf = (r: TaskResult<unknown>): InferenceKind =>
   r.inferenceSource === 'on_device' ? 'on_device' : r.inferenceSource === 'in_cloud' ? 'in_cloud' : r.inferenceSource === 'rules' ? 'rules' : r.inferenceSource === 'queued' ? 'queued' : 'skipped';
@@ -20,7 +20,7 @@ export default function AssistantPage() {
   const items = useItems(projectId ?? undefined);
   const [nano, setNano] = useState('checking');
   const [progress, setProgress] = useState<number | null>(null);
-  const [privateSite, setPrivateSite] = useState(false);
+  const privateSite = useSyncExternalStore(subscribeDevice, () => deviceState().privateSite);
   const [summary, setSummary] = useState<TaskResult<string> | null>(null);
   const [streamed, setStreamed] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
@@ -123,9 +123,14 @@ export default function AssistantPage() {
                 <p className="text-body text-hold-ink">{summary.inferenceSource === 'queued' ? summary.decision.explain : `It didn’t go through: ${summary.error ?? 'no answer'}`}</p>
               )}
               {summary?.data && (
-                <button type="button" className="min-h-11 text-body text-tape-ink underline" onClick={() => navigator.clipboard?.writeText(summary.data!)}>
-                  Copy the update
-                </button>
+                <div className="flex flex-wrap gap-4">
+                  <button type="button" className="min-h-11 text-body text-tape-ink underline" onClick={() => navigator.clipboard?.writeText(summary.data!)}>
+                    Copy the update
+                  </button>
+                  <button type="button" className="min-h-11 text-body text-tape-ink underline" onClick={() => window.print()}>
+                    Print the owner report or save it as a PDF
+                  </button>
+                </div>
               )}
             </div>
           )}
@@ -158,6 +163,53 @@ export default function AssistantPage() {
           )}
         </section>
       </div>
+
+      {summary?.data && project.data && (
+        <article className="print-report" aria-hidden="true">
+          <header>
+            <p className="pr-kicker">Owner report</p>
+            <h1>{project.data.name}</h1>
+            <p className="pr-meta">
+              {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · {project.data.counts.open} open ·{' '}
+              {project.data.counts.needs_review} need a look · {project.data.counts.signed_off} signed off
+            </p>
+          </header>
+          <section className="pr-update">{summary.data}</section>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Item</th>
+                <th>Trade</th>
+                <th>Room</th>
+                <th>Severity</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list
+                .filter((i) => i.status !== 'closed')
+                .map((i) => (
+                  <tr key={i.id}>
+                    <td>{i.number}</td>
+                    <td>
+                      <strong>{i.title}</strong>
+                      {i.review_reason && <span className="pr-why">{i.review_reason}</span>}
+                    </td>
+                    <td>{TRADE_LABEL[i.trade]}</td>
+                    <td>{i.room ?? '—'}</td>
+                    <td>{SEVERITY_LABEL[i.severity]}</td>
+                    <td>{STATUS_LABEL[i.status]}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+          <footer>
+            Prepared with Snagproof. The update was written {summary.inferenceSource === 'on_device' ? 'on this computer by Gemini Nano' : `in the cloud by ${summary.model}`}; every item links to its photo
+            evidence in the project.
+          </footer>
+        </article>
+      )}
     </div>
   );
 }

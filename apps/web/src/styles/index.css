@@ -254,3 +254,22 @@
     transition-property: opacity, color, background-color, border-color !important;
   }
 }
+
+/* Owner report: only the report prints; it never shows on screen. */
+.print-report { display: none; }
+@media print {
+  @page { margin: 16mm; }
+  body * { visibility: hidden; }
+  .print-report, .print-report * { visibility: visible; }
+  .print-report { display: block; position: absolute; inset: 0 auto auto 0; width: 100%; color: #1d1d1b; font-size: 11pt; line-height: 1.45; }
+  .print-report h1 { font-size: 22pt; font-weight: 700; margin: 2pt 0 4pt; }
+  .print-report .pr-kicker { font-size: 9pt; letter-spacing: 0.08em; text-transform: uppercase; color: #1a57ad; }
+  .print-report .pr-meta { color: #5c5a55; margin-bottom: 14pt; }
+  .print-report .pr-update { white-space: pre-wrap; margin-bottom: 16pt; }
+  .print-report table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  .print-report th { text-align: left; border-bottom: 1.5pt solid #1d1d1b; padding: 4pt; }
+  .print-report td { border-bottom: 0.5pt solid #cfcdc8; padding: 4pt; vertical-align: top; }
+  .print-report tr { break-inside: avoid; }
+  .print-report .pr-why { display: block; color: #8a4b00; font-size: 8.5pt; }
+  .print-report footer { margin-top: 14pt; font-size: 8.5pt; color: #5c5a55; }
+}
