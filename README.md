@@ -53,7 +53,7 @@ Every AI call goes through Firebase AI Logic. A **Smart Router** ([`apps/web/src
 
 **Router rules, in order:** kill switch → A/B switches (`router_force_cloud`, `router_force_on_device`) → input the on-device model can't take (audio, video, several photos) → too long for the on-device context → private site (keep on device) → on-device model busy (back off) → no signal (on device, or queue) → low battery (cloud) → the Remote Config default for the task.
 
-**The re-walk catch, live.** In Capture's re-walk mode, the inspector says "the stove top damage is fixed". T6 matches that to open item #1. T7 compares the first-walk photo with the current frame in the cloud. Because the burn mark is still there, the item goes to Needs a look: ~~Fixed~~ *"Marked fixed on the re-walk, but the defect is still visible."* If T7 sees it fixed, T8 must independently say "yes" before the item is signed off. The Firestore rules refuse a re-walk sign-off without that confirmation. The decision table is `decideClosure` in [`apps/web/src/ai/prompts.ts`](apps/web/src/ai/prompts.ts), with 6 tests.
+**The re-walk catch, live.** In Capture's re-walk mode, the inspector says "the stove top damage is fixed". T6 matches that to open item #1. T7 compares the first-walk photo with the current frame in the cloud. Because the burn mark is still there, the item goes to Needs a look: ~~Fixed~~ *"Marked fixed on the re-walk, but the defect is still visible."* If T7 sees it fixed, T8 must independently say "yes" before the item is signed off. The Firestore rules let an inspector close a re-walk item only when its closure records that "yes" (`closure.confirm.shows_fixed == 'yes'`); a plain-fix close by an inspector is rejected, and only a PM can override. The decision table is `decideClosure` in [`apps/web/src/ai/prompts.ts`](apps/web/src/ai/prompts.ts), with 6 tests.
 
 **Turn on-device off and the product visibly breaks:** with no signal there are no items until reconnect, private-site mode can't run, and every call costs money. **Turn cloud off and trust degrades:** items stay "Checked on device" and nothing is signed off automatically.
 
@@ -258,7 +258,7 @@ erDiagram
 |---|---|
 | **App Check** | Required by Firebase AI Logic. reCAPTCHA Enterprise on the web, Play Integrity on Android, and registered debug tokens for judge builds and the extension. `useLimitedUseAppCheckTokens: true` everywhere. |
 | **Authentication** | Anonymous sign-in for judges and first-run users (one shared sign-in promise; see decision 9), plus Google and email. |
-| **Firestore rules** | Per-project membership and roles. Inspectors draft and edit items but can't sign off by hand. A re-walk signs off only with `closure.confirm.shows_fixed == 'yes'`. Only Functions write the audit log, and only PMs read project secrets. **13 emulator tests** in [`tests/rules`](tests/rules). |
+| **Firestore rules** | Per-project membership and roles. Inspectors draft and edit items but can't sign off by hand. An inspector can close a re-walk item only when its closure records `closure.confirm.shows_fixed == 'yes'` (the cloud check's result the app writes); otherwise only a PM can. Only Functions write the audit log, and only PMs read project secrets. **13 emulator tests** in [`tests/rules`](tests/rules). |
 | **Storage rules** | Project members only, cross-checked against Firestore membership. JPEG, PNG, MP4, WAV and PDF only, under 25 MB. |
 | **Privacy routing** | A private-site project keeps T1, T2, T6, T9, T10 and T11 on the device (`ONLY_ON_DEVICE`) and never sends that text to the cloud. |
 
@@ -342,7 +342,7 @@ Every number below comes from [`eval/score.py`](eval/score.py) over the run file
 | web | cloud | 0 on device, 47 cloud | 14/14 | 10/11 | 11/11 | 10/11 | 12/12 | 2009 ms | $0.0155 |
 | web | rules | 0 on device, 0 cloud, 45 rules | 14/14 | 11/11 | 11/11 | 9/11 | 12/12 | n/a | $0.0000 |
 
-Text-only runs over 3 labelled walks (14 defects, 12 re-walk statements). Prompt-example items are left out of the field columns. The rules row is the no-AI fallback the router uses with no signal and no on-device model; its keyword map was written with these same walks in view, so it is in-sample and overstates how rules do on new walks (it also writes no description or action, just the inspector's words). The "Where the calls ran" column comes from each response's inferenceSource.
+Text-only runs over 3 labelled walks (14 defects, 12 re-walk statements). Every mode found all 14 real defects and proposed 3 extra (precision 14/17 = 0.82 for hybrid and cloud, 14/15 = 0.93 for rules). In this run hybrid and cloud used the same routing (both ran every call in the cloud, shown in "Where the calls ran"), so the small differences between those two rows are run-to-run variation, not a hybrid advantage; the point of the row is that routing does not cost correctness. Prompt-example items are left out of the field columns. The rules row is the no-AI fallback the router uses with no signal and no on-device model; its keyword map was written with these same walks in view, so it is in-sample and overstates how rules do on new walks (it also writes no description or action, just the inspector's words). The "Where the calls ran" column comes from each response's inferenceSource.
 <!-- eval:end -->
 
 Reproduce:

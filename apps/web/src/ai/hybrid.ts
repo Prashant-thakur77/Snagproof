@@ -220,11 +220,14 @@ export async function runTask<T>(opts: RunTaskOptions<T>): Promise<TaskResult<T>
   } catch (err) {
     const latencyMs = performance.now() - started;
     const message = err instanceof Error ? err.message : String(err);
-    void logModelCall({ ...base, inferenceSource: 'in_cloud', model: cloudModel, latencyMs, ok: false, error: message.slice(0, 300), tokensIn: 0, tokensOut: 0, costUsd: 0 });
+    // Attribute the failure to where it was meant to run, not always the cloud.
+    const failSource = mode === InferenceMode.ONLY_ON_DEVICE ? 'on_device' : 'in_cloud';
+    const failModel = failSource === 'on_device' ? ON_DEVICE_MODEL_LABEL : cloudModel;
+    void logModelCall({ ...base, inferenceSource: failSource, model: failModel, latencyMs, ok: false, error: message.slice(0, 300), tokensIn: 0, tokensOut: 0, costUsd: 0 });
     if (opts.rules) {
       return { data: opts.rules(), text: '', decision, inferenceSource: 'rules', model: 'rules', latencyMs, error: message };
     }
-    return { data: null, text: '', decision, inferenceSource: 'in_cloud', model: cloudModel, latencyMs, error: message };
+    return { data: null, text: '', decision, inferenceSource: failSource, model: failModel, latencyMs, error: message };
   }
 }
 

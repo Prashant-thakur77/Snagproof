@@ -16,7 +16,7 @@ Each entry records the decision, the alternatives and why. Code references point
 
 ## 2. Asymmetric trust: the device can flag, only the cloud clears
 
-**Decision.** The on-device photo pre-check (T3) can move an item to "Needs a look", but it can never mark an item as checked. Only T4 in the cloud can. Sign-off on a re-walk additionally requires the cloud confirmation to say "yes", and the Firestore rules enforce that.
+**Decision.** The on-device photo pre-check (T3) can move an item to "Needs a look", but it can never mark an item as checked. Only T4 in the cloud can. Sign-off on a re-walk additionally requires the closure to record the cloud confirmation's "yes"; the Firestore rules let an inspector close a re-walk item only when `closure.confirm.shows_fixed == 'yes'` is present (a PM can still close by hand).
 
 **Why.** A false "fine" is expensive: the trade gets paid and the owner finds the defect at move-in. A false "look again" costs a PM a few seconds. The cheap model is allowed to make only the cheap mistake.
 
