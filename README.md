@@ -27,8 +27,8 @@ Inspection work happens with your hands full. Snagproof is built for **AI wearab
 | Device | How it works with Snagproof today |
 |---|---|
 | **Phone** (Android, or Chrome on a laptop or tablet) | Live capture: camera, on-device speech, fingertip pointing, on-device drafting |
-| **Camera glasses** | Record the walk on the glasses, then share the video to Snagproof from the glasses' companion app (share sheet or file import) |
-| **Helmet cams, body cams, clip-on cameras** | Same as glasses: any device that saves a video file |
+| **Camera glasses** | Record the walk on the glasses, then drop the clip into the [walk-video sweep](https://snagproof-hybrid.web.app/sweep): Gemini in the cloud scans it and proposes the defects you walked past, each with the moment it appears |
+| **Helmet cams, body cams, clip-on cameras** | Same as glasses: any device that saves a video file feeds the walk-video sweep |
 | **Voice-only AI pendants and earbuds** | The spoken notes become items; the photo comes from the phone |
 | **Live wearable streams** (next) | Glasses SDKs that stream frames and audio plug into the same capture adapter (`CaptureSource`), so the rest of the app doesn't change |
 
@@ -50,6 +50,7 @@ Every AI call goes through Firebase AI Logic. A **Smart Router** ([`apps/web/src
 | T9 Owner update | Gemini Nano on the PM's laptop | `PREFER_ON_DEVICE`, cloud when too long | Client names and disputes stay on the laptop |
 | T10 Trade message | Gemini Nano | `PREFER_ON_DEVICE` | Short and private |
 | T11 Find punch items in any page (extension) | Gemini Nano in Chrome | `PREFER_ON_DEVICE` | A PM's emails stay local |
+| T12 Walk-video sweep: find missed defects in an imported walk | Gemini in the cloud | `ONLY_IN_CLOUD` | Video-scale input never runs on-device; proposes items the live walk missed |
 
 **Router rules, in order:** kill switch → A/B switches (`router_force_cloud`, `router_force_on_device`) → input the on-device model can't take (audio, video, several photos) → too long for the on-device context → private site (keep on device) → on-device model busy (back off) → no signal (on device, or queue) → low battery (cloud) → the Remote Config default for the task.
 
@@ -286,6 +287,7 @@ Real-time updates (`onConfigUpdate`) apply changes to open tabs without a reload
 | T9 owner update | counts, safety items, up to 60 item lines | streamed plain text | 8,500 on Chrome, then cloud |
 | T10 trade message | trade, company, counts | `{subject, intro}` | small |
 | T11 extract items (extension) | selected text, up to 6,000 tokens | `{items[]: title, room, trade, severity, quote}` | split when longer |
+| T12 video sweep | frames sampled from a walk video (in order) | `{findings[]: title, room, trade (12), severity, frame}` | cloud only; several images in |
 
 On web, the same `Schema` object is sent as the cloud `responseSchema` and as Chrome's on-device `responseConstraint`. On Android, the data classes are `@Generable` and called with `generateObject(X.firebaseAISchema(), …)`. Prompts live in [`apps/web/src/ai/prompts.ts`](apps/web/src/ai/prompts.ts) and the Android `prompts` package.
 

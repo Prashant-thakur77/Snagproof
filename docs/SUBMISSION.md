@@ -65,6 +65,7 @@ From `eval/score.py` on labelled walks; the same items in every routing mode (se
 - The Firebase AI Logic hybrid stack on Android and Chrome, with the Smart Router.
 - The Android field app: capture, on-device speech and drafting, offline queue, cloud verification, and the re-walk check.
 - An offline PWA, the Hybrid Console and a private-site switch.
+- The walk-video sweep: import a recording from smart glasses, a helmet cam or a phone, and Gemini in the cloud proposes the defects the inspector walked past (cloud-only video input, deduped against the open list).
 - Capture on Chrome, the PM dashboard on Firestore, the owner update and trade messages, and the Chrome extension.
 - New prompts and schemas sized for on-device limits, and the rules fallback.
 - The full Firebase setup: App Check, Auth, rules, Remote Config and Hosting.
