@@ -1,0 +1,122 @@
+// /overview — a PM's read on the whole project: how many items are where, which trades and rooms
+// carry the most, and how severe. Everything comes from the live punch list, so it updates as walks sync.
+import { useMemo } from 'react';
+import { Link } from 'react-router';
+import { AlertTriangle, CircleDot, ClipboardList, Send, CheckCircle2 } from 'lucide-react';
+import { useCurrentProject } from '../api/project';
+import { useItems, useProject } from '../api/hooks';
+import { SEVERITY_LABEL, TRADE_LABEL, type Severity } from '../api/types';
+import { toBars, type Bar } from '../features/overview/bars';
+import { cx } from '../lib/cx';
+
+function Tile({ label, value, tone, Icon }: { label: string; value: number; tone?: 'safety' | 'hold' | 'tape' | 'plain'; Icon: typeof CircleDot }) {
+  const ink = tone === 'safety' ? 'text-safety' : tone === 'hold' ? 'text-hold-ink' : tone === 'tape' ? 'text-tape-ink' : 'text-graphite';
+  return (
+    <div className="rounded-[14px] border border-hairline bg-sheet p-3">
+      <p className="flex items-center gap-1.5 text-secondary text-pencil"><Icon aria-hidden size={15} /> {label}</p>
+      <p className={cx('mt-1 font-expanded text-display font-semibold tabular-nums', ink)}>{value}</p>
+    </div>
+  );
+}
+
+function Bars({ title, bars, hue = 'bg-tape', unit = 'items' }: { title: string; bars: Bar[]; hue?: string; unit?: string }) {
+  if (bars.length === 0) return null;
+  return (
+    <section className="rounded-[16px] border border-hairline bg-sheet p-4">
+      <h2 className="text-title font-semibold">{title}</h2>
+      <ul className="mt-3 space-y-2">
+        {bars.map((b) => (
+          <li key={b.key} className="grid grid-cols-[9rem_1fr_2rem] items-center gap-3" title={`${b.label}: ${b.value} ${unit}`}>
+            <span className="truncate text-body">{b.label}</span>
+            <span className="h-3.5 rounded-[4px] bg-track" role="img" aria-label={`${b.label}: ${b.value} ${unit}`}>
+              <span className={cx('block h-full rounded-[4px]', hue)} style={{ width: `${Math.max(4, b.pct * 100)}%` }} />
+            </span>
+            <span className="text-right text-body font-semibold tabular-nums">{b.value}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const SEVERITY_TONE: Record<Severity, string> = { safety: 'bg-safety', functional: 'bg-[#a53e00]', cosmetic: 'bg-[#8c8983]' };
+
+export default function OverviewPage() {
+  const { projectId } = useCurrentProject();
+  const project = useProject(projectId ?? undefined);
+  const items = useItems(projectId ?? undefined);
+
+  const facets = items.data?.facets;
+  const counts = items.data?.counts;
+  const tradeBars = useMemo(() => (facets ? toBars(facets.trade as Record<string, number>, (k) => TRADE_LABEL[k as keyof typeof TRADE_LABEL] ?? k) : []), [facets]);
+  const roomBars = useMemo(() => (facets ? toBars(facets.room, (k) => k) : []), [facets]);
+  const sevBars = useMemo(() => {
+    if (!facets) return [];
+    const order: Severity[] = ['safety', 'functional', 'cosmetic'];
+    const max = Math.max(1, ...order.map((s) => facets.severity[s] ?? 0));
+    return order
+      .map((s) => ({ key: s, label: SEVERITY_LABEL[s], value: facets.severity[s] ?? 0, pct: (facets.severity[s] ?? 0) / max }))
+      .filter((b) => b.value > 0);
+  }, [facets]);
+
+  const safety = facets?.severity.safety ?? 0;
+  const loading = items.isLoading || !counts;
+
+  return (
+    <div className="mx-auto max-w-[1000px] px-4 pb-16 pt-[calc(var(--sat)+16px)] text-graphite">
+      <header className="flex flex-wrap items-center gap-3">
+        <h1 className="font-expanded text-display font-semibold">Project overview</h1>
+        <Link to="/app" className="ml-auto text-body text-tape-ink underline">Punch list</Link>
+        <Link to="/console" className="text-body text-tape-ink underline">Hybrid Console</Link>
+      </header>
+      <p className="mt-2 text-body text-pencil">
+        {project.data ? project.data.name : 'Loading the project…'}
+        {counts ? ` · ${counts.all} ${counts.all === 1 ? 'item' : 'items'} on the list` : ''}
+      </p>
+
+      {loading ? (
+        <p className="mt-6 text-body text-pencil">Loading the numbers…</p>
+      ) : counts.all === 0 ? (
+        <p className="mt-6 rounded-[14px] border border-hairline bg-sheet p-4 text-body text-pencil">
+          No items yet. <Link to="/capture" className="text-tape-ink underline">Capture a walk</Link> and they’ll show up here.
+        </p>
+      ) : (
+        <>
+          <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label="Where the items stand">
+            <Tile label="Open" value={counts.open} tone="tape" Icon={CircleDot} />
+            <Tile label="Needs a look" value={counts.needs_review} tone="hold" Icon={ClipboardList} />
+            <Tile label="Dispatched" value={Math.max(0, counts.all - counts.open - counts.needs_review - counts.signed_off)} Icon={Send} />
+            <Tile label="Signed off" value={counts.signed_off} Icon={CheckCircle2} />
+            <Tile label="Safety items" value={safety} tone={safety > 0 ? 'safety' : 'plain'} Icon={AlertTriangle} />
+          </section>
+
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <Bars title="By trade" bars={tradeBars} />
+            <Bars title="By room" bars={roomBars} />
+          </div>
+
+          {sevBars.length > 0 && (
+            <section className="mt-4 rounded-[16px] border border-hairline bg-sheet p-4">
+              <h2 className="text-title font-semibold">By severity</h2>
+              <p className="text-secondary text-pencil">Safety first: these never sign off on the device, only after a cloud check.</p>
+              <ul className="mt-3 space-y-2">
+                {sevBars.map((b) => (
+                  <li key={b.key} className="grid grid-cols-[7rem_1fr_2rem] items-center gap-3" title={`${b.label}: ${b.value}`}>
+                    <span className="flex items-center gap-1.5 text-body">
+                      {b.key === 'safety' && <AlertTriangle aria-hidden size={14} className="text-safety" />}
+                      {b.label}
+                    </span>
+                    <span className="h-3.5 rounded-[4px] bg-track" role="img" aria-label={`${b.label}: ${b.value} items`}>
+                      <span className={cx('block h-full rounded-[4px]', SEVERITY_TONE[b.key as Severity])} style={{ width: `${Math.max(4, b.pct * 100)}%` }} />
+                    </span>
+                    <span className="text-right text-body font-semibold tabular-nums">{b.value}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
