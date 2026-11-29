@@ -3,7 +3,7 @@
 // cost). Changes made in Remote Config arrive here in real time.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router';
-import { Cloud, Cpu, ListChecks, Signal, SignalZero, Shield, Wand2 } from 'lucide-react';
+import { Cloud, Cpu, ListChecks, Shield, Wand2, Wifi, WifiOff } from 'lucide-react';
 import { InferenceMode } from 'firebase/ai';
 import { deviceState, setOverride, setPrivateSite, setRemoteConfig, setSimulateOffline, subscribeDevice } from '../ai/device';
 import { route, type RouteDecision, type TaskId } from '../ai/router';
@@ -30,7 +30,7 @@ const TASKS: { id: TaskId; name: string; images: number; video?: boolean; audio?
 ];
 
 const kindOf = (d: RouteDecision, modelReady: boolean): InferenceKind => {
-  if (d.action === 'queue') return 'queued';
+  if (d.action === 'queue') return d.reason === 'PRIVATE_SITE' ? 'held' : 'queued';
   if (d.action === 'fallback_rules') return 'rules';
   if (d.action === 'skip') return 'skipped';
   if (d.mode === InferenceMode.ONLY_ON_DEVICE || d.action === 'chunk') return 'on_device';
@@ -105,7 +105,7 @@ export default function ConsolePage() {
       <section className="mt-4 grid gap-3 md:grid-cols-4" aria-label="This device">
         <div className="rounded-[14px] border border-hairline bg-sheet p-3">
           <p className="text-secondary text-pencil">Signal</p>
-          <p className="mt-1 flex items-center gap-2 text-card font-semibold">{offline ? <SignalZero aria-hidden /> : <Signal aria-hidden />}{offline ? 'No signal' : 'Online'}</p>
+          <p className="mt-1 flex items-center gap-2 text-card font-semibold">{offline ? <WifiOff aria-hidden /> : <Wifi aria-hidden />}{offline ? 'No signal' : 'Online'}</p>
         </div>
         <div className="rounded-[14px] border border-hairline bg-sheet p-3">
           <p className="text-secondary text-pencil">Gemini Nano on this device</p>
@@ -195,7 +195,7 @@ export default function ConsolePage() {
         </div>
         <p className="mt-1 text-secondary text-pencil">
           {done.length
-            ? `${done.length} calls: ${onDeviceCalls} on this device, ${done.length - onDeviceCalls} elsewhere. Cloud cost about $${cloudCost.toFixed(4)}; calls on the device cost nothing.`
+            ? `${done.length} ${done.length === 1 ? 'call' : 'calls'}: ${onDeviceCalls} on this device, ${done.length - onDeviceCalls} elsewhere. Cloud cost about $${cloudCost.toFixed(4)}; calls on the device cost nothing.`
             : 'No calls yet. Run a test call, or capture a walk.'}
         </p>
         {calls.length > 0 && (

@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
 import { Camera, Mic, MicOff, Signal, SignalZero, Square, Wand2 } from 'lucide-react';
 import { firestore, loadRemoteConfig } from '../firebase/app';
-import { deviceState, setRemoteConfig, setSimulateOffline, subscribeDevice } from '../ai/device';
+import { deviceState, setPrivateSite, setRemoteConfig, setSimulateOffline, subscribeDevice } from '../ai/device';
 import { onDeviceStatus, prepareOnDeviceModel } from '../ai/hybrid';
 import { ensureOwnProject } from '../api/firebase';
 import { FrameBuffer } from '../features/capture/frames';
@@ -241,6 +241,15 @@ export default function CapturePage() {
         </span>
         <button type="button" onClick={toggleSignal} className="min-h-11 rounded-[12px] border border-hairline bg-sheet px-3 text-body font-medium" aria-pressed={device.simulateOffline}>
           {device.simulateOffline ? 'Turn signal back on' : 'Simulate no signal'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setPrivateSite(!device.privateSite)}
+          className={cx('min-h-11 rounded-[12px] border px-3 text-body font-medium', device.privateSite ? 'border-graphite bg-graphite text-white' : 'border-hairline bg-sheet')}
+          aria-pressed={device.privateSite}
+          title="Private site: the words of this walk stay on this device. Sorting and drafting run only on the device (or by rules); photo checks still go to the cloud."
+        >
+          {device.privateSite ? 'Private site: on' : 'Private site'}
         </button>
         <Link to="/console" className="ml-auto text-body text-tape-ink underline">Hybrid Console</Link>
         <Link to="/app" className="text-body text-tape-ink underline">Punch list</Link>

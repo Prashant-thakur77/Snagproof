@@ -1,14 +1,15 @@
 // Where an AI step ran, in words and an icon (never colour alone). Tap to see why the router chose it.
 import { useState } from 'react';
-import { Cloud, CloudOff, Cpu, ListChecks, Loader2 } from 'lucide-react';
+import { Cloud, CloudOff, Cpu, ListChecks, Loader2, Lock } from 'lucide-react';
 import { cx } from '../lib/cx';
 
-export type InferenceKind = 'on_device' | 'in_cloud' | 'queued' | 'rules' | 'running' | 'skipped';
+export type InferenceKind = 'on_device' | 'in_cloud' | 'queued' | 'held' | 'rules' | 'running' | 'skipped';
 
 const STYLE: Record<InferenceKind, { label: string; cls: string; Icon: typeof Cpu }> = {
   on_device: { label: 'On device', cls: 'bg-[#CFF846] text-[#3B5700] border-[#B5DE2C]', Icon: Cpu },
   in_cloud: { label: 'Cloud', cls: 'bg-[#D9EAFF] text-[#1E4798] border-[#B9D4F7]', Icon: Cloud },
   queued: { label: 'Waiting for signal', cls: 'bg-[#DFDEDB] text-[#4F4D47] border-dashed border-[#8C8983]', Icon: CloudOff },
+  held: { label: 'Held on this device', cls: 'bg-[#DFDEDB] text-[#4F4D47] border-dashed border-[#8C8983]', Icon: Lock },
   rules: { label: 'Rules, no AI', cls: 'bg-[#EBCFAD] text-[#6A4723] border-[#D9B78E]', Icon: ListChecks },
   running: { label: 'Working', cls: 'bg-sheet text-pencil border-hairline', Icon: Loader2 },
   skipped: { label: 'Skipped', cls: 'bg-track text-pencil border-hairline', Icon: ListChecks },

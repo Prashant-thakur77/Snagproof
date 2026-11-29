@@ -4,7 +4,7 @@
 // - Hand-tracking runtime (MediaPipe WebAssembly + model): cache first, fetched once.
 // - Firebase, AI Logic and Google APIs are never cached: data goes through Firestore's own offline cache,
 //   and AI calls are routed by the app (on device with no signal, queued for the cloud otherwise).
-const VERSION = 'snagproof-v2';
+const VERSION = 'snagproof-v3';
 const SHELL = ['/', '/capture', '/app', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {

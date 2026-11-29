@@ -94,7 +94,7 @@ export interface TurnLine {
 }
 
 const stepOf = (r: TaskResult<unknown>): Step => ({
-  kind: r.inferenceSource === 'on_device' ? 'on_device' : r.inferenceSource === 'in_cloud' ? 'in_cloud' : r.inferenceSource === 'rules' ? 'rules' : r.inferenceSource === 'queued' ? 'queued' : 'skipped',
+  kind: r.inferenceSource === 'on_device' ? 'on_device' : r.inferenceSource === 'in_cloud' ? 'in_cloud' : r.inferenceSource === 'rules' ? 'rules' : r.inferenceSource === 'queued' ? (r.decision.reason === 'PRIVATE_SITE' ? 'held' : 'queued') : 'skipped',
   model: r.model,
   latencyMs: r.latencyMs,
   why: r.decision.explain,
