@@ -251,7 +251,8 @@ export default function CapturePage() {
         >
           {device.privateSite ? 'Private site: on' : 'Private site'}
         </button>
-        <Link to="/console" className="ml-auto text-body text-tape-ink underline">Hybrid Console</Link>
+        <Link to="/sweep" className="ml-auto text-body text-tape-ink underline">Video sweep</Link>
+        <Link to="/console" className="text-body text-tape-ink underline">Hybrid Console</Link>
         <Link to="/app" className="text-body text-tape-ink underline">Punch list</Link>
       </header>
 

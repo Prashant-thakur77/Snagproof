@@ -84,6 +84,7 @@ export default function PunchListPage() {
         <Link to="/capture" className="inline-flex min-h-11 items-center text-tape-ink underline">Capture a walk on this computer</Link>
         <Link to="/assistant" className="inline-flex min-h-11 items-center text-tape-ink underline">Write the owner update</Link>
         <Link to="/console" className="inline-flex min-h-11 items-center text-tape-ink underline">Hybrid Console</Link>
+        <Link to="/sweep" className="inline-flex min-h-11 items-center text-tape-ink underline">Video sweep</Link>
       </div>
 
       {!firstRun && (

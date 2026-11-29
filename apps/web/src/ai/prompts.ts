@@ -392,3 +392,38 @@ export function decideClosure(said: 'fixed' | 'not_fixed' | 'unclear', look: 'ye
   if (said === 'unclear' && look === 'no') return { decision: 'needs_review' as const, status: 'needs_review' as const, note: 'Looks fixed, but the inspector didn’t say so.' };
   return { decision: 'still_open' as const, status: 'open' as const, note: 'Still open after the re-walk.' };
 }
+
+// T12 — whole-walk video sweep. Frames are sampled in order from a walkthrough video (smart glasses,
+// a helmet cam or a phone). The cloud vision model lists the defects a punch list should capture and,
+// for each, the frame it is clearest in. This is cloud-only: video-scale input never runs on-device.
+export const SweepFindingSchema = Schema.object({
+  properties: {
+    title: Schema.string(),
+    room: Schema.string({ nullable: true }),
+    trade: Schema.enumString({ enum: [...TRADES] }),
+    severity: Schema.enumString({ enum: [...SEVERITIES] }),
+    frame: Schema.integer(),
+  },
+});
+export const SweepSchema = Schema.object({
+  properties: {
+    findings: Schema.array({ items: SweepFindingSchema }),
+  },
+});
+
+export interface SweepFinding {
+  title: string;
+  room: string | null;
+  trade: TradeId;
+  severity: SeverityId;
+  frame: number;
+}
+export interface SweepResult {
+  findings: SweepFinding[];
+}
+
+export function t12SweepPrompt({ count }: { count: number }): string {
+  return `You are reviewing a building walkthrough. The ${count} images are frames sampled in order from one walk video (frame 1 is first). Find the construction defects a punch list should record: cracks, leaks, stains, damage, missing or broken fixtures, poor finishes, safety problems. List each real, visible defect once.
+For each: a short title ("Crack above the outlet"), the room if you can tell (else null), exactly one trade of ${TRADES.join(', ')}, a severity of ${SEVERITIES.join(', ')} (safety for anything hazardous, functional if it stops something working, else cosmetic), and "frame" = the frame number (1-${count}) where it is clearest.
+Only report what you can actually see. If a frame is blurry or shows nothing wrong, skip it. Return at most 12 findings.`;
+}
