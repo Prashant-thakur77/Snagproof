@@ -427,3 +427,25 @@ export function t12SweepPrompt({ count }: { count: number }): string {
 For each: a short title ("Crack above the outlet"), the room if you can tell (else null), exactly one trade of ${TRADES.join(', ')}, a severity of ${SEVERITIES.join(', ')} (safety for anything hazardous, functional if it stops something working, else cosmetic), and "frame" = the frame number (1-${count}) where it is clearest.
 Only report what you can actually see. If a frame is blurry or shows nothing wrong, skip it. Return at most 12 findings.`;
 }
+
+// T13 — ask the punch list in plain language. The project's items go in; the hybrid model answers in a
+// sentence or two, grounded in that list, and names the items it means. Short and private, so it prefers
+// the device. The app matches the returned numbers back to real items; nothing is invented on screen.
+export const AskSchema = Schema.object({
+  properties: {
+    answer: Schema.string(),
+    item_numbers: Schema.array({ items: Schema.integer() }),
+  },
+});
+export interface AskResult {
+  answer: string;
+  item_numbers: number[];
+}
+export function askPrompt({ question, items }: { question: string; items: string[] }): string {
+  return `You are answering a question about one construction project's punch list. Here are its items, one per line, as "#number | title | trade | room | severity | status":
+${items.join('\n')}
+
+Question: ${question}
+
+Answer in 1-3 short sentences, using only the items above — never invent an item. Put the numbers of the items your answer refers to in item_numbers (empty if none match). If the question isn't about this list, say so briefly and return no numbers.`;
+}

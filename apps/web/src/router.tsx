@@ -23,6 +23,7 @@ const EvalPage = lazy(() => import('./pages/EvalPage'));
 const ConsolePage = lazy(() => import('./pages/ConsolePage'));
 const SweepPage = lazy(() => import('./pages/SweepPage'));
 const OverviewPage = lazy(() => import('./pages/OverviewPage'));
+const AskPage = lazy(() => import('./pages/AskPage'));
 const TradesPage = lazy(() => import('./pages/TradesPage').then((m) => ({ default: m.TradesPage })));
 const TradePage = lazy(() => import('./pages/TradesPage').then((m) => ({ default: m.TradePage })));
 
@@ -72,6 +73,7 @@ export const routes: RouteObject[] = [
   { path: '/console', element: page(<ConsolePage />) },
   { path: '/sweep', element: page(<SweepPage />) },
   { path: '/overview', element: page(<OverviewPage />) },
+  { path: '/ask', element: page(<AskPage />) },
   ...siteRoutes,
   {
     element: <AppColumn />,
