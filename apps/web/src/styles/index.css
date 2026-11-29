@@ -259,9 +259,8 @@
 .print-report { display: none; }
 @media print {
   @page { margin: 16mm; }
-  body * { visibility: hidden; }
-  .print-report, .print-report * { visibility: visible; }
-  .print-report { display: block; position: absolute; inset: 0 auto auto 0; width: 100%; color: #1d1d1b; font-size: 11pt; line-height: 1.45; }
+  body:has(> .print-report) > *:not(.print-report) { display: none !important; }
+  .print-report { display: block; width: 100%; color: #1d1d1b; font-size: 11pt; line-height: 1.45; }
   .print-report h1 { font-size: 22pt; font-weight: 700; margin: 2pt 0 4pt; }
   .print-report .pr-kicker { font-size: 9pt; letter-spacing: 0.08em; text-transform: uppercase; color: #1a57ad; }
   .print-report .pr-meta { color: #5c5a55; margin-bottom: 14pt; }

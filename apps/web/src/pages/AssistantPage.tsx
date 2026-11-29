@@ -1,6 +1,7 @@
 // PM tools: the owner update (T9) and trade message intros (T10), written on this computer by Gemini Nano
 // when Chrome has it (client names and disputes stay on the laptop), with the cloud as the fallback.
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { useCurrentProject } from '../api/project';
 import { useItems, useProject } from '../api/hooks';
 import { loadRemoteConfig } from '../firebase/app';
@@ -164,7 +165,7 @@ export default function AssistantPage() {
         </section>
       </div>
 
-      {summary?.data && project.data && (
+      {summary?.data && project.data && createPortal(
         <article className="print-report" aria-hidden="true">
           <header>
             <p className="pr-kicker">Owner report</p>
@@ -208,7 +209,8 @@ export default function AssistantPage() {
             Prepared with Snagproof. The update was written {summary.inferenceSource === 'on_device' ? 'on this computer by Gemini Nano' : `in the cloud by ${summary.model}`}; every item links to its photo
             evidence in the project.
           </footer>
-        </article>
+        </article>,
+        document.body,
       )}
     </div>
   );
