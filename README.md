@@ -188,6 +188,31 @@ stateDiagram-v2
   Done --> [*]
 ```
 
+## Offline from the first tap
+
+The web app is an installable PWA with its own service worker ([`apps/web/public/sw.js`](apps/web/public/sw.js)), so Capture opens in a basement even if the tab was closed:
+
+| What | Strategy | Why |
+|---|---|---|
+| Page loads (`/capture`, `/app`, …) | Network first, then the cached app shell | Fresh when online, never a dinosaur page offline |
+| Every built chunk | Pre-cached at install from `asset-manifest.json`, written by a small Vite plugin at build time | Any screen opens offline, not only the ones already visited |
+| Fonts, icons, eval fixtures | Stale-while-revalidate | Instant, and updated in the background |
+| MediaPipe hand-tracking runtime and model | Cache first | Several MB, fetched once |
+| Firebase, AI Logic, Google APIs | Never cached by the worker | Firestore has its own offline cache; AI calls are routed by the Smart Router |
+
+The field screens (punch list, item, Capture, walks) are in the main bundle rather than lazy chunks, so a cold offline start never waits on a dynamic import.
+
+## The Hybrid Console
+
+[`/console`](https://snagproof-hybrid.web.app/console) makes the routing visible and testable on any machine:
+
+- **This device:** signal, Gemini Nano status (with a download button when it is downloadable), App Check mode and battery.
+- **Switches:** no signal, private site, force cloud and force on-device. They change the same state the app uses, and Remote Config changes arrive in real time.
+- **Where each task runs now:** all twelve tasks routed live by the real `route()` function, with the mode and the reason sentence.
+- **Calls this session:** every real call with where it ran, the model, latency and cost, plus a button that runs a real T2 draft.
+
+**Private site** is also a switch on Capture. With it on, T1, T2, T6, T9, T10 and T11 run only on the device. Without a ready on-device model, sorting and trade messages fall back to rules, and the other tasks show "Held on this device" instead of going to the cloud. Photo checks still go to the cloud, because the photo is the evidence a trade is paid on.
+
 ## Data model
 
 ```mermaid
@@ -284,7 +309,7 @@ On web, the same `Schema` object is sent as the cloud `responseSchema` and as Ch
 | **React 19**, **TanStack Query**, **Vite**, **Tailwind** | Web app |
 | **Chrome MV3** side panel, context menus, `chrome.scripting` | Extension |
 | **Playwright**, **Python** (scipy Hungarian matching) | The routing eval |
-| **Vitest**, **JUnit**, **Firebase emulators** | 141 web tests, 42 Android tests, 13 security-rules tests, 13 Cloud Functions tests (10 unit, 3 emulator) |
+| **Vitest**, **JUnit**, **Firebase emulators** | 147 web tests, 62 Android tests, 13 security-rules tests, 13 Cloud Functions tests (10 unit, 3 emulator) |
 
 ## Engineering decisions
 
@@ -303,6 +328,8 @@ The full decision log, with alternatives and reasons, is in [`docs/DECISIONS.md`
 12. Real-time sync everywhere it helps.
 13. An eval where only the routing changes.
 14. Scope said plainly.
+15. Offline from the first tap: a service worker that pre-caches every chunk.
+16. One console that runs the real router, not a mock-up of it.
 
 ## The numbers
 
@@ -345,7 +372,7 @@ To register your own debug token for your own Firebase project: Firebase console
 ```bash
 pnpm -C apps/web install
 pnpm -C apps/web dev          # http://localhost:5173 (use ?judge=<token> once for App Check)
-pnpm -C apps/web test         # 141 tests
+pnpm -C apps/web test         # 147 tests
 pnpm -C apps/web build && firebase deploy --only hosting
 ```
 
@@ -360,12 +387,12 @@ cd apps/android
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 echo "appcheck.debugToken=<your registered debug token>" >> local.properties
 ./gradlew :app:assembleJudge      # app/build/outputs/apk/judge/app-judge.apk
-./gradlew :app:testDebugUnitTest  # 42 tests: router, pointing, keyword rules
+./gradlew :app:testDebugUnitTest  # 62 tests: router, re-walk, pointing, keyword rules
 ```
 
 On-device inference uses `firebase-ai` 18.2.0 with `firebase-ai-ondevice` (Gemini Nano through AICore) on supported phones: Pixel 9, 10 and 11, Galaxy S25 and S26, and others. On other phones the same app runs through the cloud and queues work offline.
 
-What the Android app does: CameraX capture with a 6-second frame ring and the sharpest frame picked per defect; continuous on-device speech recognition (or "Type instead"); MediaPipe hand tracking that pairs a held fingertip with the defect being described and marks it on the evidence photo; T1/T2/T3 through the hybrid model with `@Generable` structured output; every call logged with `inferenceSource`; a WorkManager queue that uploads the photo and runs the cloud check once per item when there's a connection; onboarding with the Gemini Nano status, download and warm-up; settings to force cloud, force on-device, simulate no signal, private site and Sun mode.
+What the Android app does: CameraX capture with a 6-second frame ring and the sharpest frame picked per defect; continuous on-device speech recognition (or "Type instead"); MediaPipe hand tracking that pairs a held fingertip with the defect being described and marks it on the evidence photo; T1/T2/T3 through the hybrid model with `@Generable` structured output; every call logged with `inferenceSource`; a WorkManager queue that uploads the photo and runs the cloud check once per item when there's a connection; the re-walk check (T6 matches each "it's fixed" to an open item, T7 compares before and after in the cloud, T8 confirms before any sign-off, and a false fix goes back to Needs a look); onboarding with the Gemini Nano status, download and warm-up; settings to force cloud, force on-device, simulate no signal, private site and Sun mode.
 
 ### Chrome extension
 
@@ -402,12 +429,13 @@ packages/shared/ Design tokens shared by every app
 ## Built during the hackathon
 
 - The Firebase AI Logic hybrid inference stack on Android and Chrome: on-device Gemini Nano with Gemini in the cloud, and the Smart Router that picks the mode per task and explains it.
-- The Android field app: live capture, on-device speech, on-device drafting with the camera frame, an offline queue, and cloud verification on reconnect.
+- The Android field app: live capture, on-device speech, on-device drafting with the camera frame, an offline queue, cloud verification on reconnect, and the re-walk check.
+- The offline PWA (a service worker that pre-caches the whole app), the Hybrid Console and the private-site switch.
 - Capture on Chrome, the PM dashboard on Firestore, the owner update and trade messages, and the Chrome extension.
 - New prompts and response schemas sized for on-device limits, and the rules fallback for when no model can run.
 - The Firebase setup: App Check (Play Integrity, reCAPTCHA Enterprise, debug tokens), Auth, Firestore and Storage rules, Remote Config routing and kill switches, and Hosting.
 - The routing eval: the same labelled items scored on device, in the cloud and hybrid.
-- The design system and the public site.
+- The design system and the public site, with a scroll-driven 3D tour of camera glasses through a walk and other jobs.
 
 ## License
 

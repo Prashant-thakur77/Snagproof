@@ -40,11 +40,11 @@ We read `response.inferenceSource` on every call and log it to Firestore, becaus
 
 ## Engineering
 
-- **Smart Router:** a pure, tested function (15 web tests, 29 Android tests) with a fixed rule order: kill switch, A/B switches, input the device can't take, token budget, private site, model busy, no signal, battery, Remote Config default.
+- **Smart Router:** a pure, tested function (15 web tests, 38 Android tests) with a fixed rule order: kill switch, A/B switches, input the device can't take, token budget, private site, model busy, no signal, battery, Remote Config default.
 - **Asymmetric trust:** the on-device check can only flag an item; only the cloud check clears it, and the security rules require the cloud's confirmation before a re-walk signs anything off.
 - **Offline queue:** each cloud task runs exactly once per item, and it stays queued if signal drops mid-call. Items drafted with rules while offline are re-drafted by the model on reconnect.
 - **Security:** App Check with limited-use tokens on every AI call; Firestore and Storage rules per project and role, covered by 13 emulator tests (which caught and closed a real wildcard hole).
-- **Tests:** 141 web, 42 Android and 13 rules tests. Architecture diagrams and the decision log are in the README and `docs/DECISIONS.md`.
+- **Tests:** 147 web, 62 Android and 13 rules tests. Architecture diagrams and the decision log are in the README and `docs/DECISIONS.md`.
 
 ## Firebase products
 
@@ -63,7 +63,8 @@ From `eval/score.py` on labelled walks; the same items in every routing mode (se
 ## Built during the hackathon
 
 - The Firebase AI Logic hybrid stack on Android and Chrome, with the Smart Router.
-- The Android field app: capture, on-device speech and drafting, offline queue, cloud verification.
+- The Android field app: capture, on-device speech and drafting, offline queue, cloud verification, and the re-walk check.
+- An offline PWA, the Hybrid Console and a private-site switch.
 - Capture on Chrome, the PM dashboard on Firestore, the owner update and trade messages, and the Chrome extension.
 - New prompts and schemas sized for on-device limits, and the rules fallback.
 - The full Firebase setup: App Check, Auth, rules, Remote Config and Hosting.
@@ -78,12 +79,11 @@ From `eval/score.py` on labelled walks; the same items in every routing mode (se
 
 - iOS with Apple Foundation Models.
 - Live glasses streams through a capture-source adapter. Imported glasses videos already work through the share sheet.
-- The re-walk check on Android (it ships on Chrome today).
 - Trade dispatch over Slack and email through Cloud Functions.
 
 ## Testing instructions (for the private "testing" field)
 
-- **Live app:** https://snagproof-hybrid.web.app/app. Capture on Chrome: `/capture`. AI check: `/check`.
+- **Live app:** https://snagproof-hybrid.web.app/app. Capture on Chrome: `/capture`. AI check: `/check`. Hybrid Console (every task's routing, live, with switches): `/console`.
 - App Check on the live site uses reCAPTCHA Enterprise, so no token is needed there.
 - **Debug tokens** (judging only, revoked after judging):
   - Web: `<web-judge token>`. Use it as `https://snagproof-hybrid.web.app/check?judge=<token>` for a local dev server.

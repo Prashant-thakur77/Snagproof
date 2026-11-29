@@ -28,7 +28,7 @@ Each entry records the decision, the alternatives and why. Code references point
 
 **Decision.** Routing is a pure function `route(RouteInput) → RouteDecision` with a fixed rule order, implemented in TypeScript (web and extension) and Kotlin (Android) from the same table. Every decision carries a reason code and a sentence that the UI shows.
 
-**Why.** Hybrid behaviour must be predictable, testable and explainable. A pure function can be unit-tested without a model (15 web tests, 29 Android tests). The explanation sentence keeps the product honest: "On-device model not ready: the cloud steps in".
+**Why.** Hybrid behaviour must be predictable, testable and explainable. A pure function can be unit-tested without a model (15 web tests, 38 Android tests). The explanation sentence keeps the product honest: "On-device model not ready: the cloud steps in".
 
 **Where.**
 - [`apps/web/src/ai/router.ts`](../apps/web/src/ai/router.ts) and [`router.test.ts`](../apps/web/src/ai/router.test.ts)
@@ -122,4 +122,22 @@ A task leaves the queue only when it completes. If signal drops mid-task, it sta
 ## 14. Scope said plainly
 
 - **iOS (Apple Foundation Models) is not in this submission.** Building and running it needs a Mac and an Apple Intelligence device.
-- **Defect outlines (T5) are designed but not shipped.** The re-walk check (T6 match, T7 before/after, T8 confirm) ships on Chrome; the Android app doesn't have it yet.
+- **Defect outlines (T5) are designed but not shipped.** The re-walk check (T6 match, T7 before/after, T8 confirm) ships on both Chrome and Android.
+
+## 15. Offline from the first tap
+
+**Decision.** A hand-written service worker pre-caches the app shell and every built chunk at install (from an `asset-manifest.json` a Vite plugin writes), and the field screens are in the main bundle rather than lazy-loaded.
+
+**Why.** Firestore's offline cache keeps the data, but the app itself must load with zero bars. Lazy routes failed a cold offline start with "Failed to fetch dynamically imported module" even though the chunk was cached; eager field screens remove that failure.
+
+**Alternatives.** Workbox: more machinery than a 100-line worker with four clear strategies needs.
+
+**Where.** [`apps/web/public/sw.js`](../apps/web/public/sw.js), [`apps/web/vite.config.ts`](../apps/web/vite.config.ts).
+
+## 16. A console that runs the real router
+
+**Decision.** `/console` calls the production `route()` for every task with the live device state, and its switches change the same state the app reads. The private site is a persisted switch that every call honours.
+
+**Why.** A diagram of routing can drift from the code. Running the real function means what a judge sees is what the app does. Private-site holds are labelled "Held on this device", not "Waiting for signal", because no amount of signal will send them to the cloud.
+
+**Where.** [`apps/web/src/pages/ConsolePage.tsx`](../apps/web/src/pages/ConsolePage.tsx), [`apps/web/src/ai/device.ts`](../apps/web/src/ai/device.ts).
