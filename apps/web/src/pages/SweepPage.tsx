@@ -53,6 +53,18 @@ export default function SweepPage() {
     }
   }
 
+  async function trySample() {
+    setError(null);
+    try {
+      const res = await fetch('/sample/walk.webm');
+      if (!res.ok) throw new Error();
+      const blob = await res.blob();
+      await onFile(new File([blob], 'sample-walk.webm', { type: 'video/webm' }));
+    } catch {
+      setError('The sample clip could not be loaded.');
+    }
+  }
+
   async function add(item: SweepItem) {
     if (!projectId || added[item.id]) return;
     setAdded((a) => ({ ...a, [item.id]: 'adding' }));
@@ -97,9 +109,14 @@ export default function SweepPage() {
         <p className="mt-2 text-body font-semibold">{fileName || 'Drop a walk video here, or choose one'}</p>
         <p className="text-secondary text-pencil">MP4 or MOV, a minute or two. It’s read on this computer; only sampled frames go to the cloud.</p>
         <input ref={inputRef} type="file" accept="video/*" className="hidden" onChange={(e) => void onFile(e.target.files?.[0] ?? undefined)} />
-        <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className="mt-3 min-h-11 rounded-[12px] bg-graphite px-5 font-semibold text-white disabled:opacity-50">
-          {busy ? (stage === 'sampling' ? 'Reading the video…' : 'Sweeping in the cloud…') : 'Choose a walk video'}
-        </button>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className="min-h-11 rounded-[12px] bg-graphite px-5 font-semibold text-white disabled:opacity-50">
+            {busy ? (stage === 'sampling' ? 'Reading the video…' : 'Sweeping in the cloud…') : 'Choose a walk video'}
+          </button>
+          <button type="button" onClick={() => void trySample()} disabled={busy} className="min-h-11 rounded-[12px] border border-hairline bg-sheet px-5 font-semibold text-graphite disabled:opacity-50">
+            Try a sample walk
+          </button>
+        </div>
       </div>
 
       {error && <p className="mt-3 rounded-[12px] border border-hold-border bg-hold-card px-3 py-2 text-body text-hold-ink">{error}</p>}
