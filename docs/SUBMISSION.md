@@ -84,7 +84,7 @@ From `eval/score.py` on labelled walks; the same items in every routing mode (se
 
 ## Testing instructions (for the private "testing" field)
 
-- **Live app:** https://snagproof-hybrid.web.app/app. Capture on Chrome: `/capture`. AI check: `/check`. Hybrid Console (every task's routing, live, with switches): `/console`.
+- **Live app:** https://snagproof-hybrid.web.app/app (also on https://snagproof.prashantthakur.dev). Capture on Chrome: `/capture`. Project overview with charts: `/overview`. Hybrid Console (every task's routing, live, with switches): `/console`. Walk-video sweep (import a walk; the cloud finds missed defects): `/sweep`. AI check: `/check`.
 - App Check on the live site uses reCAPTCHA Enterprise, so no token is needed there.
 - **Debug tokens** (judging only, revoked after judging):
   - Web: `<web-judge token>`. Use it as `https://snagproof-hybrid.web.app/check?judge=<token>` for a local dev server.

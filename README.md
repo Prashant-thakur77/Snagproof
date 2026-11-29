@@ -2,7 +2,7 @@
 
 **Every snag, with proof.** Walk a unit with any camera glasses or a phone, point at each problem and say what's wrong. Snagproof writes the punch list **on the device as you speak**, even with zero bars in a basement or stairwell. When signal comes back, the cloud checks every item against its photo, flags anything that doesn't match, and gets each trade its own list.
 
-- **Live app:** https://snagproof-hybrid.web.app (punch list at [`/app`](https://snagproof-hybrid.web.app/app), Capture on Chrome at [`/capture`](https://snagproof-hybrid.web.app/capture), AI check at [`/check`](https://snagproof-hybrid.web.app/check))
+- **Live app:** https://snagproof-hybrid.web.app (also on [snagproof.prashantthakur.dev](https://snagproof.prashantthakur.dev)) — punch list at [`/app`](https://snagproof-hybrid.web.app/app), Capture on Chrome at [`/capture`](https://snagproof-hybrid.web.app/capture), the project overview at [`/overview`](https://snagproof-hybrid.web.app/overview), the Hybrid Console at [`/console`](https://snagproof-hybrid.web.app/console), the walk-video sweep at [`/sweep`](https://snagproof-hybrid.web.app/sweep), AI check at [`/check`](https://snagproof-hybrid.web.app/check)
 - **Android app:** [judge APK](https://github.com/Prashant-thakur77/Snagproof/releases/tag/v1.0.0) (also at [`/apk/snagproof-judge.apk`](https://snagproof-hybrid.web.app/apk/snagproof-judge.apk); source in [`apps/android`](apps/android))
 - **Chrome extension:** [zip in the release](https://github.com/Prashant-thakur77/Snagproof/releases/tag/v1.0.0) (source in [`apps/extension`](apps/extension))
 - **Demo video:** _link added at submission_
@@ -311,7 +311,7 @@ On web, the same `Schema` object is sent as the cloud `responseSchema` and as Ch
 | **React 19**, **TanStack Query**, **Vite**, **Tailwind** | Web app |
 | **Chrome MV3** side panel, context menus, `chrome.scripting` | Extension |
 | **Playwright**, **Python** (scipy Hungarian matching) | The routing eval |
-| **Vitest**, **JUnit**, **Firebase emulators** | 147 web tests, 62 Android tests, 13 security-rules tests, 13 Cloud Functions tests (10 unit, 3 emulator) |
+| **Vitest**, **JUnit**, **Firebase emulators** | 156 web tests, 62 Android tests, 13 security-rules tests, 13 Cloud Functions tests (10 unit, 3 emulator) |
 
 ## Engineering decisions
 
@@ -374,7 +374,7 @@ To register your own debug token for your own Firebase project: Firebase console
 ```bash
 pnpm -C apps/web install
 pnpm -C apps/web dev          # http://localhost:5173 (use ?judge=<token> once for App Check)
-pnpm -C apps/web test         # 147 tests
+pnpm -C apps/web test         # 156 tests
 pnpm -C apps/web build && firebase deploy --only hosting
 ```
 
