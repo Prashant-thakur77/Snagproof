@@ -83,6 +83,14 @@ export default function SweepPage() {
   const busy = stage === 'sampling' || stage === 'sweeping';
   const findings = run?.items ?? [];
   const fresh = findings.filter((f) => !f.duplicate);
+  const toAdd = fresh.filter((f) => added[f.id] == null);
+  const [addingAll, setAddingAll] = useState(false);
+
+  async function addAll() {
+    setAddingAll(true);
+    for (const f of toAdd) await add(f); // one at a time, so item numbers stay in order
+    setAddingAll(false);
+  }
 
   return (
     <div className="mx-auto max-w-[1000px] px-4 pb-16 pt-[calc(var(--sat)+16px)] text-graphite">
@@ -137,6 +145,16 @@ export default function SweepPage() {
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-title font-semibold">{findings.length ? `${fresh.length} to add${findings.length > fresh.length ? `, ${findings.length - fresh.length} already on the list` : ''}` : 'Nothing new found'}</h2>
             <InferencePill kind={run.kind} model={run.model} latencyMs={run.latencyMs} why={run.explain} />
+            {projectId && toAdd.length > 1 && (
+              <button
+                type="button"
+                onClick={() => void addAll()}
+                disabled={addingAll}
+                className="ml-auto inline-flex min-h-10 items-center gap-1 rounded-full bg-graphite px-4 text-[13px] font-semibold text-white disabled:opacity-50"
+              >
+                <Plus size={14} aria-hidden /> {addingAll ? 'Adding…' : `Add all ${toAdd.length}`}
+              </button>
+            )}
           </div>
           {run.error && <p className="mt-1 text-body text-hold-ink">{run.kind === 'queued' ? run.explain : `It didn’t go through: ${run.error}`}</p>}
           {findings.length === 0 && !run.error && <p className="mt-1 text-body text-pencil">The cloud didn’t spot any clear defects in the frames it saw.</p>}
