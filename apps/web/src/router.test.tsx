@@ -22,7 +22,7 @@ describe('router', () => {
     renderAt('/app');
     expect(await screen.findByRole('heading', { name: 'Unit 2B final punch' })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    for (const tab of ['Punch list', 'Walks', 'Record', 'Trades']) {
+    for (const tab of ['Punch list', 'Walks', 'Capture', 'Trades']) {
       expect(nav).toHaveTextContent(tab);
     }
     expect(screen.getByRole('link', { name: /Punch list/ })).toHaveAttribute('aria-current', 'page');

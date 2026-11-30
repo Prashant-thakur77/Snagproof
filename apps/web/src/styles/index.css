@@ -12,36 +12,36 @@
   --color-current: currentColor;
 
   /* Surfaces and text */
-  --color-primer: #f2f4f5; /* app background */
-  --color-sheet: #ffffff; /* cards, rows, sheets, bars */
-  --color-graphite: #1b2430; /* primary text, icons, tape-tab numbers */
-  --color-pencil: #5b6673; /* secondary text */
-  --color-hairline: #dce1e5; /* borders, dividers */
-  --color-track: #e5e9ec; /* segmented-control track and grey icon buttons (derived: between Primer and Hairline, keeps Pencil text at AA) */
+  --color-primer: #f6f3ee; /* app background */
+  --color-sheet: #fdfbf9; /* cards, rows, sheets, bars */
+  --color-graphite: #1f1c19; /* primary text, icons, tape-tab numbers */
+  --color-pencil: #5f5a55; /* secondary text */
+  --color-hairline: #d5d0ca; /* borders, dividers */
+  --color-track: #eae5e0; /* segmented-control track and grey icon buttons (derived: between Primer and Hairline, keeps Pencil text at AA) */
 
   /* Tape */
-  --color-tape-tab: #5aa2ea; /* tape-tab fill */
-  --color-tape: #2f86e0; /* hand outline and pointer dot, Record button, progress */
-  --color-tape-ink: #1d63b5; /* blue text, links, primary buttons */
-  --color-tape-tint: #e8f1fb; /* play buttons, selected rows, active chips */
+  --color-tape-tab: #6cb2ec; /* tape-tab fill */
+  --color-tape: #1a57ad; /* hand outline and pointer dot, Record button, progress */
+  --color-tape-ink: #1a57ad; /* blue text, links, primary buttons */
+  --color-tape-tint: #d9eaff; /* play buttons, selected rows, active chips */
 
   /* Findings and statuses */
-  --color-redline: #d93b30; /* defect outlines */
-  --color-safety-bg: #fbe9e7;
-  --color-safety: #a3241b;
-  --color-signed: #2f9e6b; /* signed-off fills */
-  --color-signed-ink: #1f7a50; /* signed-off text */
-  --color-hold: #c9861a; /* needs-a-look dot */
-  --color-hold-ink: #8a5a0b; /* needs-a-look text */
-  --color-hold-card: #fffbf3;
-  --color-hold-border: #ebd3a6;
+  --color-redline: #d23e47; /* defect outlines */
+  --color-safety-bg: #fbe4e5;
+  --color-safety: #b71824;
+  --color-signed: #147f17; /* signed-off fills */
+  --color-signed-ink: #036819; /* signed-off text */
+  --color-hold: #ff9044; /* needs-a-look dot */
+  --color-hold-ink: #a53e00; /* needs-a-look text */
+  --color-hold-card: #fff4ea;
+  --color-hold-border: #ffd0ae;
 
   /* Always-dark surfaces (Play this moment sheet, video chrome) */
-  --color-night: #0f151c;
-  --color-night-raised: #18202a;
-  --color-night-line: #2a3440;
-  --color-night-text: #e8ecef;
-  --color-night-pencil: #9aa5b1;
+  --color-night: #282622;
+  --color-night-raised: #312d29;
+  --color-night-line: #45403a;
+  --color-night-text: #f3f1ec;
+  --color-night-pencil: #b5b0a8;
 
   /* Type: Archivo variable, self-hosted. Width axis does the work (see font-expanded utilities). */
   --font-*: initial;
