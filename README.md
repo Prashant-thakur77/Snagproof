@@ -51,7 +51,7 @@ Every number below comes from [`eval/score.py`](eval/score.py) over the run file
 | web | cloud | 0 on device, 47 cloud | 14/14 | 10/11 | 11/11 | 10/11 | 12/12 | 2009 ms | $0.0155 |
 | web | rules | 0 on device, 0 cloud, 45 rules | 14/14 | 11/11 | 11/11 | 9/11 | 12/12 | n/a | $0.0000 |
 
-Text-only runs over 3 labelled walks (14 defects, 12 re-walk statements). Prompt-example items are left out of the field columns. The rules row is the no-AI baseline the router falls back to. Runs record whether Gemini Nano was available; a mode whose calls all show "cloud" ran where Nano wasn't available.
+Text-only runs over 3 labelled walks (14 defects, 12 re-walk statements). Prompt-example items are left out of the field columns. The rules row is the no-AI fallback the router uses with no signal and no on-device model; its keyword map was written with these same walks in view, so it is in-sample and overstates how rules do on new walks (it also writes no description or action, just the inspector's words). Runs record whether Gemini Nano was available; a mode whose calls all show "cloud" ran where Nano wasn't available. Held-out walks and on-device runs are next.
 <!-- eval:end -->
 
 Reproduce:
