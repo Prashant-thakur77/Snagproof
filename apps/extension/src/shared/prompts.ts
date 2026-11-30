@@ -1,0 +1,277 @@
+// Prompts and response schemas. The same wording ships in the Android app (bundled, so it works offline).
+import { Schema } from 'firebase/ai';
+
+export const TRADES = [
+  'electrical',
+  'plumbing',
+  'drywall',
+  'painting',
+  'carpentry_millwork',
+  'doors_hardware',
+  'flooring',
+  'windows_glazing',
+  'hvac',
+  'appliances',
+  'cleaning',
+  'general',
+] as const;
+export const SEVERITIES = ['cosmetic', 'functional', 'safety'] as const;
+export const TURN_KINDS = ['location', 'defect', 'status_update', 'other'] as const;
+export const CLAIMS = ['fixed', 'not_fixed', 'unclear'] as const;
+
+export type TradeId = (typeof TRADES)[number];
+export type SeverityId = (typeof SEVERITIES)[number];
+
+// ---------- T1: classify one spoken sentence ----------
+export const T1_SYSTEM = `You label one sentence from a construction punch walk. An inspector walks a unit, points at defects and says what is wrong.
+Return JSON only.
+kind: "location" if it only names where the inspector is ("Kitchen.", "Moving into the hallway");
+      "defect" if it describes something that needs fixing (it may also name the room);
+      "status_update" if it reports on an earlier item ("kitchen knob, fixed", "scuffs still there");
+      "other" for anything else (filler, "okay", "next").
+room: the room this sentence names, using one of the project rooms when one fits; null if it names none.
+continues_previous: true only if this sentence finishes or adds detail to the defect in the previous sentence.
+defects: for "defect", one short punch-list description per distinct defect, in the order spoken, using only the inspector's facts (never add quantities or causes); else [].
+claimed: for "status_update" only: "fixed", "not_fixed" (still there, not done) or "unclear"; else null.`;
+
+export const T1_EXAMPLES = `Examples:
+Sentence: "there is a light bulb missing on the range hood," -> {"kind":"defect","room":null,"continues_previous":false,"defects":["range hood: light bulb missing"],"claimed":null}
+Sentence: "living room, the window screen that was not properly placed is now fixed" -> {"kind":"status_update","room":"Living room","continues_previous":false,"defects":[],"claimed":"fixed"}
+Sentence: "on the bottom left part" (previous: "the stove top is damaged,") -> {"kind":"defect","room":null,"continues_previous":true,"defects":["stove top damaged, bottom left"],"claimed":null}`;
+
+export function t1Prompt(p: { rewalk: boolean; rooms: string[]; room: string | null; prev: string | null; text: string }) {
+  return `${T1_SYSTEM}
+
+${T1_EXAMPLES}
+
+Walk: ${p.rewalk ? 're-walk' : 'first walk'}. Project rooms: ${p.rooms.join(', ') || 'not listed'}. Current room: ${p.room ?? 'unknown'}.
+Previous sentence: "${p.prev ?? 'none'}"
+Sentence: "${p.text}"`;
+}
+
+export const TurnLabelSchema = Schema.object({
+  properties: {
+    kind: Schema.enumString({ enum: [...TURN_KINDS] }),
+    room: Schema.string({ nullable: true }),
+    continues_previous: Schema.boolean(),
+    defects: Schema.array({ items: Schema.string() }),
+    claimed: Schema.enumString({ enum: [...CLAIMS], nullable: true }),
+  },
+});
+
+export interface TurnLabel {
+  kind: (typeof TURN_KINDS)[number];
+  room: string | null;
+  continues_previous: boolean;
+  defects: string[];
+  claimed: (typeof CLAIMS)[number] | null;
+}
+
+// ---------- T2: draft the punch item ----------
+export const T2_SYSTEM = `You write one construction punch-list item from a walk-through. Return JSON only.
+State only what the inspector said and (when given) what the photo shows. Never invent quantities, sizes, brands or causes.
+title: punch-list style, at most 60 characters.
+description: 1-2 plain sentences: the problem and where it is. No filler ("uh", "so"). Never mention the photo or video.
+location_detail: where in the room in a few words, or null.
+action: imperative, at most 80 characters: what the trade must do.
+trade: exactly one of: ${TRADES.join(', ')}.
+  Marks, scuffs, nicks, holes or screws left in walls and ceilings -> painting. Spills, stains and smudges on counters, mirrors, glass or appliances -> cleaning. Missing or loose fixtures -> the trade that installs them.
+severity: "safety" if it could hurt someone (exposed wiring, trip hazard, broken glass, missing smoke alarm), "functional" if something doesn't work as it should, else "cosmetic".
+room: one of the project rooms, or null.
+confidence: 0 to 1: how sure you are the item matches the words and the photo.`;
+
+export const T2_EXAMPLES = `Examples:
+Said: "there is a light bulb missing on the range hood," Room: Kitchen ->
+{"title":"Range hood light bulb missing","description":"The light on the range hood has no bulb.","location_detail":"range hood","action":"Install a bulb in the range hood light and test it","trade":"electrical","severity":"functional","room":"Kitchen","confidence":0.9}
+Said: "there is a knob missing on the on the cabinet." Room: Bathroom ->
+{"title":"Cabinet knob missing","description":"A cabinet door in the bathroom is missing its knob.","location_detail":"bathroom cabinet","action":"Install a matching knob","trade":"carpentry_millwork","severity":"cosmetic","room":"Bathroom","confidence":0.85}
+Said: "The the wall has pencil marks and screws so it needs to be repainted" Room: Living room ->
+{"title":"Pencil marks and screws in wall","description":"The living room wall has pencil marks and screws left in it.","location_detail":"living room wall","action":"Remove the screws, patch and repaint the wall","trade":"painting","severity":"cosmetic","room":"Living room","confidence":0.85}`;
+
+export function t2Prompt(p: { quote: string; defect: string; room: string | null; rooms: string[]; pointed: boolean; hasPhoto: boolean }) {
+  const photoLine = !p.hasPhoto
+    ? 'No photo is attached.'
+    : p.pointed
+      ? 'The photo is the clearest frame; a blue dot marks where the finger pointed.'
+      : 'The photo is the clearest frame while the inspector spoke; nobody pointed.';
+  return `${T2_SYSTEM}
+
+${T2_EXAMPLES}
+
+The inspector said: "${p.quote}"
+Defect noted: ${p.defect}
+Room: ${p.room ?? 'not said'}. Project rooms: ${p.rooms.join(', ')}.
+${photoLine}`;
+}
+
+export const ItemDraftSchema = Schema.object({
+  properties: {
+    title: Schema.string(),
+    description: Schema.string(),
+    location_detail: Schema.string({ nullable: true }),
+    action: Schema.string(),
+    trade: Schema.enumString({ enum: [...TRADES] }),
+    severity: Schema.enumString({ enum: [...SEVERITIES] }),
+    room: Schema.string({ nullable: true }),
+    confidence: Schema.number(),
+  },
+});
+
+export interface ItemDraft {
+  title: string;
+  description: string;
+  location_detail: string | null;
+  action: string;
+  trade: TradeId;
+  severity: SeverityId;
+  room: string | null;
+  confidence: number;
+}
+
+// ---------- T3: on-device photo pre-check (can only flag) ----------
+export function t3Prompt(p: { title: string; description: string; pointed: boolean }) {
+  return `You check one punch-list item against its photo. Return JSON only.
+frame_shows_defect: false if the photo does not show the described defect (wrong spot, hidden, blurry, too far).
+issue: if false, one short plain sentence a project manager understands; else null.
+
+Item: ${p.title}. ${p.description}
+${p.pointed ? 'The blue dot marks where the inspector pointed.' : 'Nobody pointed.'}`;
+}
+
+export const PrecheckSchema = Schema.object({
+  properties: {
+    frame_shows_defect: Schema.boolean(),
+    issue: Schema.string({ nullable: true }),
+  },
+});
+export interface Precheck {
+  frame_shows_defect: boolean;
+  issue: string | null;
+}
+
+// ---------- T4: cloud verify ----------
+export const T4_SYSTEM = `You check construction punch-list items before they are sent to a trade.
+You get the inspector's original words, the item as written, and its evidence photo: a blue dot marks where the inspector's finger pointed (when they pointed).
+Decide whether the title, description and action match BOTH what the inspector said AND what the photo shows.
+- consistent: true only if nothing in the item contradicts the words or the photo, and nothing is invented (quantities, sizes, causes, extra defects).
+- frame_shows_defect: false if the photo does not show the defect described (wrong spot, hidden, blurry).
+- issues: short, plain words a project manager understands (for example "The photo shows a wall, not a cabinet").
+- suggested_fix: a corrected title or action if that would fix it, else null.
+Keep rationale to one short sentence.`;
+
+export function t4Prompt(p: { quote: string; item: Pick<ItemDraft, 'title' | 'description' | 'action' | 'trade' | 'room' | 'location_detail' | 'severity'>; pointed: boolean }) {
+  return `${T4_SYSTEM}
+
+The inspector said: "${p.quote}"
+The item as written: ${JSON.stringify(p.item)}
+Photo 1 is the evidence frame ${p.pointed ? '(blue dot = where the finger pointed).' : '(nobody pointed; no dot).'}`;
+}
+
+export const ItemCheckSchema = Schema.object({
+  properties: {
+    consistent: Schema.boolean(),
+    frame_shows_defect: Schema.boolean(),
+    issues: Schema.array({ items: Schema.string() }),
+    suggested_fix: Schema.string({ nullable: true }),
+    rationale: Schema.string(),
+  },
+});
+export interface ItemCheck {
+  consistent: boolean;
+  frame_shows_defect: boolean;
+  issues: string[];
+  suggested_fix: string | null;
+  rationale: string;
+}
+
+// ---------- T9: PM summary ----------
+export function t9Prompt(p: { project: string; asOf: string; counts: string; safety: string[]; lines: string[] }) {
+  return `You write a short, factual punch-list update for a construction project manager to send to the owner.
+Use only the data given. No promises, no blame, no dates that aren't in the data. Plain sentences.
+headline: one sentence with the counts. paragraphs: at most 3, by priority (safety first). risks: items that block sign-off or were marked fixed but are still visible.
+
+Project: ${p.project}. As of ${p.asOf}.
+Counts: ${p.counts}. Safety items: ${p.safety.join('; ') || 'none'}.
+Items:
+${p.lines.join('\n')}`;
+}
+export const SummarySchema = Schema.object({
+  properties: {
+    headline: Schema.string(),
+    paragraphs: Schema.array({ items: Schema.string() }),
+    risks: Schema.array({ items: Schema.string() }),
+  },
+});
+export interface Summary {
+  headline: string;
+  paragraphs: string[];
+  risks: string[];
+}
+
+// ---------- T10: trade message intro ----------
+export function t10Prompt(p: { tradeLabel: string; company: string; project: string; count: number; safety: number; sender: string }) {
+  return `Write a short, polite message to a construction trade about their punch items. 2-3 sentences. No list (the items follow automatically). Mention the count, any safety items first, and that each item has a photo and video link.
+
+Trade: ${p.tradeLabel}, company ${p.company}. Project ${p.project}. Items: ${p.count}, safety: ${p.safety}. Sender: ${p.sender}.`;
+}
+export const TradeMessageSchema = Schema.object({
+  properties: { subject: Schema.string(), intro: Schema.string() },
+});
+export interface TradeMessage {
+  subject: string;
+  intro: string;
+}
+
+// ---------- T11: extract punch items from text ----------
+export function t11Prompt(p: { rooms: string[]; text: string }) {
+  return `Find construction punch-list items in the text. Return JSON only. One entry per distinct defect. Use the text's facts only.
+trade: one of ${TRADES.join(', ')} or null. severity: cosmetic, functional, safety or null.
+
+Project rooms: ${p.rooms.join(', ')}. Text:
+"""${p.text}"""`;
+}
+export const ExtractedItemsSchema = Schema.object({
+  properties: {
+    items: Schema.array({
+      items: Schema.object({
+        properties: {
+          title: Schema.string(),
+          room: Schema.string({ nullable: true }),
+          trade: Schema.enumString({ enum: [...TRADES], nullable: true }),
+          severity: Schema.enumString({ enum: [...SEVERITIES], nullable: true }),
+          quote: Schema.string(),
+        },
+      }),
+    }),
+  },
+});
+export interface ExtractedItems {
+  items: { title: string; room: string | null; trade: TradeId | null; severity: SeverityId | null; quote: string }[];
+}
+
+// ---------- keyword rules: the no-model fallback for T1 ----------
+const STATUS_FIXED = /\b(fixed|done|repaired|replaced|good now|looks good|complete[d]?|resolved)\b/i;
+const STATUS_NOT = /\b(still|not fixed|not done|remains|again|same as before)\b/i;
+const DEFECT_WORDS =
+  /\b(missing|loose|crooked|scuff\w*|crack\w*|chip\w*|stain\w*|smudge\w*|broken|damaged|gap|debris|dirty|drip\w*|won't|doesn't|not working|out|needs?|ding\w*|dent\w*|splatter\w*)\b/i;
+
+export function classifyByRules(text: string, rooms: string[], rewalk: boolean): TurnLabel {
+  const lower = text.toLowerCase();
+  const room = rooms.find((r) => lower.includes(r.toLowerCase())) ?? null;
+  if (rewalk && (STATUS_FIXED.test(text) || STATUS_NOT.test(text))) {
+    return {
+      kind: 'status_update',
+      room,
+      continues_previous: false,
+      defects: [],
+      claimed: STATUS_NOT.test(text) ? 'not_fixed' : 'fixed',
+    };
+  }
+  if (DEFECT_WORDS.test(text)) {
+    return { kind: 'defect', room, continues_previous: false, defects: [text.replace(/[,.]+$/, '').trim()], claimed: null };
+  }
+  if (room && text.split(/\s+/).length <= 4) {
+    return { kind: 'location', room, continues_previous: false, defects: [], claimed: null };
+  }
+  return { kind: 'other', room, continues_previous: false, defects: [], claimed: null };
+}
