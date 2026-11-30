@@ -2,7 +2,9 @@
 // Segments, filter chips with sheets, search/group/sort, Needs a look pinned first, compact rows with a
 // play button that opens Play this moment in place. Every filter lives in the URL.
 import { Link } from 'react-router';
-import { Search, Camera, BarChart3, MessageCircleQuestion, Clapperboard, FileText, SlidersHorizontal } from 'lucide-react';
+import { Search, Camera, BarChart3, MessageCircleQuestion, Clapperboard, FileText, SlidersHorizontal, Download, Command } from 'lucide-react';
+import { installApp, useCanInstall } from '../lib/install';
+import { OPEN_PALETTE } from '../components/CommandPalette';
 import { useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { applyFilters, type Segment } from '../api/filters';
@@ -69,6 +71,7 @@ export default function PunchListPage() {
   }, [list, view, roomOrder]);
   const shownCount = shown.reduce((n, s) => n + s.items.length, 0);
 
+  const canInstall = useCanInstall();
   const firstRun = project.data != null && project.data.walk_count === 0 && (counts?.all ?? 0) === 0;
   const loading = items.isLoading || !projectId;
 
@@ -98,6 +101,25 @@ export default function PunchListPage() {
             {label}
           </Link>
         ))}
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE))}
+          className="hidden min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-sheet px-3 text-body font-medium text-graphite md:inline-flex"
+          aria-label="Jump to a tool or item (Ctrl K)"
+        >
+          <Command aria-hidden size={16} className="text-tape-ink" />
+          Jump to… <kbd className="text-[12px] text-pencil">Ctrl K</kbd>
+        </button>
+        {canInstall && (
+          <button
+            type="button"
+            onClick={() => void installApp()}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-tape px-3 text-body font-semibold text-white"
+          >
+            <Download aria-hidden size={16} />
+            Install the app
+          </button>
+        )}
       </nav>
 
       {!firstRun && (
