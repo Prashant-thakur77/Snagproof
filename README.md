@@ -96,10 +96,12 @@ cd apps/android
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 echo "appcheck.debugToken=<your registered debug token>" >> local.properties
 ./gradlew :app:assembleJudge      # app/build/outputs/apk/judge/app-judge.apk
-./gradlew :app:testDebugUnitTest  # router tests
+./gradlew :app:testDebugUnitTest  # 42 tests: router, pointing, keyword rules
 ```
 
 On-device inference uses `firebase-ai` 18.2.0 with `firebase-ai-ondevice` (Gemini Nano through AICore) on supported phones: Pixel 9, 10 and 11, Galaxy S25 and S26, and others. On other phones the same app runs through the cloud and queues work offline.
+
+What the Android app does: CameraX capture with a 6-second frame ring and the sharpest frame picked per defect; continuous on-device speech recognition (or "Type instead"); MediaPipe hand tracking that pairs a held fingertip with the defect being described and marks it on the evidence photo; T1/T2/T3 through the hybrid model with `@Generable` structured output; every call logged with `inferenceSource`; a WorkManager queue that uploads the photo and runs the cloud check once per item when there's a connection; onboarding with the Gemini Nano status, download and warm-up; settings to force cloud, force on-device, simulate no signal, private site and Sun mode.
 
 ### Chrome extension
 
@@ -107,11 +109,15 @@ On-device inference uses `firebase-ai` 18.2.0 with `firebase-ai-ondevice` (Gemin
 pnpm -C apps/extension install && pnpm -C apps/extension build
 ```
 
-Then go to `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose `apps/extension/dist`. Requires Chrome 138+.
+Then go to `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose `apps/extension/dist` (or unzip the release zip). Requires Chrome 138+. Select text on any page and choose **Find punch items with Snagproof**, or draft a trade message from the side panel. The extension asks once for the App Check debug token. Details: [`apps/extension/README.md`](apps/extension/README.md).
 
 ### Firebase project
 
-`firebase.json` deploys Firestore and Storage rules, Firestore indexes, the Remote Config template and Hosting. The security rules ([`firestore.rules`](firestore.rules), [`storage.rules`](storage.rules)) give access per project member and role. Only a project manager signs off by hand, and a re-walk can sign off only when the cloud confirmation says yes.
+`firebase.json` deploys Firestore and Storage rules, Firestore indexes, the Remote Config template and Hosting. The security rules ([`firestore.rules`](firestore.rules), [`storage.rules`](storage.rules)) give access per project member and role. Only a project manager signs off by hand, a re-walk can sign off only when the cloud confirmation says yes, clients can't write the audit log, and only project managers read project secrets. The rules are tested against the emulators (13 tests, Java 21 needed):
+
+```bash
+pnpm -C tests/rules install && pnpm -C tests/rules test
+```
 
 ## What's in the repo
 
@@ -120,6 +126,7 @@ apps/web/        PM dashboard, Capture on Chrome, owner update, eval page, publi
 apps/android/    Field app (Kotlin, Jetpack Compose, CameraX, firebase-ai + firebase-ai-ondevice)
 apps/extension/  Chrome extension (MV3 side panel)
 eval/            Labels, transcripts, scorer and results
+tests/rules/     Firestore and Storage security rules tests (emulators)
 fixtures/        Sample project data (illustrations) and test media
 packages/shared/ Design tokens shared by every app
 .design/         Design system, taste and art direction
