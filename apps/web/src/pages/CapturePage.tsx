@@ -166,7 +166,7 @@ export default function CapturePage() {
         <span className={cx('inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium', offline ? 'border-hold-border bg-hold-card text-hold-ink' : 'border-hairline bg-sheet text-graphite')} role="status">
           {offline ? <SignalZero size={16} aria-hidden /> : <Signal size={16} aria-hidden />}
           {offline ? 'No signal' : 'Online'}
-          {s && s.pendingCloud > 0 && <span>, {s.pendingCloud} {s.pendingCloud === 1 ? 'check' : 'checks'} waiting for signal</span>}
+          {s && s.pendingCloud > 0 && <span>{`, ${s.pendingCloud} ${s.pendingCloud === 1 ? 'check' : 'checks'} ${offline ? 'waiting for signal' : 'running'}`}</span>}
         </span>
         <button type="button" onClick={toggleSignal} className="min-h-11 rounded-[12px] border border-hairline bg-sheet px-3 text-body font-medium" aria-pressed={device.simulateOffline}>
           {device.simulateOffline ? 'Turn signal back on' : 'Simulate no signal'}
