@@ -74,7 +74,7 @@ export function useItemActions(item: ItemOut | undefined, contact: TradeContactO
     try {
       await dismiss.mutateAsync(item.id);
       toast.show(`Item ${item.number} dismissed`);
-      navigate('/', { replace: true });
+      navigate('/app', { replace: true });
     } catch (e) {
       toast.show(errorText(e), { tone: 'error' });
     }

@@ -18,8 +18,8 @@ beforeEach(() => {
 });
 
 describe('router', () => {
-  it('opens the punch list at / with the project name and the tab bar', async () => {
-    renderAt('/');
+  it('opens the punch list at /app with the project name and the tab bar', async () => {
+    renderAt('/app');
     expect(await screen.findByRole('heading', { name: 'Unit 2B final punch' })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Main' });
     for (const tab of ['Punch list', 'Walks', 'Record', 'Trades']) {
