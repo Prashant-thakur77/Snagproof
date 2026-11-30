@@ -7,6 +7,7 @@ import { useCurrentProject } from '../api/project';
 import { useItems, useProject } from '../api/hooks';
 import { SEVERITY_LABEL, TRADE_LABEL, type Severity } from '../api/types';
 import { toBars, type Bar } from '../features/overview/bars';
+import { itemsToCsv } from '../features/overview/csv';
 import { cx } from '../lib/cx';
 
 function Tile({ label, value, tone, Icon }: { label: string; value: number; tone?: 'safety' | 'hold' | 'tape' | 'plain'; Icon: typeof CircleDot }) {
@@ -62,11 +63,29 @@ export default function OverviewPage() {
   const safety = facets?.severity.safety ?? 0;
   const loading = items.isLoading || !counts;
 
+  function exportCsv() {
+    const rows = items.data?.items ?? [];
+    if (rows.length === 0) return;
+    const name = (project.data?.name ?? 'punch-list').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+    const blob = new Blob(['﻿' + itemsToCsv(rows)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${name}-punch-list.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="mx-auto max-w-[1000px] px-4 pb-16 pt-[calc(var(--sat)+16px)] text-graphite">
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="font-expanded text-display font-semibold">Project overview</h1>
-        <Link to="/app" className="ml-auto text-body text-tape-ink underline">Punch list</Link>
+        {counts && counts.all > 0 && (
+          <button type="button" onClick={exportCsv} className="ml-auto min-h-9 rounded-full border border-hairline bg-sheet px-3 text-[13px] font-semibold text-graphite">
+            Export CSV
+          </button>
+        )}
+        <Link to="/app" className={cx('text-body text-tape-ink underline', !(counts && counts.all > 0) && 'ml-auto')}>Punch list</Link>
         <Link to="/console" className="text-body text-tape-ink underline">Hybrid Console</Link>
       </header>
       <p className="mt-2 text-body text-pencil">
