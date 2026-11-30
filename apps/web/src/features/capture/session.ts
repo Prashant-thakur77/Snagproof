@@ -44,6 +44,9 @@ export interface CapturedItem {
   precheck: Step & { ok?: boolean; issue?: string | null };
   verify: Step & { ok?: boolean; note?: string | null };
   offline: boolean;
+  needsRedraft?: boolean;
+  defect?: string;
+  room?: string | null;
 }
 
 export interface TurnLine {
@@ -169,6 +172,8 @@ export class WalkSession {
       precheck: { kind: 'running' },
       verify: { kind: 'queued', why: 'Checked against the photo in the cloud once there is signal' },
       offline,
+      defect,
+      room: this.room,
     };
     this.items.unshift(item);
     this.emit();
@@ -198,9 +203,14 @@ export class WalkSession {
       item.draft = { title: defect.slice(0, 60), description: quote, location_detail: null, action: 'Review and fix', trade: 'general', severity: 'cosmetic', room: this.room, confidence: 0.3 };
       item.drafted = { ...item.drafted, kind: item.drafted.kind === 'queued' ? 'queued' : 'rules' };
     }
-    if (r2.inferenceSource === 'rules' || (item.draft.confidence ?? 1) < 0.5) {
+    const noModel = r2.inferenceSource === 'rules' || r2.inferenceSource === 'queued' || !r2.data;
+    if (noModel) {
       item.status = 'needs_review';
-      item.reviewReason = r2.inferenceSource === 'rules' ? 'Drafted without AI; it will be rewritten when online.' : 'Low confidence. Check the wording.';
+      item.reviewReason = 'Drafted with rules while there was no model; it will be rewritten when signal returns.';
+      item.needsRedraft = true;
+    } else if ((item.draft.confidence ?? 1) < 0.5) {
+      item.status = 'needs_review';
+      item.reviewReason = 'Low confidence. Check the wording.';
     }
     this.emit();
 
@@ -253,7 +263,7 @@ export class WalkSession {
       updated_at: serverTimestamp(),
     }).catch(() => {});
 
-    if (frame) {
+    if (frame || item.needsRedraft) {
       this.queue.push(itemId);
       this.emit();
       void this.drain();
@@ -268,6 +278,7 @@ export class WalkSession {
       while (this.queue.length && deviceState().connectivity !== 'offline') {
         const itemId = this.queue[0];
         const item = this.items.find((i) => i.id === itemId);
+        if (item?.needsRedraft) await this.redraft(item);
         if (item?.frame && item.draft) await this.verify(item);
         this.queue.shift();
         this.emit();
@@ -277,14 +288,56 @@ export class WalkSession {
     }
   }
 
+  /** Signal is back: rewrite an item that was drafted with rules while no model could run. */
+  private async redraft(item: CapturedItem) {
+    item.drafted = { kind: 'running' };
+    this.emit();
+    const images = item.frame ? [{ base64: dataUrlBase64(item.frame.dataUrl), mimeType: 'image/jpeg' as const }] : [];
+    const r = await runTask<ItemDraft>({
+      task: 'T2',
+      prompt: t2Prompt({ quote: item.quote, defect: item.defect ?? item.quote, room: item.room ?? null, rooms: this.rooms, pointed: false, hasPhoto: images.length > 0 }),
+      images,
+      schema: ItemDraftSchema,
+      privacyStrict: this.privacyStrict,
+      context: this.ctx(item.id),
+    });
+    item.drafted = stepOf(r);
+    if (!r.data) {
+      this.emit();
+      return;
+    }
+    item.draft = r.data;
+    item.needsRedraft = false;
+    item.status = (r.data.confidence ?? 1) < 0.5 ? 'needs_review' : 'open';
+    item.reviewReason = item.status === 'needs_review' ? 'Low confidence. Check the wording.' : null;
+    this.emit();
+    await updateDoc(doc(firestore(), 'projects', this.projectId, 'items', item.id), {
+      title: r.data.title,
+      description: r.data.description,
+      action: r.data.action,
+      trade: r.data.trade,
+      room: r.data.room ?? item.room ?? null,
+      location_detail: r.data.location_detail,
+      severity: r.data.severity,
+      confidence: r.data.confidence,
+      status: item.status,
+      review_reason: item.reviewReason,
+      'provenance.drafted_by': { inference_source: item.drafted.kind, model: item.drafted.model ?? null, router_explain: item.drafted.why ?? null, latency_ms: Math.round(item.drafted.latencyMs ?? 0), redrafted_after_offline: true },
+      updated_at: serverTimestamp(),
+    }).catch(() => {});
+  }
+
   private async verify(item: CapturedItem) {
     item.verify = { kind: 'running' };
     this.emit();
     const path = `projects/${this.projectId}/items/${item.id}/frame.jpg`;
     let url: string | null = null;
     try {
-      const snap = await uploadString(ref(firebaseStorage(), path), item.frame!.dataUrl, 'data_url', { contentType: 'image/jpeg' });
-      url = await getDownloadURL(snap.ref);
+      const upload = (async () => {
+        const snap = await uploadString(ref(firebaseStorage(), path), item.frame!.dataUrl, 'data_url', { contentType: 'image/jpeg' });
+        return getDownloadURL(snap.ref);
+      })();
+      url = await Promise.race([upload, new Promise<null>((r) => setTimeout(() => r(null), 8000))]);
     } catch {
       /* the check still runs from the in-memory photo */
     }
