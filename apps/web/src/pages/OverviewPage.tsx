@@ -1,11 +1,12 @@
 // /overview — a PM's read on the whole project: how many items are where, which trades and rooms
 // carry the most, and how severe. Everything comes from the live punch list, so it updates as walks sync.
 import { useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { AlertTriangle, CircleDot, ClipboardList, Send, CheckCircle2 } from 'lucide-react';
 import { useCurrentProject } from '../api/project';
 import { useItems, useProject } from '../api/hooks';
-import { SEVERITY_LABEL, TRADE_LABEL, type Severity } from '../api/types';
+import { SEVERITY_LABEL, STATUS_LABEL, TRADE_LABEL, type Severity, type Trade, type ItemOut } from '../api/types';
 import { toBars, type Bar } from '../features/overview/bars';
 import { itemsToCsv } from '../features/overview/csv';
 import { cx } from '../lib/cx';
@@ -63,6 +64,15 @@ export default function OverviewPage() {
   const safety = facets?.severity.safety ?? 0;
   const loading = items.isLoading || !counts;
 
+  // Open items grouped by trade — the list each subcontractor is actually handed.
+  const byTrade = useMemo(() => {
+    const open = (items.data?.items ?? []).filter((i) => i.status !== 'closed');
+    const groups = (Object.keys(TRADE_LABEL) as Trade[])
+      .map((trade) => ({ trade, items: open.filter((i) => i.trade === trade).sort((a, b) => a.number - b.number) }))
+      .filter((g) => g.items.length > 0);
+    return groups;
+  }, [items.data]);
+
   function exportCsv() {
     const rows = items.data?.items ?? [];
     if (rows.length === 0) return;
@@ -81,9 +91,14 @@ export default function OverviewPage() {
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="font-expanded text-display font-semibold">Project overview</h1>
         {counts && counts.all > 0 && (
-          <button type="button" onClick={exportCsv} className="ml-auto min-h-9 rounded-full border border-hairline bg-sheet px-3 text-[13px] font-semibold text-graphite">
-            Export CSV
-          </button>
+          <span className="ml-auto flex gap-2">
+            <button type="button" onClick={() => window.print()} className="min-h-9 rounded-full border border-hairline bg-sheet px-3 text-[13px] font-semibold text-graphite">
+              Print report
+            </button>
+            <button type="button" onClick={exportCsv} className="min-h-9 rounded-full border border-hairline bg-sheet px-3 text-[13px] font-semibold text-graphite">
+              Export CSV
+            </button>
+          </span>
         )}
         <Link to="/app" className={cx('text-body text-tape-ink underline', !(counts && counts.all > 0) && 'ml-auto')}>Punch list</Link>
         <Link to="/console" className="text-body text-tape-ink underline">Hybrid Console</Link>
@@ -135,6 +150,45 @@ export default function OverviewPage() {
             </section>
           )}
         </>
+      )}
+
+      {counts && counts.all > 0 && project.data && createPortal(
+        <article className="print-report" aria-hidden="true">
+          <header>
+            <p className="pr-kicker">Punch list report</p>
+            <h1>{project.data.name}</h1>
+            <p className="pr-meta">
+              {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} ·{' '}
+              {counts.open} open · {counts.needs_review} need a look · {counts.signed_off} signed off · {safety} safety
+            </p>
+          </header>
+          {byTrade.map((g) => (
+            <section key={g.trade} className="pr-trade">
+              <h2>{TRADE_LABEL[g.trade]} · {g.items.length}</h2>
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Item</th><th>Room</th><th>Severity</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  {g.items.map((i: ItemOut) => (
+                    <tr key={i.id}>
+                      <td>{i.number}</td>
+                      <td>
+                        <strong>{i.title}</strong>
+                        {i.review_reason && <span className="pr-why">{i.review_reason}</span>}
+                      </td>
+                      <td>{i.room ?? '—'}</td>
+                      <td>{SEVERITY_LABEL[i.severity]}</td>
+                      <td>{STATUS_LABEL[i.status]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          ))}
+          <footer>Open items only, grouped by trade. Prepared with Snagproof; every item links to its photo evidence in the project.</footer>
+        </article>,
+        document.body,
       )}
     </div>
   );

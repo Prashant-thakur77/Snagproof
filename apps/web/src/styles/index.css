@@ -270,5 +270,7 @@
   .print-report td { border-bottom: 0.5pt solid #cfcdc8; padding: 4pt; vertical-align: top; }
   .print-report tr { break-inside: avoid; }
   .print-report .pr-why { display: block; color: #8a4b00; font-size: 8.5pt; }
+  .print-report h2 { font-size: 13pt; font-weight: 700; margin: 13pt 0 3pt; border-bottom: 1pt solid #1d1d1b; padding-bottom: 2pt; break-after: avoid; }
+  .print-report .pr-trade table { margin-bottom: 2pt; }
   .print-report footer { margin-top: 14pt; font-size: 8.5pt; color: #5c5a55; }
 }
