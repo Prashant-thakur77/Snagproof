@@ -17,9 +17,9 @@ Built with **Firebase AI Logic hybrid inference** (Gemini Nano on Android and in
 |---|---|
 | **Problem** | Construction punch walks happen where there's no signal; the write-up happens that evening; false "fixed" claims cost money at handover. |
 | **Hybrid AI** | 14 AI tasks, each routed per call by a tested Smart Router between **Gemini Nano on the device** and **Gemini in the cloud** through Firebase AI Logic, with a rules fallback so a walk never stops. |
-| **Surfaces** | Web app on Chrome (installable, works offline), Android field app (Kotlin, Jetpack Compose, CameraX), Chrome extension (side panel), public site with a scroll-driven 3D tour. |
+| **Surfaces** | Web app on Chrome (one-tap install, works offline), Android field app (Kotlin, Jetpack Compose, CameraX), Chrome extension (side panel), public site with a scroll-driven 3D tour. |
 | **For the inspector** | Point, talk, keep walking: on-device speech, fingertip pointing, items drafted in seconds with zero bars, a re-walk that catches false fixes. |
-| **For the project manager** | Live punch list, project overview with a handover-readiness meter and clickable charts, Ask the punch list (typed or out loud), walk-video sweep with one-tap Add all, owner update, trade messages, replies to GCs and owners from the Chrome extension, trade-grouped print report, CSV export. |
+| **For the project manager** | Live punch list, project overview with a handover-readiness meter and clickable charts, Ask the punch list (typed or out loud), walk-video sweep with one-tap Add all, owner update you can email or share, trade messages, replies to GCs and owners from the Chrome extension, trade-grouped print report, CSV export, a Ctrl/⌘ K palette to jump anywhere, and a live notice the moment an item syncs in from the field. |
 | **Trust** | Every item shows where each AI step ran and why. The device can flag; only the cloud clears. Security rules enforce it. |
 | **Firebase** | AI Logic (hybrid), App Check (limited-use tokens), Authentication, Firestore (offline + real time), Cloud Storage, Remote Config (live routing and kill switches), Cloud Functions, Hosting. |
 | **Tests** | 165 web, 62 Android, 13 security-rules and 13 Cloud Functions tests, plus a routing eval on labelled walks. |
