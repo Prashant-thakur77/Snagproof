@@ -66,6 +66,7 @@ From `eval/score.py` on labelled walks; the same items in every routing mode (se
 - The Android field app: capture, on-device speech and drafting, offline queue, cloud verification, and the re-walk check.
 - An offline PWA, the Hybrid Console and a private-site switch.
 - The walk-video sweep: import a recording from smart glasses, a helmet cam or a phone, and Gemini in the cloud proposes the defects the inspector walked past (cloud-only video input, deduped against the open list).
+- Ask the punch list in plain language, answered by the hybrid model grounded only in the project's items, and a project overview with charts by trade, room and severity.
 - Capture on Chrome, the PM dashboard on Firestore, the owner update and trade messages, and the Chrome extension.
 - New prompts and schemas sized for on-device limits, and the rules fallback.
 - The full Firebase setup: App Check, Auth, rules, Remote Config and Hosting.
@@ -84,7 +85,7 @@ From `eval/score.py` on labelled walks; the same items in every routing mode (se
 
 ## Testing instructions (for the private "testing" field)
 
-- **Live app:** https://snagproof-hybrid.web.app/app (also on https://snagproof.prashantthakur.dev). Capture on Chrome: `/capture`. Project overview with charts: `/overview`. Hybrid Console (every task's routing, live, with switches): `/console`. Walk-video sweep (import a walk; the cloud finds missed defects): `/sweep`. AI check: `/check`.
+- **Live app:** https://snagproof-hybrid.web.app/app (also on https://snagproof.prashantthakur.dev). Capture on Chrome: `/capture`. Project overview with charts: `/overview`. Hybrid Console (every task's routing, live, with switches): `/console`. Walk-video sweep (import a walk; the cloud finds missed defects): `/sweep`. Ask the punch list in plain language: `/ask`. AI check: `/check`.
 - App Check on the live site uses reCAPTCHA Enterprise, so no token is needed there.
 - **Debug tokens** (judging only, revoked after judging):
   - Web: `<web-judge token>`. Use it as `https://snagproof-hybrid.web.app/check?judge=<token>` for a local dev server.
