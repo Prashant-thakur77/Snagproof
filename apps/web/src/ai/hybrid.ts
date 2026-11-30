@@ -99,6 +99,40 @@ const PRICES: Record<string, [number, number]> = {
   'gemini-4-hydrogen': [1.5, 7.5],
 };
 
+const isRateLimited = (e: unknown) => /\b429\b|resource exhausted|quota/i.test(e instanceof Error ? e.message : String(e));
+const sleepMs = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * A new project's cloud quota is small, so a 429 is retried with backoff (1.5 s, then 4 s), and the last try
+ * uses the other cloud model. On-device calls never hit this path.
+ */
+async function generateWithRetry(
+  model: GenerativeModel,
+  parts: Part[],
+  mode: Mode,
+  opts: { schema?: ObjectSchema },
+  cloudModel: string,
+  withImage: boolean,
+) {
+  const alternate = cloudModel === 'gemini-3.5-flash-lite' ? 'gemini-3.8-flash' : 'gemini-3.5-flash-lite';
+  const attempts: [GenerativeModel, number][] = [
+    [model, 0],
+    [model, 1500],
+    [hybridModel({ mode, cloudModel: alternate, schema: opts.schema, withImage }), 4000],
+  ];
+  let last: unknown;
+  for (const [m, wait] of attempts) {
+    if (wait) await sleepMs(wait);
+    try {
+      return await m.generateContent(parts);
+    } catch (e) {
+      last = e;
+      if (!isRateLimited(e)) throw e;
+    }
+  }
+  throw last;
+}
+
 export interface TaskResult<T> {
   data: T | null;
   text: string;
@@ -171,7 +205,7 @@ export async function runTask<T>(opts: RunTaskOptions<T>): Promise<TaskResult<T>
     ...images.map((im): Part => ({ type: 'inlineData', inlineData: { data: im.base64, mimeType: im.mimeType } })),
   ];
   try {
-    const result = await model.generateContent(parts);
+    const result = await generateWithRetry(model, parts, mode, opts, cloudModel, images.length > 0);
     const text = result.response.text();
     const source = result.response.inferenceSource === InferenceSource.ON_DEVICE ? 'on_device' : 'in_cloud';
     const latencyMs = performance.now() - started;
