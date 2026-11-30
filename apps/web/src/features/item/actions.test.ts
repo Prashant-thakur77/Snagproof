@@ -42,17 +42,19 @@ describe('More sheet', () => {
 
 describe('channel and wording', () => {
   it('names how the defect was located, including the model-box value and unknown future ones', () => {
-    expect(groundingLabel('track_concept')).toBe('Outline by hand tracker');
-    expect(groundingLabel('track_box')).toBe("Outline from the model's box");
-    expect(groundingLabel('cloud_box')).toBe('Box from the model');
+    expect(groundingLabel('cloud_box')).toBe('Outline from the cloud check');
+    expect(groundingLabel('outline_concept')).toBe('Outline (sample data)');
+    expect(groundingLabel('cloud_box_legacy')).toBe('Box (sample data)');
     expect(groundingLabel('pointed_only')).toBe('Pointed location');
     expect(groundingLabel('none')).toBe('Voice only');
     expect(groundingLabel('something_new')).toBe('Located by the models');
   });
 
   it('names the checker, including the fallback', () => {
-    expect(checkerName('cloudhost')).toBe('sample text model');
-    expect(checkerName('vendor_fallback')).toBe('sample text model (fallback)');
+    expect(checkerName('on_device')).toBe('Gemini Nano on this device');
+    expect(checkerName('cloud')).toBe('Gemini in the cloud');
+    expect(checkerName('cloud_retry')).toBe('Gemini in the cloud (after a retry)');
+    expect(checkerName('sample')).toBe('Sample text model');
   });
 
   it('writes human edits as overrides in plain words', () => {
@@ -77,10 +79,10 @@ describe('channel and wording', () => {
       field: null,
       from: null,
       to: null,
-      note: 'sample text model wrote the item',
+      note: 'Drafted from the walk',
     };
-    expect(historyText(wrote)).toBe('sample text model wrote the item');
-    expect(historyText({ ...wrote, note: null })).toBe('Written by sample text model.');
+    expect(historyText(wrote)).toBe('Drafted from the walk');
+    expect(historyText({ ...wrote, note: null })).toBe('Written from the walk.');
     expect(historyText({ ...wrote, actor: 'human', note: null })).toBe('You edited it.');
     expect(historyText({ ...wrote, field: '' })).not.toMatch(/nothing/);
     // A model edit with a field keeps the "Changed X from A to B" wording.

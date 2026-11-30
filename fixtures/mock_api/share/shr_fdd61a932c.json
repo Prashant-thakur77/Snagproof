@@ -49,8 +49,8 @@
       "x2": 898.2,
       "y2": 1920.0
     },
-    "grounding": "track_concept",
-    "track_concept": "toothpaste splatter"
+    "grounding": "cloud_box",
+    "outline_concept": "toothpaste splatter"
   },
   "closure": {
     "rewalk_id": "wlk_2b_rewalk",

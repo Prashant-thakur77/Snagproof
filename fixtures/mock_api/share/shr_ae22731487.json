@@ -49,8 +49,8 @@
       "x2": 881.1,
       "y2": 1920.0
     },
-    "grounding": "track_concept",
-    "track_concept": "light switch plate"
+    "grounding": "cloud_box",
+    "outline_concept": "light switch plate"
   },
   "closure": {
     "rewalk_id": "wlk_2b_rewalk",

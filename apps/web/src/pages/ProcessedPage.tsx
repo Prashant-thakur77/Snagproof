@@ -15,12 +15,12 @@ import { ErrorState } from './common';
 
 const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
 
-/** "Done in 1 min 52 s for about $0.44, using three sample models." */
+/** "Done in 1 min 52 s for about $0.44, using three models." */
 export function summaryLine(
   p: Pick<ProcessingSummaryOut, 'total_duration_ms' | 'total_cost_usd' | 'models_used'> & { calls?: Pick<ModelCallOut, 'cached'>[] },
 ): string {
   const n = p.models_used.length;
-  const models = `${NUMBER_WORDS[n] ?? n} Vendor ${n === 1 ? 'model' : 'models'}`;
+  const models = `${NUMBER_WORDS[n] ?? n} ${n === 1 ? 'model' : 'models'}`;
   // A walk replayed from recorded model answers cost nothing this time; "about $0.00" would mislead.
   if (p.total_cost_usd === 0 && p.calls?.length && p.calls.every((c) => c.cached)) {
     return `Done in ${formatDuration(p.total_duration_ms)} from recorded model answers (no new cost), using ${models}.`;
@@ -120,7 +120,7 @@ function Step({ s, replayed }: { s: ProcessingStepOut; replayed: boolean }) {
         {(s.model_label || s.fallback_calls > 0) && (
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {s.model_label && <Pill>{s.model_label}</Pill>}
-            {s.fallback_calls > 0 && <Pill tone="hold">{`sample text model (fallback), ${plural(s.fallback_calls, 'call')}`}</Pill>}
+            {s.fallback_calls > 0 && <Pill tone="hold">{`Cloud retry, ${plural(s.fallback_calls, 'call')}`}</Pill>}
           </div>
         )}
         <p className="mt-1.5 text-body text-pencil">{s.detail}</p>
@@ -135,7 +135,7 @@ function Step({ s, replayed }: { s: ProcessingStepOut; replayed: boolean }) {
 }
 
 function callModel(c: ModelCallOut): string {
-  if (c.provider === 'vendor_fallback') return checkerName('vendor_fallback');
+  if (c.provider === 'cloud_retry') return checkerName('cloud_retry');
   return c.model_label;
 }
 
@@ -155,11 +155,11 @@ function Calls({ calls }: { calls: ModelCallOut[] }) {
       {open && (
         <Card padded={false} id="calls-list" className="divide-y divide-hairline overflow-hidden">
           {calls.map((c) => (
-            <div key={c.id} className={cx('flex items-start gap-3 px-4 py-3', c.provider === 'vendor_fallback' && 'bg-hold-card')}>
+            <div key={c.id} className={cx('flex items-start gap-3 px-4 py-3', c.provider === 'cloud_retry' && 'bg-hold-card')}>
               <div className="min-w-0 flex-1">
                 <p className="text-body font-medium text-graphite">{callModel(c)}</p>
                 <p className="text-secondary text-pencil">
-                  {/* The model is the row's title, so drop "(hand tracker)" from the step name here. */}
+                  {/* The model is the row's title, so drop "(Sample hand tracker)" from the step name here. */}
                   {c.stage ? STAGE_LABEL[c.stage].replace(/\s*\([^)]*\)$/, '') : 'Other'}
                   {c.frames ? `, ${c.frames} frames` : ''}
                   {c.tokens_in != null ? `, ${c.tokens_in + (c.tokens_out ?? 0)} tokens` : ''}

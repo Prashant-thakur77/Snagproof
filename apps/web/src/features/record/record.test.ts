@@ -55,24 +55,24 @@ describe('processing checklist', () => {
     const rows = checklistRows((await snapshot(1)).stages);
     expect(rows.map((r) => r.title)).toEqual([
       'Listening to the walk',
-      'Following your hand (hand tracker)',
+      'Following your hand',
       'Matching what was said to each point',
       'Writing items',
       'Outlining each defect',
       'Checking each item against its photo',
     ]);
     expect(rows.every((r) => r.status === 'pending')).toBe(true);
-    expect(rows[0].detail).toBe('sample speech model, waiting');
+    expect(rows[0].detail).toBe('Sample speech model, waiting');
   });
 
   it('shows the running step with its count and progress, done steps with timings', async () => {
     const rows = checklistRows((await snapshot(5)).stages);
     const byTitle = Object.fromEntries(rows.map((r) => [r.title, r]));
-    expect(byTitle['Listening to the walk']).toMatchObject({ status: 'done', detail: 'sample speech model found 10 lines' });
+    expect(byTitle['Listening to the walk']).toMatchObject({ status: 'done', detail: 'Sample speech model found 10 lines' });
     expect(byTitle['Listening to the walk'].durationMs).toBe(7400 + 5900); // ingest folds into it
-    expect(byTitle['Following your hand (hand tracker)']).toMatchObject({ status: 'done', detail: '4 points found' });
+    expect(byTitle['Following your hand']).toMatchObject({ status: 'done', detail: '4 points found' });
     expect(byTitle['Writing items']).toMatchObject({ status: 'running', progress: 0.5 });
-    expect(byTitle['Writing items'].detail).toMatch(/sample text model, 2 of 4 written/);
+    expect(byTitle['Writing items'].detail).toMatch(/Sample text model, 2 of 4 written/);
     expect(byTitle['Checking each item against its photo'].status).toBe('pending');
   });
 
@@ -88,9 +88,9 @@ describe('processing checklist', () => {
   it('shows a failure on its step, in words', () => {
     const rows = checklistRows([
       { stage: 'transcribe', label: 'Listening to the walk', status: 'done', started_at: null, finished_at: null, duration_ms: 1000, counts: {}, progress: null, detail: 'ok', model_label: null, message: null },
-      { stage: 'track_hands', label: 'Following your hand (hand tracker)', status: 'failed', started_at: null, finished_at: null, duration_ms: null, counts: {}, progress: null, detail: 'hand tracker, 71 of 780 frames', model_label: 'hand tracker', message: 'hand tracker timed out twice.' },
+      { stage: 'track_hands', label: 'Following your hand', status: 'failed', started_at: null, finished_at: null, duration_ms: null, counts: {}, progress: null, detail: 'Sample hand tracker, 71 of 780 frames', model_label: 'Sample hand tracker', message: 'Sample hand tracker timed out twice.' },
     ]);
-    expect(rows[1]).toMatchObject({ status: 'failed', detail: 'hand tracker timed out twice.' });
+    expect(rows[1]).toMatchObject({ status: 'failed', detail: 'Sample hand tracker timed out twice.' });
   });
 
   it('keeps internal error text out of the checklist', () => {

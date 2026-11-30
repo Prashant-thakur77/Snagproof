@@ -42,13 +42,13 @@
     "pointing_frame": null,
     "hand_box": null,
     "grounding": "none",
-    "track_concept": "outlet cover plate"
+    "outline_concept": "outlet cover plate"
   },
   "verification": {
     "consistent": true,
     "note": "Matches the photo and what was said.",
     "issues": [],
-    "provider": "cloudhost",
+    "provider": "sample",
     "checked_at": "2026-11-28T15:41:54.050000Z"
   },
   "closure": {
@@ -74,7 +74,7 @@
       "field": "status",
       "from": null,
       "to": "open",
-      "note": "Written by sample text model."
+      "note": "Written by Sample text model."
     },
     {
       "at": "2026-11-28T15:41:54.050000Z",

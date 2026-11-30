@@ -54,14 +54,14 @@
       "x2": 900.6,
       "y2": 1920.0
     },
-    "grounding": "track_box",
-    "track_concept": "window"
+    "grounding": "cloud_box",
+    "outline_concept": "window"
   },
   "verification": {
     "consistent": true,
     "note": "Matches the photo and what was said.",
     "issues": [],
-    "provider": "vendor_fallback",
+    "provider": "sample",
     "checked_at": "2026-11-28T15:41:51.750000Z"
   },
   "closure": {
@@ -87,7 +87,7 @@
       "field": "status",
       "from": null,
       "to": "open",
-      "note": "Written by sample text model."
+      "note": "Written by Sample text model."
     },
     {
       "at": "2026-11-28T15:41:51.750000Z",
@@ -96,7 +96,7 @@
       "field": null,
       "from": null,
       "to": null,
-      "note": "Matches the photo and what was said. Checked by sample text model after cloudhost timed out."
+      "note": "Matches the photo and what was said. Checked by Sample text model after a retry."
     },
     {
       "at": "2026-11-28T15:42:31.750000Z",

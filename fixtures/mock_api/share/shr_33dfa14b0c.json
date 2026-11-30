@@ -37,7 +37,7 @@
     "pointing_frame": null,
     "hand_box": null,
     "grounding": "none",
-    "track_concept": "outlet cover plate"
+    "outline_concept": "outlet cover plate"
   },
   "closure": {
     "rewalk_id": "wlk_2b_rewalk",

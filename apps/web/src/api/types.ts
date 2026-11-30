@@ -34,18 +34,18 @@ export type WalkStatus = 'uploaded' | 'processing' | 'ready' | 'failed';
 export type TurnKind = 'location' | 'defect' | 'status_update' | 'other';
 
 /**
- * How the defect was located. track_concept / track_box = tracker outlined it; cloud_box = cloud_Open's box
- * (grounding v2, no tracker outline passed); pointed_only = only the
- * "pointed here" marker (no outline); none = voice-only item (no outline, no marker).
+ * How the defect was located. cloud_box = the cloud model's box passed every check ("no box beats a wrong box");
+ * outline_concept / outline_box = outlines in the sample project; pointed_only = only the "pointed here" marker
+ * (no outline); none = voice-only item (no outline, no marker).
  */
-export type Grounding = 'track_concept' | 'track_box' | 'cloud_box' | 'pointed_only' | 'none';
+export type Grounding = 'cloud_box' | 'outline_concept' | 'outline_box' | 'cloud_box_legacy' | 'pointed_only' | 'none';
 
 export type Channel = 'slack' | 'email' | 'outbox';
 
-/** vendor_fallback = sample text model answered after cloudhost failed twice. */
-export type Provider = 'cloud' | 'cloudhost' | 'vendor_fallback';
+/** Where a model call ran: on this device, in the cloud (a retry is marked), with rules (no AI), or sample data. */
+export type Provider = 'on_device' | 'cloud' | 'cloud_retry' | 'rules' | 'sample';
 
-export type ReasoningProvider = 'cloudhost' | 'cloud';
+export type ReasoningProvider = 'firebase' | 'sample';
 
 export type JobKind = 'process_walk';
 
@@ -94,10 +94,9 @@ export type ClosureDecision = 'signed_off' | 'still_open' | 'needs_review' | 'no
 
 // =========================================================================== constants
 
-export const MODEL_ASR = 'sample-speech-model';
-export const MODEL_TRACK = 'hand tracker';
-export const MODEL_CLOUD_TEXT = 'sample-text-model';
-export const MODEL_CLOUD_LLM_HOSTED = 'sample-text-model';
+export const MODEL_ON_DEVICE = 'Gemini Nano';
+export const MODEL_CLOUD_TEXT = 'gemini-3.5-flash-lite';
+export const MODEL_CLOUD_VISION = 'gemini-3.8-flash';
 
 export const REVIEW_NOT_IN_FRAME = "The frame doesn't show the defect described.";
 export const REVIEW_FALSE_FIX = 'Marked fixed on the re-walk, but the defect is still visible.';
@@ -137,7 +136,7 @@ export const TRADE_LABEL: Record<Trade, string> = {
 export const STAGE_LABEL: Record<Stage, string> = {
   ingest: 'Preparing the video',
   transcribe: 'Listening to the walk',
-  track_hands: 'Following your hand (hand tracker)',
+  track_hands: 'Following your hand',
   find_points: 'Finding where you pointed',
   classify_turns: 'Sorting what was said',
   fuse: 'Matching what was said to each point',
@@ -170,18 +169,23 @@ export const WALK_STATUS_LABEL: Record<WalkStatus, string> = {
 
 /** Plain model names (keyed by model id). */
 export const MODEL_LABEL: Record<string, string> = {
-  'sample-speech-model': 'sample speech model',
-  'hand tracker': 'hand tracker',
-  'sample-text-model': 'sample text model',
-  'sample-text-model': 'sample text model',
-  'sample-text-model': 'sample text model',
-  'vendor_files': 'file API',
+  'Gemini Nano': 'Gemini Nano (on device)',
+  'Apple Foundation Models': 'Apple Foundation Models (on device)',
+  'gemini-3.5-flash-lite': 'Gemini 3.5 Flash-Lite (cloud)',
+  'gemini-3.8-flash': 'Gemini 3.8 Flash (cloud)',
+  'gemini-4-hydrogen': 'Gemini 4 Hydrogen (cloud)',
+  rules: 'Rules (no AI)',
+  'sample-speech-model': 'Sample speech model',
+  'sample-hand-tracker': 'Sample hand tracker',
+  'sample-text-model': 'Sample text model',
 };
 
 export const PROVIDER_LABEL: Record<Provider, string> = {
-  meta: 'model API',
-  cloudhost: 'cloudhost',
-  'vendor_fallback': 'model API (fallback)',
+  on_device: 'On this device',
+  cloud: 'Cloud',
+  cloud_retry: 'Cloud (retry)',
+  rules: 'Rules (no AI)',
+  sample: 'Sample data',
 };
 
 // =========================================================================== shared pieces
@@ -381,7 +385,7 @@ export interface PointOut {
   fingertip_y: number;
   hand_box: BoxOut;
   hold_s: number;
-  track_object_ids: string[];
+  track_ids: string[];
   mean_conf: number | null;
   turn_id: string | null;
 }
@@ -448,7 +452,7 @@ export interface EvidenceOut {
   /** the hand in pointing_frame (same pixel size as image_url). */
   hand_box: BoxOut | null;
   grounding: Grounding;
-  track_concept: string | null;
+  outline_concept: string | null;
 }
 
 export interface VerificationOut {

@@ -49,8 +49,8 @@
       "x2": 1439.0,
       "y2": 1080.0
     },
-    "grounding": "track_concept",
-    "track_concept": "paint drip"
+    "grounding": "cloud_box",
+    "outline_concept": "paint drip"
   },
   "closure": null,
   "walked_at": "2026-11-29T14:40:00Z",

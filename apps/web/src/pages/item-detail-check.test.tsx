@@ -54,12 +54,12 @@ describe('item detail: Checked', () => {
     ['needs_review', true],
     ['closed', false],
   ] as const)('%s + inconsistent check -> shown: %s', (status, shown) => {
-    const verification: VerificationOut = { consistent: false, note: REVIEW_NOT_IN_FRAME, issues: [], provider: 'cloudhost', checked_at: null };
+    const verification: VerificationOut = { consistent: false, note: REVIEW_NOT_IN_FRAME, issues: [], provider: 'cloud', checked_at: null };
     expect(showsCheck({ status, verification })).toBe(shown);
   });
 
   it('keeps a consistent check, or no check yet, on a signed-off item', () => {
-    const verification: VerificationOut = { consistent: true, note: null, issues: [], provider: 'cloudhost', checked_at: null };
+    const verification: VerificationOut = { consistent: true, note: null, issues: [], provider: 'cloud', checked_at: null };
     expect(showsCheck({ status: 'closed', verification })).toBe(true);
     expect(showsCheck({ status: 'closed', verification: null })).toBe(true);
   });

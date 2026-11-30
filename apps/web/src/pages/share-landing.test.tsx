@@ -36,9 +36,9 @@ describe('public share page', () => {
 
 describe('landing QR code', () => {
   it('opens the app at its own origin', async () => {
-    expect(appUrl('https://snagproof.example.app')).toBe('https://snagproof.example.app/');
+    expect(appUrl('https://snagproof-hybrid.web.app')).toBe('https://snagproof-hybrid.web.app/');
     expect(appUrl('http://localhost:5173/')).toBe('http://localhost:5173/');
-    const url = await qrDataUrl(appUrl('https://snagproof.example.app'), '#1b2430');
+    const url = await qrDataUrl(appUrl('https://snagproof-hybrid.web.app'), '#1b2430');
     expect(url.startsWith('data:image/svg+xml')).toBe(true);
     expect(decodeURIComponent(url)).toContain('#1b2430');
   });

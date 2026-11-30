@@ -50,7 +50,7 @@
       "y2": 1920.0
     },
     "grounding": "pointed_only",
-    "track_concept": "door dent"
+    "outline_concept": "door dent"
   },
   "verification": {
     "consistent": false,
@@ -58,7 +58,7 @@
     "issues": [
       "No dent is visible on the closet door where the inspector pointed."
     ],
-    "provider": "cloudhost",
+    "provider": "sample",
     "checked_at": "2026-11-28T15:41:55.200000Z"
   },
   "closure": null,
@@ -70,7 +70,7 @@
       "field": "status",
       "from": null,
       "to": "open",
-      "note": "Written by sample text model."
+      "note": "Written by Sample text model."
     },
     {
       "at": "2026-11-28T15:41:55.200000Z",

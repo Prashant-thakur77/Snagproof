@@ -49,8 +49,8 @@
       "x2": 887.5,
       "y2": 1920.0
     },
-    "grounding": "track_concept",
-    "track_concept": "towel bar"
+    "grounding": "cloud_box",
+    "outline_concept": "towel bar"
   },
   "closure": {
     "rewalk_id": "wlk_2b_rewalk",

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { loadRemoteConfig, usingDebugAppCheck } from '../firebase/app';
 import { setRemoteConfig } from '../ai/device';
-import { onDeviceStatus, runTask, type TaskResult } from '../ai/hybrid';
+import { onDeviceStatus, prepareOnDeviceModel, runTask, type TaskResult } from '../ai/hybrid';
 import { ItemDraftSchema, t2Prompt, type ItemDraft } from '../ai/prompts';
 
 export default function AiCheckPage() {
@@ -39,6 +39,22 @@ export default function AiCheckPage() {
     <main className="mx-auto max-w-[640px] p-6 text-graphite">
       <h1 className="text-title font-semibold">Firebase AI Logic check</h1>
       <p className="mt-2 text-body" data-testid="status">{status}</p>
+      <button
+        type="button"
+        data-testid="prepare"
+        className="mt-4 min-h-11 rounded-[12px] bg-tape-ink px-4 font-semibold text-white"
+        onClick={async () => {
+          setStatus('Downloading Gemini Nano… 0%');
+          try {
+            const s = await prepareOnDeviceModel((p) => setStatus(`Downloading Gemini Nano… ${Math.round(p * 100)}%`));
+            setStatus(`Gemini Nano on this browser: ${s}.`);
+          } catch (e) {
+            setStatus(`Couldn't prepare Gemini Nano: ${e instanceof Error ? e.message : String(e)}`);
+          }
+        }}
+      >
+        Prepare the on-device model
+      </button>
       {result && (
         <section className="mt-4 rounded-[14px] border border-hairline bg-sheet p-4" data-testid="result">
           <p className="text-body">

@@ -46,8 +46,8 @@
             "lines": 10
           },
           "progress": null,
-          "detail": "sample speech model found 10 lines",
-          "model_label": "sample speech model",
+          "detail": "Sample speech model found 10 lines",
+          "model_label": "Sample speech model",
           "message": null
         },
         {
@@ -61,13 +61,13 @@
             "lines": 10
           },
           "progress": null,
-          "detail": "sample text model sorted 10 lines",
-          "model_label": "sample text model",
+          "detail": "Sample text model sorted 10 lines",
+          "model_label": "Sample text model",
           "message": null
         },
         {
           "stage": "track_hands",
-          "label": "Following your hand (hand tracker)",
+          "label": "Following your hand",
           "status": "done",
           "started_at": "2026-11-29T14:52:22.200000Z",
           "finished_at": "2026-11-29T14:52:51.800000Z",
@@ -78,7 +78,7 @@
           },
           "progress": null,
           "detail": "4 points found",
-          "model_label": "hand tracker",
+          "model_label": "Sample hand tracker",
           "message": null
         },
         {
@@ -142,8 +142,8 @@
             "total": 4
           },
           "progress": 0.5,
-          "detail": "sample text model, 2 of 4 written",
-          "model_label": "sample text model",
+          "detail": "Sample text model, 2 of 4 written",
+          "model_label": "Sample text model",
           "message": null
         },
         {
@@ -155,8 +155,8 @@
           "duration_ms": null,
           "counts": {},
           "progress": null,
-          "detail": "hand tracker, waiting",
-          "model_label": "hand tracker",
+          "detail": "Sample hand tracker, waiting",
+          "model_label": "Sample hand tracker",
           "message": null
         },
         {
@@ -168,8 +168,8 @@
           "duration_ms": null,
           "counts": {},
           "progress": null,
-          "detail": "sample text model, waiting",
-          "model_label": "sample text model",
+          "detail": "Sample text model, waiting",
+          "model_label": "Sample text model",
           "message": null
         },
         {
@@ -253,8 +253,8 @@
             "lines": 17
           },
           "progress": null,
-          "detail": "sample speech model found 17 lines",
-          "model_label": "sample speech model",
+          "detail": "Sample speech model found 17 lines",
+          "model_label": "Sample speech model",
           "message": null
         },
         {
@@ -268,13 +268,13 @@
             "lines": 17
           },
           "progress": null,
-          "detail": "sample text model sorted 17 lines",
-          "model_label": "sample text model",
+          "detail": "Sample text model sorted 17 lines",
+          "model_label": "Sample text model",
           "message": null
         },
         {
           "stage": "track_hands",
-          "label": "Following your hand (hand tracker)",
+          "label": "Following your hand",
           "status": "done",
           "started_at": "2026-11-29T13:20:20.400000Z",
           "finished_at": "2026-11-29T13:20:52.200000Z",
@@ -285,7 +285,7 @@
           },
           "progress": null,
           "detail": "10 points found",
-          "model_label": "hand tracker",
+          "model_label": "Sample hand tracker",
           "message": null
         },
         {
@@ -349,7 +349,7 @@
           },
           "progress": null,
           "detail": "6 signed off, 3 still open, 1 needs a look",
-          "model_label": "sample text model",
+          "model_label": "Sample text model",
           "message": null
         },
         {
@@ -439,8 +439,8 @@
             "lines": 21
           },
           "progress": null,
-          "detail": "sample speech model found 21 lines",
-          "model_label": "sample speech model",
+          "detail": "Sample speech model found 21 lines",
+          "model_label": "Sample speech model",
           "message": null
         },
         {
@@ -454,13 +454,13 @@
             "lines": 21
           },
           "progress": null,
-          "detail": "sample text model sorted 21 lines",
-          "model_label": "sample text model",
+          "detail": "Sample text model sorted 21 lines",
+          "model_label": "Sample text model",
           "message": null
         },
         {
           "stage": "track_hands",
-          "label": "Following your hand (hand tracker)",
+          "label": "Following your hand",
           "status": "done",
           "started_at": "2026-11-28T15:40:26.100000Z",
           "finished_at": "2026-11-28T15:41:10.500000Z",
@@ -471,7 +471,7 @@
           },
           "progress": null,
           "detail": "11 points found",
-          "model_label": "hand tracker",
+          "model_label": "Sample hand tracker",
           "message": null
         },
         {
@@ -535,8 +535,8 @@
             "total": 12
           },
           "progress": null,
-          "detail": "sample text model wrote 12 items",
-          "model_label": "sample text model",
+          "detail": "Sample text model wrote 12 items",
+          "model_label": "Sample text model",
           "message": null
         },
         {
@@ -550,8 +550,8 @@
             "outlined": 9
           },
           "progress": null,
-          "detail": "hand tracker outlined 9 defects",
-          "model_label": "hand tracker",
+          "detail": "Sample hand tracker outlined 9 defects",
+          "model_label": "Sample hand tracker",
           "message": null
         },
         {
@@ -568,7 +568,7 @@
           },
           "progress": null,
           "detail": "11 match the photo and what was said, 1 needs a look",
-          "model_label": "sample text model",
+          "model_label": "Sample text model",
           "message": null
         },
         {

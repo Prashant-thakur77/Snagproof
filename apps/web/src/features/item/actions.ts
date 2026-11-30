@@ -1,7 +1,6 @@
 // Item detail: which actions an item offers, and the plain words for its facts.
 // DESIGN.md "Item detail → Bottom bar": one primary action by status, plus a More sheet.
 import {
-  PROVIDER_LABEL,
   SEVERITY_LABEL,
   STATUS_LABEL,
   TRADE_LABEL,
@@ -56,11 +55,12 @@ export function moreActions(item: Pick<ItemOut, 'status' | 'dispatch'>, company:
   ];
 }
 
-/** How the defect was located, in plain words (`cloud_box`: the model's box, drawn as a rounded rectangle). */
+/** How the defect was located, in plain words. */
 export const GROUNDING_LABEL: Record<Grounding, string> = {
-  track_concept: 'Outline by hand tracker',
-  track_box: "Outline from the model's box",
-  cloud_box: 'Box from the model',
+  cloud_box: 'Outline from the cloud check',
+  outline_concept: 'Outline (sample data)',
+  outline_box: 'Outline (sample data)',
+  cloud_box_legacy: 'Box (sample data)',
   pointed_only: 'Pointed location',
   none: 'Voice only',
 };
@@ -80,11 +80,13 @@ export function showsCheck(item: Pick<ItemOut, 'status' | 'verification'>): bool
   return !(item.status === 'closed' && item.verification != null && !item.verification.consistent);
 }
 
-/** "sample text model", or "sample text model (fallback)" when cloudhost failed twice. */
+/** Who checked the item, in plain words. */
 export function checkerName(provider: Provider): string {
-  if (provider === 'vendor_fallback') return 'sample text model (fallback)';
-  if (provider === 'cloudhost') return 'sample text model';
-  return `sample text model on the ${PROVIDER_LABEL.meta}`;
+  if (provider === 'on_device') return 'Gemini Nano on this device';
+  if (provider === 'cloud') return 'Gemini in the cloud';
+  if (provider === 'cloud_retry') return 'Gemini in the cloud (after a retry)';
+  if (provider === 'rules') return 'Rules (no AI)';
+  return 'Sample text model';
 }
 
 const FIELD_LABEL: Record<string, string> = {
@@ -111,9 +113,9 @@ export function historyText(h: HistoryEntryOut): string {
   const you = h.actor === 'human';
   switch (h.action) {
     case 'edited': {
-      // A field-less edit is a whole-item write (the API notes "sample text model wrote the item"):
+      // A field-less edit is a whole-item write (the API notes "Drafted from the walk"):
       // there is no "from X to Y" to tell, so it says what happened.
-      if (!h.field) return h.note ?? (you ? 'You edited it.' : 'Written by sample text model.');
+      if (!h.field) return h.note ?? (you ? 'You edited it.' : 'Written from the walk.');
       const f = FIELD_LABEL[h.field] ?? h.field;
       return `${you ? 'You changed' : 'Changed'} the ${f} from ${valueLabel(h.field, h.from)} to ${valueLabel(h.field, h.to)}.`;
     }
@@ -134,7 +136,7 @@ export function historyText(h: HistoryEntryOut): string {
 function fallbackText(h: HistoryEntryOut): string {
   switch (h.action) {
     case 'created':
-      return 'Written by sample text model.';
+      return 'Written from the walk.';
     case 'verified':
       return 'Checked against the photo and the quote.';
     case 'flagged':

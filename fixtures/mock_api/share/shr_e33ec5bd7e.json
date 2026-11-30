@@ -49,8 +49,8 @@
       "x2": 885.9,
       "y2": 1920.0
     },
-    "grounding": "track_concept",
-    "track_concept": "cabinet knob hole"
+    "grounding": "cloud_box",
+    "outline_concept": "cabinet knob hole"
   },
   "closure": {
     "rewalk_id": "wlk_2b_rewalk",

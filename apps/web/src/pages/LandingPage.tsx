@@ -71,7 +71,7 @@ function DesktopLanding({ demoProjectId }: { demoProjectId: string | undefined }
             <span className="block">Get a punch list with proof.</span>
           </h1>
           <p className="mt-6 max-w-[560px] text-card font-normal text-pencil">
-            Point at each defect, say what’s wrong, and record the walk on camera glasses or a phone. Snagproof writes the punch list,
+            Point at each defect, say what’s wrong, and record the walk on any camera glasses or a phone. Snagproof writes the punch list,
             outlines every defect on its photo, and sends each trade its own list. On the re-walk it signs off what was fixed.
           </p>
 
@@ -114,7 +114,7 @@ function DesktopLanding({ demoProjectId }: { demoProjectId: string | undefined }
           </div>
 
           <p className="mt-8 max-w-[600px] text-secondary text-pencil">
-            Built with sample speech model, hand tracker and sample text model.
+            Built with Sample speech model, Sample hand tracker and Sample text model.
           </p>
         </section>
 
@@ -140,9 +140,9 @@ function DesktopLanding({ demoProjectId }: { demoProjectId: string | undefined }
           </h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {[
-              ['sample speech model', 'Listens to the walk', 'Every sentence, with when it was said.'],
-              ['hand tracker', 'Follows your hand', 'Finds each place you pointed and outlines the defect next to your fingertip.'],
-              ['sample text model', 'Writes and checks each item', 'Summary, action, trade, room and severity, then checks each item against its own photo and quote.'],
+              ['Sample speech model', 'Listens to the walk', 'Every sentence, with when it was said.'],
+              ['Sample hand tracker', 'Follows your hand', 'Finds each place you pointed and outlines the defect next to your fingertip.'],
+              ['Sample text model', 'Writes and checks each item', 'Summary, action, trade, room and severity, then checks each item against its own photo and quote.'],
             ].map(([model, title, body]) => (
               <li key={model} className="rounded-card border border-hairline p-5">
                 <p className="text-card font-semibold text-graphite">{title}</p>

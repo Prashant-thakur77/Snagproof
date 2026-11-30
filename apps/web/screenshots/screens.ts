@@ -81,7 +81,7 @@ export async function routeLongLabelItem(page: Page) {
   await page.route('**/mock-api/items/itm_2b_12.json', async (route) => {
     const item = await (await route.fetch()).json();
     const [created, ...rest] = item.history;
-    const wrote = { at: created.at, actor: 'model', action: 'edited', field: null, from: null, to: null, note: 'sample text model wrote the item' };
+    const wrote = { at: created.at, actor: 'model', action: 'edited', field: null, from: null, to: null, note: 'Drafted from the walk' };
     item.history = [created, wrote, ...rest];
     await route.fulfill({ json: item });
   });
@@ -217,7 +217,7 @@ export const SCREENS: Screen[] = [
   },
   {
     // The same item scrolled to History: the field-less "edited" entry the pipeline writes shows its note
-    // ("sample text model wrote the item"), never "Changed the item from nothing to nothing."
+    // ("Drafted from the walk"), never "Changed the item from nothing to nothing."
     name: 'item-needs-look-long-label-history',
     checklist: '3. Item detail: History with the model\'s whole-item write, and the long-label bottom bar',
     path: '/items/itm_2b_12',

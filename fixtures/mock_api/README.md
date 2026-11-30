@@ -64,7 +64,7 @@ drops the hand. Each pointing event is a `Point` (`points` in walk detail, numbe
 - **`wlk_2b_first`**: first walk, ready. camera glasses, portrait 1080×1920, 153.5 s in 2 clips
   (`walk1_a.mp4` 82.4 s + `walk1_b.mp4` 71.1 s at offset 82.4). 21 transcript lines, 11 points
   (`pnt_2b1_01`–`11`; item #11 was described without pointing), job `job_2b_first`. It took 1 min 52 s
-  and cost about $0.44, including one `vendor_fallback` verify call.
+  and cost about $0.44, including one `sample-fallback` verify call.
 - **`wlk_2b_rewalk`**: re-walk of `wlk_2b_first`, ready. 104 s, 17 lines (10 status updates). The
   inspector points at each spot again (`pnt_2b2_01`–`10`). Result: "6 signed off. 3 still open. 1 needs a look."
 
@@ -72,13 +72,13 @@ drops the hand. Each pointing event is a `Point` (`points` in walk detail, numbe
 |---|---|---|---|---|---|---|---|
 | 1 | `itm_2b_01` | Missing cabinet knob | Kitchen | carpentry_millwork | cosmetic | closed | before/after |
 | 2 | `itm_2b_02` | Coffee drips on counter | Kitchen | cleaning | cosmetic | needs_review | "Marked fixed on the re-walk, but the defect is still visible." |
-| 3 | `itm_2b_03` | Bulb out above the sink | Kitchen | electrical | functional | closed | grounding `track_box` |
+| 3 | `itm_2b_03` | Bulb out above the sink | Kitchen | electrical | functional | closed | grounding `cloud_box` |
 | 4 | `itm_2b_04` | Loose towel bar | Bathroom | general | functional | closed | human trade edit (carpentry → general), sent twice |
 | 5 | `itm_2b_05` | Toothpaste splatter on mirror | Bathroom | cleaning | cosmetic | closed | |
 | 6 | `itm_2b_06` | Door doesn't latch | Bedroom | doors_hardware | functional | closed | |
 | 7 | `itm_2b_07` | Scuff marks on wall | Bedroom | painting | cosmetic | dispatched | still open, sent again Nov 4 |
 | 8 | `itm_2b_08` | Switch plate crooked | Hallway | electrical | cosmetic | dispatched | still open, sent again Nov 4 |
-| 9 | `itm_2b_09` | Window screen missing | Living room | windows_glazing | functional | open | never sent (no contact channel); verified by `vendor_fallback` |
+| 9 | `itm_2b_09` | Window screen missing | Living room | windows_glazing | functional | open | never sent (no contact channel); verified by `sample-fallback` |
 | 10 | `itm_2b_10` | Sawdust on floor | Living room | cleaning | cosmetic | closed | grounding `pointed_only` (dot, no outline) |
 | 11 | `itm_2b_11` | Outlet cover cracked | Bedroom | electrical | **safety** | dispatched | voice-only (no point, `point_id` null), grounding `none`; not checked on re-walk |
 | 12 | `itm_2b_12` | Dent in closet door | Bedroom | general | cosmetic | needs_review | pointed, but the photo shows no dent: verification `consistent: false`, "The frame doesn't show the defect described." |

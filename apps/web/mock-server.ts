@@ -8,7 +8,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 
 export const MOCK_PREFIX = '/mock-api/';
-export const FIXTURES_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '../fixtures/mock_api');
+export const FIXTURES_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../fixtures/mock_api');
 
 const TYPES: Record<string, string> = {
   '.json': 'application/json; charset=utf-8',
