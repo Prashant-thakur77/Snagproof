@@ -11,8 +11,10 @@ export function Providers({ children, client }: { children: ReactNode; client?: 
   return (
     <QueryClientProvider client={qc}>
       <ProjectProvider>
-        <LiveSync />
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          <LiveSync />
+          {children}
+        </ToastProvider>
       </ProjectProvider>
     </QueryClientProvider>
   );

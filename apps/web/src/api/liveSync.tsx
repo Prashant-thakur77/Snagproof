@@ -9,14 +9,22 @@ import { collection, onSnapshot } from 'firebase/firestore';
 import { activate, onConfigUpdate } from 'firebase/remote-config';
 import { firestore, loadRemoteConfig, remoteConfig } from '../firebase/app';
 import { setRemoteConfig } from '../ai/device';
+import { useToast } from '../components';
 import { DATA_MODE } from './client';
 import { useCurrentProject } from './project';
 
 const SAMPLE = (id: string) => id.startsWith('prj_');
 
+/** Client-side navigation without a router hook: data routers follow popstate. */
+function go(path: string) {
+  window.history.pushState({}, '', path);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+}
+
 export function LiveSync() {
   const qc = useQueryClient();
   const { projectId } = useCurrentProject();
+  const toast = useToast();
 
   useEffect(() => {
     if (DATA_MODE !== 'firebase' || !projectId || SAMPLE(projectId)) return;
@@ -34,7 +42,26 @@ export function LiveSync() {
       onSnapshot(
         collection(db, 'projects', projectId, 'items'),
         { includeMetadataChanges: false },
-        () => refresh('items', [['items', projectId], ['item'], ['project', projectId], ['projects'], ['trades', projectId], ['walk'], ['processing']]),
+        (snap) => {
+          const wasFirst = first.items;
+          refresh('items', [['items', projectId], ['item'], ['project', projectId], ['projects'], ['trades', projectId], ['walk'], ['processing']]);
+          if (wasFirst) return;
+          // Items another device just synced (this device's own writes are still pending, so they're skipped).
+          const fresh = snap
+            .docChanges()
+            .filter((c) => c.type === 'added' && !c.doc.metadata.hasPendingWrites)
+            .map((c) => ({ id: c.doc.id, number: Number(c.doc.data().number ?? 0), title: String(c.doc.data().title ?? 'New item') }));
+          if (fresh.length === 1) {
+            const it = fresh[0];
+            toast.show(`New from the field: #${it.number} ${it.title}`, {
+              tone: 'info',
+              durationMs: 6000,
+              action: { label: 'Open', onClick: () => go(`/items/${encodeURIComponent(`${projectId}~${it.id}`)}`) },
+            });
+          } else if (fresh.length > 1) {
+            toast.show(`${fresh.length} new items from the field`, { tone: 'info', durationMs: 6000, action: { label: 'View', onClick: () => go('/app') } });
+          }
+        },
         () => {},
       ),
       onSnapshot(
@@ -49,7 +76,7 @@ export function LiveSync() {
       ),
     ];
     return () => unsubs.forEach((u) => u());
-  }, [projectId, qc]);
+  }, [projectId, qc, toast]);
 
   useEffect(() => {
     if (DATA_MODE !== 'firebase') return;
