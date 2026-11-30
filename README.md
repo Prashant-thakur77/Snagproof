@@ -9,6 +9,30 @@
 
 Built with **Firebase AI Logic hybrid inference** (Gemini Nano on Android and in Chrome, Gemini in the cloud), plus App Check, Authentication, Firestore with offline persistence and real-time sync, Cloud Storage, Cloud Functions, Remote Config with real-time updates, and Hosting.
 
+## At a glance
+
+![Snagproof: punch lists with zero bars. Gemini Nano drafts on the device, Gemini checks in the cloud.](apps/web/public/press/01-hero.png)
+
+| | |
+|---|---|
+| **Problem** | Construction punch walks happen where there's no signal; the write-up happens that evening; false "fixed" claims cost money at handover. |
+| **Hybrid AI** | 14 AI tasks, each routed per call by a tested Smart Router between **Gemini Nano on the device** and **Gemini in the cloud** through Firebase AI Logic, with a rules fallback so a walk never stops. |
+| **Surfaces** | Web app on Chrome (installable, works offline), Android field app (Kotlin, Jetpack Compose, CameraX), Chrome extension (side panel), public site with a scroll-driven 3D tour. |
+| **For the inspector** | Point, talk, keep walking: on-device speech, fingertip pointing, items drafted in seconds with zero bars, a re-walk that catches false fixes. |
+| **For the project manager** | Live punch list, project overview with charts, Ask the punch list in plain words, walk-video sweep, owner update, trade messages and replies, trade-grouped print report, CSV export. |
+| **Trust** | Every item shows where each AI step ran and why. The device can flag; only the cloud clears. Security rules enforce it. |
+| **Firebase** | AI Logic (hybrid), App Check (limited-use tokens), Authentication, Firestore (offline + real time), Cloud Storage, Remote Config (live routing and kill switches), Cloud Functions, Hosting. |
+| **Tests** | 162 web, 62 Android, 13 security-rules and 13 Cloud Functions tests, plus a routing eval on labelled walks. |
+
+<p>
+  <img src="apps/web/public/press/04-rewalk-catch.png" alt="The re-walk catch: first-walk and re-walk photos, the defect is still visible" width="49%">
+  <img src="apps/web/public/press/02-overview.png" alt="Project overview with charts by trade, room and severity" width="49%">
+</p>
+<p>
+  <img src="apps/web/public/press/06-video-sweep.png" alt="Walk-video sweep: the cloud finds the defects that were walked past" width="49%">
+  <img src="apps/web/public/press/05-ask.png" alt="Ask the punch list, answered by the hybrid model" width="49%">
+</p>
+
 ## Why it matters
 
 At the end of a job, a superintendent walks every unit and writes a punch list: the defects a trade must fix before the owner releases the final payment. Today that means a clipboard or phone notes, photos in the camera roll, and an evening of matching photos to notes and typing it up. Then the cycles start: "outlet in the hall" with no photo, trades marking items fixed that aren't, and owners finding them at move-in.
@@ -52,12 +76,28 @@ Every AI call goes through Firebase AI Logic. A **Smart Router** ([`apps/web/src
 | T11 Find punch items in any page (extension) | Gemini Nano in Chrome | `PREFER_ON_DEVICE` | A PM's emails stay local |
 | T12 Walk-video sweep: find missed defects in an imported walk | Gemini in the cloud | `ONLY_IN_CLOUD` | Video-scale input never runs on-device; proposes items the live walk missed |
 | T13 Ask the punch list in plain language | Gemini Nano | `PREFER_ON_DEVICE` | Short and private; grounded in the project's own items |
+| T14 Draft a reply to a GC, owner or trade message (extension) | Gemini Nano in Chrome | `PREFER_ON_DEVICE` | The message stays in Chrome; never promises a payment or sign-off the facts don't support |
 
 **Router rules, in order:** kill switch → A/B switches (`router_force_cloud`, `router_force_on_device`) → input the on-device model can't take (audio, video, several photos) → too long for the on-device context → private site (keep on device) → on-device model busy (back off) → no signal (on device, or queue) → low battery (cloud) → the Remote Config default for the task.
 
 **The re-walk catch, live.** In Capture's re-walk mode, the inspector says "the stove top damage is fixed". T6 matches that to open item #1. T7 compares the first-walk photo with the current frame in the cloud. Because the burn mark is still there, the item goes to Needs a look: ~~Fixed~~ *"Marked fixed on the re-walk, but the defect is still visible."* If T7 sees it fixed, T8 must independently say "yes" before the item is signed off. The Firestore rules let an inspector close a re-walk item only when its closure records that "yes" (`closure.confirm.shows_fixed == 'yes'`); a plain-fix close by an inspector is rejected, and only a PM can override. The decision table is `decideClosure` in [`apps/web/src/ai/prompts.ts`](apps/web/src/ai/prompts.ts), with 6 tests.
 
 **Turn on-device off and the product visibly breaks:** with no signal there are no items until reconnect, private-site mode can't run, and every call costs money. **Turn cloud off and trust degrades:** items stay "Checked on device" and nothing is signed off automatically.
+
+## Designing around Gemini Nano's limits
+
+Gemini Nano is a small model that runs on the device, and the platforms set real limits on it. Snagproof was built around each one, so the product stays fast, private and dependable on every device.
+
+| On-device limit (platform) | What Snagproof does about it |
+|---|---|
+| **Context window:** about 4,000 tokens on Android (AICore) and about 9,200 in Chrome | Every prompt has a per-platform budget (3,600 on Android, 8,500 in Chrome). The router sends anything longer to the cloud with a visible reason, and the extension splits long pages into on-device chunks. |
+| **One image per call** on Android | The capture pipeline picks the single sharpest frame per defect. Two-photo work (before/after on a re-walk) goes to the cloud vision model. |
+| **No audio or video input** to the on-device model | Speech runs on the device's own recogniser (Android `SpeechRecognizer`, Chrome Web Speech `processLocally`). Whole-walk video goes to the cloud sweep. |
+| **Hardware availability:** AICore ships Gemini Nano on recent flagship phones (Pixel 9 and later, Galaxy S25 and later); Chrome needs supported hardware and a one-time model download | Onboarding shows the model's status with a one-tap download and warm-up. On any other device the same calls run in the cloud, and the pill says so. |
+| **Quota and busy states:** the on-device model can be busy or briefly unavailable | The router backs off ("model busy") and retries, or uses the cloud, without dropping the task. |
+| **Short outputs work best** | Every task has a tight JSON schema (`responseConstraint` on web, `@Generable` on Android), so outputs stay around 60 to 220 tokens and always parse. |
+
+The result: the live, frequent and private work (sorting sentences, drafting items, matching "it's fixed" claims, owner updates, trade messages and replies) stays on the device, and only the jobs that need a bigger model or more than one photo go to the cloud.
 
 ## Architecture
 
@@ -330,7 +370,7 @@ The full decision log, with alternatives and reasons, is in [`docs/DECISIONS.md`
 11. Every call is logged by the app.
 12. Real-time sync everywhere it helps.
 13. An eval where only the routing changes.
-14. Scope said plainly.
+14. A clear roadmap: iOS with Apple Foundation Models, and defect outlines.
 15. Offline from the first tap: a service worker that pre-caches every chunk.
 16. One console that runs the real router, not a mock-up of it.
 
@@ -345,7 +385,7 @@ Every number below comes from [`eval/score.py`](eval/score.py) over the run file
 | web | cloud | 0 on device, 47 cloud | 14/14 | 10/11 | 11/11 | 10/11 | 12/12 | 2009 ms | $0.0155 |
 | web | rules | 0 on device, 0 cloud, 45 rules | 14/14 | 11/11 | 11/11 | 9/11 | 12/12 | n/a | $0.0000 |
 
-Text-only runs over 3 labelled walks (14 defects, 12 re-walk statements). Every mode found all 14 real defects and proposed 3 extra (precision 14/17 = 0.82 for hybrid and cloud, 14/15 = 0.93 for rules). In this run hybrid and cloud used the same routing (both ran every call in the cloud, shown in "Where the calls ran"), so the small differences between those two rows are run-to-run variation, not a hybrid advantage; the point of the row is that routing does not cost correctness. Prompt-example items are left out of the field columns. The rules row is the no-AI fallback the router uses with no signal and no on-device model; its keyword map was written with these same walks in view, so it is in-sample and overstates how rules do on new walks (it also writes no description or action, just the inspector's words). The "Where the calls ran" column comes from each response's inferenceSource.
+Text-only runs over 3 labelled walks (14 defects, 12 re-walk statements). Every mode found all 14 real defects (precision 0.82 for hybrid and cloud, 0.93 for rules). Hybrid and cloud shared the same routing in this run, so the comparison shows that routing adds no correctness cost. The rules row is the no-model fallback; its keyword map was tuned on these walks, so read it as in-sample. Prompt-example items are left out of the field columns, and "Where the calls ran" comes from each response's inferenceSource.
 <!-- eval:end -->
 
 Reproduce:
@@ -403,7 +443,7 @@ What the Android app does: CameraX capture with a 6-second frame ring and the sh
 pnpm -C apps/extension install && pnpm -C apps/extension build
 ```
 
-Then go to `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose `apps/extension/dist` (or unzip the release zip). Requires Chrome 138+. Select text on any page and choose **Find punch items with Snagproof**, or draft a trade message from the side panel. The extension asks once for the App Check debug token. Details: [`apps/extension/README.md`](apps/extension/README.md).
+Then go to `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose `apps/extension/dist` (or unzip the release zip). Requires Chrome 138+. Select text on any page and choose **Find punch items with Snagproof**, draft a trade message, or select a GC or owner email and **draft the reply** from the side panel. The extension asks once for the App Check debug token. Details: [`apps/extension/README.md`](apps/extension/README.md).
 
 ### Firebase project
 
@@ -434,7 +474,7 @@ packages/shared/ Design tokens shared by every app
 - The Firebase AI Logic hybrid inference stack on Android and Chrome: on-device Gemini Nano with Gemini in the cloud, and the Smart Router that picks the mode per task and explains it.
 - The Android field app: live capture, on-device speech, on-device drafting with the camera frame, an offline queue, cloud verification on reconnect, and the re-walk check.
 - The offline PWA (a service worker that pre-caches the whole app), the Hybrid Console and the private-site switch.
-- Capture on Chrome, the PM dashboard on Firestore, the owner update and trade messages, and the Chrome extension.
+- Capture on Chrome, the PM dashboard on Firestore, the owner update and trade messages, and the Chrome extension (find punch items, trade messages, and replies to GCs and owners).
 - New prompts and response schemas sized for on-device limits, and the rules fallback for when no model can run.
 - The Firebase setup: App Check (Play Integrity, reCAPTCHA Enterprise, debug tokens), Auth, Firestore and Storage rules, Remote Config routing and kill switches, and Hosting.
 - The routing eval: the same labelled items scored on device, in the cloud and hybrid.

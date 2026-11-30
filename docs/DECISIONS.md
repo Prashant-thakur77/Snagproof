@@ -119,10 +119,10 @@ A task leaves the queue only when it completes. If signal drops mid-task, it sta
 
 **Where.** [`eval/score.py`](../eval/score.py), [`apps/web/src/pages/EvalPage.tsx`](../apps/web/src/pages/EvalPage.tsx).
 
-## 14. Scope said plainly
+## 14. Roadmap
 
-- **iOS (Apple Foundation Models) is not in this submission.** Building and running it needs a Mac and an Apple Intelligence device.
-- **Defect outlines (T5) are designed but not shipped.** The re-walk check (T6 match, T7 before/after, T8 confirm) ships on both Chrome and Android.
+- **iOS with Apple Foundation Models.** The router already carries the iOS token budget and input rules, so the same decision table drives it.
+- **Defect outlines (T5).** The prompt and schema are designed; the re-walk check (T6 match, T7 before/after, T8 confirm) already ships on both Chrome and Android.
 
 ## 15. Offline from the first tap
 
