@@ -17,6 +17,7 @@ import { EmptyState, ButtonLink } from './components';
 import AiCheckPage from './pages/AiCheckPage';
 import CapturePage from './pages/CapturePage';
 import AssistantPage from './pages/AssistantPage';
+import EvalPage from './pages/EvalPage';
 import { siteRoutes } from './site/routes';
 
 /** Desktop (>= 768 px): the app in a centered 440 px column on Primer with hairline edges. */
@@ -56,6 +57,7 @@ export const routes: RouteObject[] = [
   { path: '/landing', element: <LandingPage /> },
   { path: '/check', element: <AiCheckPage /> },
   { path: '/capture', element: <CapturePage /> },
+  { path: '/eval', element: <EvalPage /> },
   ...siteRoutes,
   {
     element: <AppColumn />,
