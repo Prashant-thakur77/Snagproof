@@ -35,7 +35,7 @@ describe('router', () => {
     ['/walks/wlk_2b_first/processing', 'How this walk was processed'],
     ['/trades/electrical', 'Ace Electric'],
     ['/walks', 'Walks'],
-    ['/record', 'Record a walk'],
+    ['/record', 'Capture a walk'],
     ['/trades', 'Trades'],
   ])('renders %s', async (path, heading) => {
     renderAt(path);

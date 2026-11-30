@@ -1,6 +1,7 @@
 // Punch list (home), DESIGN.md "Punch list".
 // Segments, filter chips with sheets, search/group/sort, Needs a look pinned first, compact rows with a
 // play button that opens Play this moment in place. Every filter lives in the URL.
+import { Link } from 'react-router';
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
@@ -79,6 +80,10 @@ export default function PunchListPage() {
         titleLabel={project.data ? `${project.data.name}. Switch project.` : undefined}
       />
       <DemoBanner />
+      <div className="flex flex-wrap gap-x-4 px-4 pt-2 text-body">
+        <Link to="/capture" className="inline-flex min-h-11 items-center text-tape-ink underline">Capture a walk on this computer</Link>
+        <Link to="/assistant" className="inline-flex min-h-11 items-center text-tape-ink underline">Write the owner update</Link>
+      </div>
 
       {!firstRun && (
         <div className="px-4 pt-3">
@@ -150,7 +155,7 @@ export default function PunchListPage() {
           <EmptyState
             title="No walks yet."
             body="Point at each problem, say what’s wrong, and record the walk."
-            action={<ButtonLink to="/record">Record a walk</ButtonLink>}
+            action={<ButtonLink to="/capture">Capture a walk</ButtonLink>}
           />
         ) : shownCount === 0 ? (
           hasFilters(view) ? (

@@ -16,6 +16,7 @@ import WalksPage from './pages/WalksPage';
 import { EmptyState, ButtonLink } from './components';
 import AiCheckPage from './pages/AiCheckPage';
 import CapturePage from './pages/CapturePage';
+import AssistantPage from './pages/AssistantPage';
 import { siteRoutes } from './site/routes';
 
 /** Desktop (>= 768 px): the app in a centered 440 px column on Primer with hairline edges. */
@@ -73,6 +74,7 @@ export const routes: RouteObject[] = [
         ],
       },
       { path: '/items/:id', element: <ItemDetailPage /> },
+      { path: '/assistant', element: <AssistantPage /> },
       { path: '/share/item/:token', element: <SharePage /> },
       { path: '/dev/components', element: <GalleryPage /> },
       { path: '*', element: <NotFound /> },
