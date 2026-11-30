@@ -15,6 +15,7 @@ import ProcessedPage from './pages/ProcessedPage';
 import RewalkPage from './pages/RewalkPage';
 import WalksPage from './pages/WalksPage';
 import { EmptyState, ButtonLink } from './components';
+import AiCheckPage from './pages/AiCheckPage';
 
 /** Desktop (>= 768 px): the app in a centered 440 px column on Primer with hairline edges. */
 function AppColumn() {
@@ -56,6 +57,7 @@ function NotFound() {
 
 export const routes: RouteObject[] = [
   { path: '/landing', element: <LandingPage /> },
+  { path: '/check', element: <AiCheckPage /> },
   {
     element: <AppColumn />,
     children: [

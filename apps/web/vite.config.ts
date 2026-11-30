@@ -4,8 +4,6 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { mockApiPlugin } from './mock-server.ts';
 
-const API = 'http://localhost:8000';
-
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   // Live by default: `pnpm build` and `pnpm dev` talk to the API. Mocks are for tests
@@ -19,17 +17,12 @@ export default defineConfig(({ mode }) => {
       'import.meta.env.VITE_DATA': JSON.stringify(dataMode),
     },
     build: {
-      outDir: '../snagproof/static',
+      outDir: 'dist',
       emptyOutDir: true,
       assetsDir: 'assets',
     },
     server: {
       port: 5173,
-      proxy: {
-        '/api': API,
-        '/media': API,
-        '/healthz': API,
-      },
     },
     preview: { port: 4173 },
     test: {
