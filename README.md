@@ -312,7 +312,7 @@ On web, the same `Schema` object is sent as the cloud `responseSchema` and as Ch
 | **React 19**, **TanStack Query**, **Vite**, **Tailwind** | Web app |
 | **Chrome MV3** side panel, context menus, `chrome.scripting` | Extension |
 | **Playwright**, **Python** (scipy Hungarian matching) | The routing eval |
-| **Vitest**, **JUnit**, **Firebase emulators** | 159 web tests, 62 Android tests, 13 security-rules tests, 13 Cloud Functions tests (10 unit, 3 emulator) |
+| **Vitest**, **JUnit**, **Firebase emulators** | 162 web tests, 62 Android tests, 13 security-rules tests, 13 Cloud Functions tests (10 unit, 3 emulator) |
 
 ## Engineering decisions
 
@@ -375,7 +375,7 @@ To register your own debug token for your own Firebase project: Firebase console
 ```bash
 pnpm -C apps/web install
 pnpm -C apps/web dev          # http://localhost:5173 (use ?judge=<token> once for App Check)
-pnpm -C apps/web test         # 159 tests
+pnpm -C apps/web test         # 162 tests
 pnpm -C apps/web build && firebase deploy --only hosting
 ```
 

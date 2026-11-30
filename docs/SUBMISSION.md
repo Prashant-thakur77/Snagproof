@@ -44,7 +44,7 @@ We read `response.inferenceSource` on every call and log it to Firestore, becaus
 - **Asymmetric trust:** the on-device check can only flag an item; only the cloud check clears it, and the security rules let an inspector close a re-walk item only when the closure records the cloud's "yes".
 - **Offline queue:** each cloud task runs exactly once per item, and it stays queued if signal drops mid-call. Items drafted with rules while offline are re-drafted by the model on reconnect.
 - **Security:** App Check with limited-use tokens on every AI call; Firestore and Storage rules per project and role, covered by 13 emulator tests (which caught and closed a real wildcard hole).
-- **Tests:** 147 web, 62 Android and 13 rules tests. Architecture diagrams and the decision log are in the README and `docs/DECISIONS.md`.
+- **Tests:** 162 web, 62 Android and 13 rules tests. Architecture diagrams and the decision log are in the README and `docs/DECISIONS.md`.
 
 ## Firebase products
 
@@ -80,7 +80,7 @@ From `eval/score.py` on labelled walks; the same items in every routing mode (se
 ## What's next
 
 - iOS with Apple Foundation Models.
-- Live glasses streams through a capture-source adapter. Imported glasses videos already work through the share sheet.
+- Imported walk videos already work on the web: the walk-video sweep (`/sweep`) scans a recording from smart glasses, a helmet cam or a phone and proposes the defects that were missed. Live glasses streams through the same capture-source adapter are next.
 - Trade dispatch over Slack and email through Cloud Functions.
 
 ## Testing instructions (for the private "testing" field)
