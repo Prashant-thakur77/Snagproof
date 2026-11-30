@@ -6,6 +6,7 @@ Items used as prompt examples (walk1 #2, #6, #9) are left out of the trade/room/
 
 | Platform | Mode | Gemini Nano | Defects found | Precision | Trade | Room | Severity | Re-walk claims read right | Calls on device | Calls in cloud | Failed |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| web | hybrid | unavailable | 1.00 (14/14) | 0.82 (14/17) | 1.00 (11/11) | 1.00 (11/11) | 1.00 (11/11) | 1.00 (12/12) | 0 | 47 | 0 |
 | web | cloud | unavailable | 1.00 (14/14) | 0.82 (14/17) | 0.91 (10/11) | 1.00 (11/11) | 0.91 (10/11) | 1.00 (12/12) | 0 | 47 | 0 |
 | web | rules | unavailable | 0.79 (11/14) | 1.00 (11/11) | 0.00 (0/8) | 1.00 (8/8) | 0.62 (5/8) | 1.00 (12/12) | 0 | 0 | 0 |
 
@@ -13,15 +14,37 @@ Items used as prompt examples (walk1 #2, #6, #9) are left out of the trade/room/
 
 | Platform | Mode | Task:where | n | p50 | p95 |
 |---|---|---|---|---|---|
+| web | hybrid | T1:in_cloud | 30 | 1826 | 2696 |
+| web | hybrid | T2:in_cloud | 17 | 1915 | 5289 |
 | web | cloud | T1:in_cloud | 30 | 1846 | 2499 |
 | web | cloud | T2:in_cloud | 17 | 2009 | 2169 |
 
 ## Estimated cloud cost per run (USD)
 
+- web / hybrid: $0.01548
 - web / cloud: $0.01555
 - web / rules: $0.00000
 
 ## Per-item results
+
+### web / hybrid
+- walk1: 12 of 12 labels matched, 15 items drafted
+  - #1 Coffee stains on kitchen counter: trade cleaning (label cleaning), room Kitchen (label Kitchen), severity cosmetic (label cosmetic)
+  - #2 Range hood light bulb missing: trade electrical (label electrical), room Kitchen (label Kitchen), severity functional (label functional) (prompt example)
+  - #3 Stove top damaged: trade appliances (label appliances), room Kitchen (label Kitchen), severity functional (label functional)
+  - #4 Light switch missing screw: trade electrical (label electrical), room Kitchen (label Kitchen), severity cosmetic (label cosmetic)
+  - #5 Toothpaste smudge on mirror: trade cleaning (label cleaning), room Bathroom (label Bathroom), severity cosmetic (label cosmetic)
+  - #6 Cabinet knob missing: trade carpentry_millwork (label carpentry_millwork), room Bathroom (label Bathroom), severity cosmetic (label cosmetic) (prompt example)
+  - #7 Fire alarm missing: trade electrical (label electrical), room Living room (label Living room), severity safety (label safety)
+  - #8 Window screen loose: trade windows_glazing (label windows_glazing), room Living room (label Living room), severity functional (label functional)
+  - #9 Pencil marks and screws on wall: trade painting (label painting), room Living room (label Living room), severity cosmetic (label cosmetic) (prompt example)
+  - #10 Wall nick in bedroom: trade painting (label painting), room Bedroom (label Bedroom), severity cosmetic (label cosmetic)
+  - #11 Loose and twisted outlet cover: trade electrical (label electrical), room Hallway (label Hallway), severity safety (label safety)
+  - #12 Pencil marks on hallway wall: trade painting (label painting), room Hallway (label Hallway), severity cosmetic (label cosmetic)
+- walk2 (re-walk): 12 of 12 claims read right; planted false claims: #3 said fixed, #12 said fixed
+- walk3: 2 of 2 labels matched, 2 items drafted
+  - #13 Mold in detergent compartment: trade cleaning (label cleaning), room Laundry room (label Laundry room), severity functional (label functional)
+  - #14 Spilled detergent on laundry machine: trade cleaning (label cleaning), room Laundry room (label Laundry room), severity cosmetic (label cosmetic)
 
 ### web / cloud
 - walk1: 12 of 12 labels matched, 15 items drafted
