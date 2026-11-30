@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Snagproof">
+  <rect x="12" y="78" width="16" height="22" fill="#1F1C19"/>
+  <rect x="34" y="62" width="16" height="38" fill="none" stroke="#1F1C19" stroke-width="4"/>
+  <rect x="56" y="46" width="16" height="54" fill="none" stroke="#1F1C19" stroke-width="4"/>
+  <g transform="rotate(-8 92 52)">
+    <path d="M78 18H106L109 24L105 30L110 36L105 42L109 48L105 54L109 60L105 66L109 72L105 78L108 84H78L75 78L79 72L74 66L79 60L75 54L79 48L74 42L79 36L75 30L79 24Z" fill="#6CB2EC"/>
+    <path d="M84 52L91 59L103 42" fill="none" stroke="#1F1C19" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

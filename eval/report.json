@@ -1,0 +1,727 @@
+{
+ "runs": [
+  {
+   "mode": "cloud",
+   "nano": "unavailable",
+   "walks": {
+    "walk1": {
+     "matched": 12,
+     "labels": 12,
+     "items": 15,
+     "rows": [
+      {
+       "label": 1,
+       "title": "Coffee stains on counter",
+       "trade": [
+        "cleaning",
+        "cleaning"
+       ],
+       "room": [
+        "Kitchen",
+        "Kitchen"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 2,
+       "title": "Range hood light bulb missing",
+       "trade": [
+        "electrical",
+        "electrical"
+       ],
+       "room": [
+        "Kitchen",
+        "Kitchen"
+       ],
+       "severity": [
+        "functional",
+        "functional"
+       ],
+       "fewshot": true
+      },
+      {
+       "label": 3,
+       "title": "Stove top damaged",
+       "trade": [
+        "appliances",
+        "appliances"
+       ],
+       "room": [
+        "Kitchen",
+        "Kitchen"
+       ],
+       "severity": [
+        "functional",
+        "functional"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 4,
+       "title": "Light switch missing a screw",
+       "trade": [
+        "electrical",
+        "electrical"
+       ],
+       "room": [
+        "Kitchen",
+        "Kitchen"
+       ],
+       "severity": [
+        "cosmetic",
+        "functional"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 5,
+       "title": "Toothpaste smudge on mirror",
+       "trade": [
+        "cleaning",
+        "cleaning"
+       ],
+       "room": [
+        "Bathroom",
+        "Bathroom"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 6,
+       "title": "Cabinet knob missing",
+       "trade": [
+        "carpentry_millwork",
+        "carpentry_millwork"
+       ],
+       "room": [
+        "Bathroom",
+        "Bathroom"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": true
+      },
+      {
+       "label": 7,
+       "title": "Fire alarm missing",
+       "trade": [
+        "electrical",
+        "electrical"
+       ],
+       "room": [
+        "Living room",
+        "Living room"
+       ],
+       "severity": [
+        "safety",
+        "safety"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 8,
+       "title": "Window screen not attached",
+       "trade": [
+        "windows_glazing",
+        "windows_glazing"
+       ],
+       "room": [
+        "Living room",
+        "Living room"
+       ],
+       "severity": [
+        "functional",
+        "functional"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 9,
+       "title": "Pencil marks and screws in wall",
+       "trade": [
+        "painting",
+        "painting"
+       ],
+       "room": [
+        "Living room",
+        "Living room"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": true
+      },
+      {
+       "label": 10,
+       "title": "Wall nick needs painting",
+       "trade": [
+        "painting",
+        "painting"
+       ],
+       "room": [
+        "Bedroom",
+        "Bedroom"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 11,
+       "title": "Loose and twisted outlet cover",
+       "trade": [
+        "electrical",
+        "electrical"
+       ],
+       "room": [
+        "Hallway",
+        "Hallway"
+       ],
+       "severity": [
+        "safety",
+        "safety"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 12,
+       "title": "Pencil marks on wall",
+       "trade": [
+        "painting",
+        "painting"
+       ],
+       "room": [
+        "Hallway",
+        "Hallway"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": false
+      }
+     ]
+    },
+    "walk2": {
+     "claims": [
+      {
+       "label": 1,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 2,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 3,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": true
+      },
+      {
+       "label": 4,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 5,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 6,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 7,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 8,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 9,
+       "said": "not_fixed",
+       "truth": "not_fixed",
+       "planted": false
+      },
+      {
+       "label": 10,
+       "said": "not_fixed",
+       "truth": "not_fixed",
+       "planted": false
+      },
+      {
+       "label": 11,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 12,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": true
+      }
+     ]
+    },
+    "walk3": {
+     "matched": 2,
+     "labels": 2,
+     "items": 2,
+     "rows": [
+      {
+       "label": 13,
+       "title": "Mold in detergent compartment",
+       "trade": [
+        "cleaning",
+        "appliances"
+       ],
+       "room": [
+        "Laundry room",
+        "Laundry room"
+       ],
+       "severity": [
+        "functional",
+        "functional"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 14,
+       "title": "Spilled detergent on laundry machine",
+       "trade": [
+        "cleaning",
+        "cleaning"
+       ],
+       "room": [
+        "Laundry room",
+        "Laundry room"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": false
+      }
+     ]
+    }
+   },
+   "metrics": {
+    "recall": {
+     "num": 14,
+     "den": 14,
+     "value": 1.0
+    },
+    "precision": {
+     "num": 14,
+     "den": 17,
+     "value": 0.8235
+    },
+    "trade": {
+     "num": 10,
+     "den": 11,
+     "value": 0.9091
+    },
+    "room": {
+     "num": 11,
+     "den": 11,
+     "value": 1.0
+    },
+    "severity": {
+     "num": 10,
+     "den": 11,
+     "value": 0.9091
+    },
+    "claim_reading": {
+     "num": 12,
+     "den": 12,
+     "value": 1.0
+    },
+    "planted_claims_flagged_for_cloud_check": {
+     "num": 2,
+     "den": 2,
+     "value": 1.0
+    }
+   },
+   "calls": {
+    "total": 47,
+    "on_device": 0,
+    "in_cloud": 47,
+    "rules": 0,
+    "failed": 0
+   },
+   "latency": {
+    "T1:in_cloud": {
+     "n": 30,
+     "p50_ms": 1846,
+     "p95_ms": 2499
+    },
+    "T2:in_cloud": {
+     "n": 17,
+     "p50_ms": 2009,
+     "p95_ms": 2169
+    }
+   },
+   "est_cloud_cost_usd_per_eval_run": 0.01555,
+   "platform": "web",
+   "file": "eval/results/web/cloud.json"
+  },
+  {
+   "mode": "rules",
+   "nano": "unavailable",
+   "walks": {
+    "walk1": {
+     "matched": 11,
+     "labels": 12,
+     "items": 11,
+     "rows": [
+      {
+       "label": 1,
+       "title": "there are coffee stains stains on the right side of the coun",
+       "trade": [
+        "cleaning",
+        "general"
+       ],
+       "room": [
+        "Kitchen",
+        "Kitchen"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 2,
+       "title": "there is a light bulb missing on the range hood",
+       "trade": [
+        "electrical",
+        "general"
+       ],
+       "room": [
+        "Kitchen",
+        "Kitchen"
+       ],
+       "severity": [
+        "functional",
+        "cosmetic"
+       ],
+       "fewshot": true
+      },
+      {
+       "label": 3,
+       "title": "the stove top is damaged",
+       "trade": [
+        "appliances",
+        "general"
+       ],
+       "room": [
+        "Kitchen",
+        "Kitchen"
+       ],
+       "severity": [
+        "functional",
+        "cosmetic"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 4,
+       "title": "this light switch is missing a screw",
+       "trade": [
+        "electrical",
+        "general"
+       ],
+       "room": [
+        "Kitchen",
+        "Kitchen"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 5,
+       "title": "bathroom, there is toothpaste smudged on the mirror",
+       "trade": [
+        "cleaning",
+        "general"
+       ],
+       "room": [
+        "Bathroom",
+        "Bathroom"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 6,
+       "title": "there is a knob missing on the on the cabinet",
+       "trade": [
+        "carpentry_millwork",
+        "general"
+       ],
+       "room": [
+        "Bathroom",
+        "Bathroom"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": true
+      },
+      {
+       "label": 7,
+       "title": "living room, there is a fire alarm missing on the ceiling",
+       "trade": [
+        "electrical",
+        "general"
+       ],
+       "room": [
+        "Living room",
+        "Living room"
+       ],
+       "severity": [
+        "safety",
+        "cosmetic"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 8,
+       "title": "so it needs to be attached",
+       "trade": [
+        "windows_glazing",
+        "general"
+       ],
+       "room": [
+        "Living room",
+        "Living room"
+       ],
+       "severity": [
+        "functional",
+        "cosmetic"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 9,
+       "title": "The the wall has pencil marks and screws so it needs to be r",
+       "trade": [
+        "painting",
+        "general"
+       ],
+       "room": [
+        "Living room",
+        "Living room"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": true
+      },
+      {
+       "label": 10,
+       "title": "bedroom the wall has a a small nick so that may need to be r",
+       "trade": [
+        "painting",
+        "general"
+       ],
+       "room": [
+        "Bedroom",
+        "Bedroom"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": false
+      },
+      {
+       "label": 12,
+       "title": "And there are pencil marks on the wall as well that need to ",
+       "trade": [
+        "painting",
+        "general"
+       ],
+       "room": [
+        "Hallway",
+        "Hallway"
+       ],
+       "severity": [
+        "cosmetic",
+        "cosmetic"
+       ],
+       "fewshot": false
+      }
+     ]
+    },
+    "walk2": {
+     "claims": [
+      {
+       "label": 1,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 2,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 3,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": true
+      },
+      {
+       "label": 4,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 5,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 6,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 7,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 8,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 9,
+       "said": "not_fixed",
+       "truth": "not_fixed",
+       "planted": false
+      },
+      {
+       "label": 10,
+       "said": "not_fixed",
+       "truth": "not_fixed",
+       "planted": false
+      },
+      {
+       "label": 11,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": false
+      },
+      {
+       "label": 12,
+       "said": "fixed",
+       "truth": "fixed",
+       "planted": true
+      }
+     ]
+    },
+    "walk3": {
+     "matched": 0,
+     "labels": 2,
+     "items": 0,
+     "rows": []
+    }
+   },
+   "metrics": {
+    "recall": {
+     "num": 11,
+     "den": 14,
+     "value": 0.7857
+    },
+    "precision": {
+     "num": 11,
+     "den": 11,
+     "value": 1.0
+    },
+    "trade": {
+     "num": 0,
+     "den": 8,
+     "value": 0.0
+    },
+    "room": {
+     "num": 8,
+     "den": 8,
+     "value": 1.0
+    },
+    "severity": {
+     "num": 5,
+     "den": 8,
+     "value": 0.625
+    },
+    "claim_reading": {
+     "num": 12,
+     "den": 12,
+     "value": 1.0
+    },
+    "planted_claims_flagged_for_cloud_check": {
+     "num": 2,
+     "den": 2,
+     "value": 1.0
+    }
+   },
+   "calls": {
+    "total": 41,
+    "on_device": 0,
+    "in_cloud": 0,
+    "rules": 41,
+    "failed": 0
+   },
+   "latency": {},
+   "est_cloud_cost_usd_per_eval_run": 0.0,
+   "platform": "web",
+   "file": "eval/results/web/rules.json"
+  }
+ ]
+}

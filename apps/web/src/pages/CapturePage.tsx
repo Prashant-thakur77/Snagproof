@@ -76,7 +76,11 @@ export default function CapturePage() {
     void onDeviceSpeechStatus().then(setSpeech);
     ensureOwnProject()
       .then(setProjectId)
-      .catch((e) => setError(`Couldn't open your project: ${e instanceof Error ? e.message : String(e)}`));
+      .catch(() => {
+        // Sign-in isn't available (or the project can't be created): capture still works, items stay here.
+        setProjectId('local-only');
+        setError('Sign-in isn’t available right now, so this walk stays on this computer. Drafting still works.');
+      });
   }, []);
 
   // When signal returns, run the queued cloud checks.

@@ -1,0 +1,79 @@
+# Snagproof: submission text
+
+## Tagline
+
+Every snag, with proof. A punch-list app that drafts on the device with zero bars and checks in the cloud when signal returns.
+
+## Inspiration
+
+At the end of every construction job, a superintendent walks each unit and writes the punch list: the defects a trade must fix before the owner releases the final payment. The walk happens in basements, stairwells and new builds with no Wi-Fi, so cloud-only tools stop exactly where the defects are. The write-up happens that evening, from notes and a camera roll. Then come the disputes: "outlet in the hall" with no photo, and trades marking items fixed that aren't.
+
+## What it does
+
+An inspector walks a unit with any camera glasses or a phone, points at each problem and says what's wrong.
+
+- **On the device, as they speak:** speech is recognised locally, each sentence is sorted (defect, room, "it's fixed"), and Gemini Nano drafts the punch item (title, trade, room, severity, action) from the words and the clearest camera frame. It works with zero bars.
+- **When signal returns:** queued cloud checks run exactly once per item. Gemini in the cloud verifies each item against its photo and the inspector's words, and flags anything that doesn't match for a human look.
+- **For the project manager (Chrome):** a punch list on Firestore, an owner update and trade messages written by Gemini Nano on the laptop (client names stay local), and a Chrome extension that finds punch items in any email or page.
+- **Trust:** every item shows where each AI step ran ("On device, 1.4 s", "Cloud", "Waiting for signal", "Rules") and why, plus a "How this walk was processed" log of every model call with its latency and cost.
+
+## How we use Firebase AI Logic
+
+Every AI call goes through Firebase AI Logic's hybrid inference:
+
+- **Web:** `getGenerativeModel(ai, { mode, inCloudParams, onDeviceParams })` with JSON-schema `responseConstraint`, and `initializeDeviceModel()` behind a click.
+- **Android:** `generativeModel(..., onDeviceConfig = OnDeviceConfig(mode = ...))` with `firebase-ai-ondevice`, `onDeviceExtension.checkStatus()/download()/warmUp()`, and `@Generable` structured output.
+
+A **Smart Router** picks the `InferenceMode` per task from Remote Config, connectivity, battery, model status, prompt size and input type:
+
+- live, private and frequent tasks prefer on-device
+- photo verification and before/after comparison go to the cloud
+- anything that needs the cloud while offline waits in a queue
+- if no model can run, deterministic rules keep the walk going
+
+We read `response.inferenceSource` on every call and log it to Firestore, because console monitoring doesn't show on-device calls.
+
+## Firebase products
+
+- **Firebase AI Logic** (hybrid: Gemini Nano and cloud Gemini).
+- **App Check:** Play Integrity on Android, reCAPTCHA Enterprise on the web, debug tokens for judging.
+- **Authentication.**
+- **Cloud Firestore** with offline persistence, with security rules per project member and role.
+- **Cloud Storage** for evidence photos.
+- **Remote Config:** routing per task, cloud model names, A/B switches and kill switches.
+- **Hosting.**
+
+## Numbers
+
+From `eval/score.py` on labelled walks; the same items in every routing mode (see the README table). Cloud: 14 of 14 defects found, trade right 10 of 11, room right 11 of 11, re-walk "it's fixed" claims read right 12 of 12, median draft about 2 s. The no-AI rules baseline gets 0 of 8 trades right.
+
+## Built during the hackathon
+
+- The Firebase AI Logic hybrid stack on Android and Chrome, with the Smart Router.
+- The Android field app: capture, on-device speech and drafting, offline queue, cloud verification.
+- Capture on Chrome, the PM dashboard on Firestore, the owner update and trade messages, and the Chrome extension.
+- New prompts and schemas sized for on-device limits, and the rules fallback.
+- The full Firebase setup: App Check, Auth, rules, Remote Config and Hosting.
+- The routing eval, the design system and the public site.
+
+## Challenges
+
+- On-device limits shaped every prompt: about 4,000 tokens and one image on Android, and outputs kept short. Each prompt is budgeted, and the router sends anything too long to the cloud with a visible reason.
+- Hybrid needs honesty in the UI. If a device can't run Gemini Nano, the pill says "Cloud" and why.
+
+## What's next
+
+- iOS with Apple Foundation Models.
+- Live glasses streams through a capture-source adapter. Imported glasses videos already work through the share sheet.
+- Before/after re-walk photo comparison on every platform.
+- Trade dispatch over Slack and email through Cloud Functions.
+
+## Testing instructions (for the private "testing" field)
+
+- **Live app:** https://snagproof-hybrid.web.app/app. Capture on Chrome: `/capture`. AI check: `/check`.
+- App Check on the live site uses reCAPTCHA Enterprise, so no token is needed there.
+- **Debug tokens** (judging only, revoked after judging):
+  - Web: `<web-judge token>`. Use it as `https://snagproof-hybrid.web.app/check?judge=<token>` for a local dev server.
+  - Android judge APK: built in.
+  - Chrome extension: paste the web token when the side panel asks.
+- **Android:** https://snagproof-hybrid.web.app/apk/snagproof-judge.apk. On-device needs a Gemini Nano phone (Pixel 9/10/11, Galaxy S25/S26); other phones use the cloud.
