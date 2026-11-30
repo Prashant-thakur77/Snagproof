@@ -38,7 +38,7 @@ describe('screen states', () => {
   it('shows a calm error card with Try again when the API is down', async () => {
     const down = { ...diskMock().api, projects: () => Promise.reject(new ApiError(0, OFFLINE_MESSAGE)) } as Api;
     setApi(down);
-    renderAt('/');
+    renderAt('/app');
     expect(await screen.findByText('This didn’t load.', {}, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByText(OFFLINE_MESSAGE)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
@@ -53,7 +53,7 @@ describe('screen states', () => {
   it('shows no demo banner on an empty server, even in a demo session', async () => {
     sessionStorage.setItem('snagproof.demo', '1');
     setApi({ ...diskMock().api, projects: async () => ({ projects: [] }) } as Api);
-    renderAt('/');
+    renderAt('/app');
     expect(await screen.findByText('There’s no project here yet.')).toBeInTheDocument();
     expect(screen.queryByText('This is a demo project.', { exact: false })).toBeNull();
     sessionStorage.clear();

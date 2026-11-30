@@ -3,11 +3,12 @@
 // until there's signal, and run exactly once per item.
 import { addDoc, collection, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { firebaseStorage, firestore } from '../../firebase/app';
+import { firebaseAuth, firebaseStorage, firestore } from '../../firebase/app';
 import { runTask, type TaskResult } from '../../ai/hybrid';
 import { deviceState } from '../../ai/device';
 import {
   classifyByRules,
+  draftByRules,
   ItemCheckSchema,
   ItemDraftSchema,
   PrecheckSchema,
@@ -185,22 +186,13 @@ export class WalkSession {
       images,
       schema: ItemDraftSchema,
       privacyStrict: this.privacyStrict,
-      rules: () => ({
-        title: defect.slice(0, 60),
-        description: quote,
-        location_detail: null,
-        action: 'Review and fix',
-        trade: 'general',
-        severity: 'cosmetic',
-        room: this.room,
-        confidence: 0.3,
-      }),
+      rules: () => draftByRules(quote, defect, this.room),
       context: this.ctx(itemId),
     });
     item.drafted = stepOf(r2);
     item.draft = r2.data;
     if (!item.draft) {
-      item.draft = { title: defect.slice(0, 60), description: quote, location_detail: null, action: 'Review and fix', trade: 'general', severity: 'cosmetic', room: this.room, confidence: 0.3 };
+      item.draft = draftByRules(quote, defect, this.room);
       item.drafted = { ...item.drafted, kind: item.drafted.kind === 'queued' ? 'queued' : 'rules' };
     }
     const noModel = r2.inferenceSource === 'rules' || r2.inferenceSource === 'queued' || !r2.data;
@@ -278,18 +270,26 @@ export class WalkSession {
       while (this.queue.length && deviceState().connectivity !== 'offline') {
         const itemId = this.queue[0];
         const item = this.items.find((i) => i.id === itemId);
-        if (item?.needsRedraft) await this.redraft(item);
-        if (item?.frame && item.draft) await this.verify(item);
+        let done = true;
+        if (item?.needsRedraft) done = await this.redraft(item);
+        if (done && item?.frame && item.draft) done = await this.verify(item);
+        if (!done) {
+          // Signal dropped (or the cloud was busy) mid-task: keep it queued and say so.
+          if (item) item.verify = { kind: 'queued', why: 'Checked against the photo in the cloud once there is signal' };
+          this.emit();
+          break;
+        }
         this.queue.shift();
         this.emit();
       }
     } finally {
       this.draining = false;
     }
+    if (this.queue.length && deviceState().connectivity !== 'offline') setTimeout(() => void this.drain(), 4000);
   }
 
   /** Signal is back: rewrite an item that was drafted with rules while no model could run. */
-  private async redraft(item: CapturedItem) {
+  private async redraft(item: CapturedItem): Promise<boolean> {
     item.drafted = { kind: 'running' };
     this.emit();
     const images = item.frame ? [{ base64: dataUrlBase64(item.frame.dataUrl), mimeType: 'image/jpeg' as const }] : [];
@@ -303,8 +303,9 @@ export class WalkSession {
     });
     item.drafted = stepOf(r);
     if (!r.data) {
+      item.drafted = { kind: 'queued', why: r.decision.explain };
       this.emit();
-      return;
+      return false;
     }
     item.draft = r.data;
     item.needsRedraft = false;
@@ -325,22 +326,12 @@ export class WalkSession {
       'provenance.drafted_by': { inference_source: item.drafted.kind, model: item.drafted.model ?? null, router_explain: item.drafted.why ?? null, latency_ms: Math.round(item.drafted.latencyMs ?? 0), redrafted_after_offline: true },
       updated_at: serverTimestamp(),
     }).catch(() => {});
+    return true;
   }
 
-  private async verify(item: CapturedItem) {
+  private async verify(item: CapturedItem): Promise<boolean> {
     item.verify = { kind: 'running' };
     this.emit();
-    const path = `projects/${this.projectId}/items/${item.id}/frame.jpg`;
-    let url: string | null = null;
-    try {
-      const upload = (async () => {
-        const snap = await uploadString(ref(firebaseStorage(), path), item.frame!.dataUrl, 'data_url', { contentType: 'image/jpeg' });
-        return getDownloadURL(snap.ref);
-      })();
-      url = await Promise.race([upload, new Promise<null>((r) => setTimeout(() => r(null), 8000))]);
-    } catch {
-      /* the check still runs from the in-memory photo */
-    }
     const r4 = await runTask<ItemCheck>({
       task: 'T4',
       prompt: t4Prompt({ quote: item.quote, item: item.draft!, pointed: false }),
@@ -349,6 +340,7 @@ export class WalkSession {
       cloudModelKey: 'model_cloud_vision',
       context: this.ctx(item.id),
     });
+    if (r4.inferenceSource === 'queued' || r4.inferenceSource === 'skipped') return false;
     let check = r4.data;
     let step = stepOf(r4);
     if (!check && r4.error) {
@@ -372,6 +364,23 @@ export class WalkSession {
       if (!ok) item.reviewReason = note;
     }
     this.emit();
+    if (!check && deviceState().connectivity === 'offline') return false;
+    if (!check && r4.error) return true; // a real error (not signal): don't loop on it; the item keeps its pill
+    // Upload the photo after the check, so the pill flips as soon as the cloud answers. Skipped when nobody is
+    // signed in (Storage rules need a project member); capped at 8 s so it never blocks the queue.
+    const path = `projects/${this.projectId}/items/${item.id}/frame.jpg`;
+    let url: string | null = null;
+    if (firebaseAuth().currentUser) {
+      try {
+        const upload = (async () => {
+          const snap = await uploadString(ref(firebaseStorage(), path), item.frame!.dataUrl, 'data_url', { contentType: 'image/jpeg' });
+          return getDownloadURL(snap.ref);
+        })();
+        url = await Promise.race([upload, new Promise<null>((r) => setTimeout(() => r(null), 8000))]);
+      } catch {
+        /* the photo stays on this device */
+      }
+    }
     await updateDoc(doc(firestore(), 'projects', this.projectId, 'items', item.id), {
       'evidence.frame_gs': url ? path : null,
       'evidence.frame_url': url,
@@ -383,5 +392,6 @@ export class WalkSession {
       'cloud_tasks.T4': { done_key: `${item.id}:T4`, at: serverTimestamp() },
       updated_at: serverTimestamp(),
     }).catch(() => {});
+    return true;
   }
 }

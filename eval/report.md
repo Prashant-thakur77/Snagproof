@@ -8,7 +8,7 @@ Items used as prompt examples (walk1 #2, #6, #9) are left out of the trade/room/
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | web | hybrid | unavailable | 1.00 (14/14) | 0.82 (14/17) | 1.00 (11/11) | 1.00 (11/11) | 1.00 (11/11) | 1.00 (12/12) | 0 | 47 | 0 |
 | web | cloud | unavailable | 1.00 (14/14) | 0.82 (14/17) | 0.91 (10/11) | 1.00 (11/11) | 0.91 (10/11) | 1.00 (12/12) | 0 | 47 | 0 |
-| web | rules | unavailable | 0.79 (11/14) | 1.00 (11/11) | 0.00 (0/8) | 1.00 (8/8) | 0.62 (5/8) | 1.00 (12/12) | 0 | 0 | 0 |
+| web | rules | unavailable | 1.00 (14/14) | 0.93 (14/15) | 1.00 (11/11) | 1.00 (11/11) | 0.82 (9/11) | 1.00 (12/12) | 0 | 0 | 0 |
 
 ## Latency (ms)
 
@@ -66,18 +66,21 @@ Items used as prompt examples (walk1 #2, #6, #9) are left out of the trade/room/
   - #14 Spilled detergent on laundry machine: trade cleaning (label cleaning), room Laundry room (label Laundry room), severity cosmetic (label cosmetic)
 
 ### web / rules
-- walk1: 11 of 12 labels matched, 11 items drafted
-  - #1 there are coffee stains stains on the right side of the coun: trade general (label cleaning), room Kitchen (label Kitchen), severity cosmetic (label cosmetic)
-  - #2 there is a light bulb missing on the range hood: trade general (label electrical), room Kitchen (label Kitchen), severity cosmetic (label functional) (prompt example)
-  - #3 the stove top is damaged: trade general (label appliances), room Kitchen (label Kitchen), severity cosmetic (label functional)
-  - #4 this light switch is missing a screw: trade general (label electrical), room Kitchen (label Kitchen), severity cosmetic (label cosmetic)
-  - #5 bathroom, there is toothpaste smudged on the mirror: trade general (label cleaning), room Bathroom (label Bathroom), severity cosmetic (label cosmetic)
-  - #6 there is a knob missing on the on the cabinet: trade general (label carpentry_millwork), room Bathroom (label Bathroom), severity cosmetic (label cosmetic) (prompt example)
-  - #7 living room, there is a fire alarm missing on the ceiling: trade general (label electrical), room Living room (label Living room), severity cosmetic (label safety)
-  - #8 so it needs to be attached: trade general (label windows_glazing), room Living room (label Living room), severity cosmetic (label functional)
-  - #9 The the wall has pencil marks and screws so it needs to be r: trade general (label painting), room Living room (label Living room), severity cosmetic (label cosmetic) (prompt example)
-  - #10 bedroom the wall has a a small nick so that may need to be r: trade general (label painting), room Bedroom (label Bedroom), severity cosmetic (label cosmetic)
-  - #12 And there are pencil marks on the wall as well that need to : trade general (label painting), room Hallway (label Hallway), severity cosmetic (label cosmetic)
+- walk1: 12 of 12 labels matched, 13 items drafted
+  - #1 Coffee stains stains on the right side of the counter: trade cleaning (label cleaning), room Kitchen (label Kitchen), severity cosmetic (label cosmetic)
+  - #2 A light bulb missing on the range hood: trade electrical (label electrical), room Kitchen (label Kitchen), severity functional (label functional) (prompt example)
+  - #3 Stove top is damaged: trade appliances (label appliances), room Kitchen (label Kitchen), severity functional (label functional)
+  - #4 Light switch is missing a screw: trade electrical (label electrical), room Kitchen (label Kitchen), severity functional (label cosmetic)
+  - #5 Bathroom, there is toothpaste smudged on the mirror: trade cleaning (label cleaning), room Bathroom (label Bathroom), severity cosmetic (label cosmetic)
+  - #6 A knob missing on the on the cabinet: trade carpentry_millwork (label carpentry_millwork), room Bathroom (label Bathroom), severity functional (label cosmetic) (prompt example)
+  - #7 Living room, there is a fire alarm missing on the ceiling: trade electrical (label electrical), room Living room (label Living room), severity safety (label safety)
+  - #8 Window screen is not attached properly: trade windows_glazing (label windows_glazing), room Living room (label Living room), severity functional (label functional)
+  - #9 The wall has pencil marks and screws so it needs to be repai: trade painting (label painting), room Living room (label Living room), severity cosmetic (label cosmetic) (prompt example)
+  - #10 Bedroom the wall has a a small nick so that may need to be r: trade painting (label painting), room Bedroom (label Bedroom), severity cosmetic (label cosmetic)
+  - #11 Hallway the outlet cover is not tightened and it's twisted: trade electrical (label electrical), room Hallway (label Hallway), severity safety (label safety)
+  - #12 There are pencil marks on the wall as well that need to be r: trade painting (label painting), room Hallway (label Hallway), severity cosmetic (label cosmetic)
 - walk2 (re-walk): 12 of 12 claims read right; planted false claims: #3 said fixed, #12 said fixed
-- walk3: 0 of 2 labels matched, 0 items drafted
+- walk3: 2 of 2 labels matched, 2 items drafted
+  - #13 Laundry room there is mold in the detergent compartment: trade cleaning (label cleaning), room Laundry room (label Laundry room), severity cosmetic (label functional)
+  - #14 There is spilled detergent on the laundry machine: trade cleaning (label cleaning), room Laundry room (label Laundry room), severity cosmetic (label cosmetic)
 

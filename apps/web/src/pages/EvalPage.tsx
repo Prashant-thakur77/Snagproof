@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { loadRemoteConfig } from '../firebase/app';
 import { setOverride, setRemoteConfig } from '../ai/device';
 import { onDeviceStatus, runTask } from '../ai/hybrid';
-import { classifyByRules, ItemDraftSchema, t1Prompt, t2Prompt, TurnLabelSchema, type ItemDraft, type TurnLabel } from '../ai/prompts';
+import { classifyByRules, draftByRules, ItemDraftSchema, t1Prompt, t2Prompt, TurnLabelSchema, type ItemDraft, type TurnLabel } from '../ai/prompts';
 
 type Mode = 'hybrid' | 'cloud' | 'on_device' | 'rules';
 
@@ -59,7 +59,7 @@ export async function runEval(mode: Mode, onProgress: (n: number) => void) {
       if (label.kind === 'defect' && w.kind === 'initial') {
         for (const defect of label.defects.length ? label.defects : [turn.text]) {
           if (mode === 'rules') {
-            const d: ItemDraft = { title: defect.slice(0, 60), description: turn.text, location_detail: null, action: 'Review and fix', trade: 'general', severity: 'cosmetic', room, confidence: 0.3 };
+            const d: ItemDraft = draftByRules(turn.text, defect, room);
             records.push({ walk: w.walk, task: 'T2', turn_idx: turn.idx, t: turn.start_s, text: turn.text, output: d, inference_source: 'rules', model: 'rules', latency_ms: 0, router: 'rules baseline', ok: true });
             continue;
           }
