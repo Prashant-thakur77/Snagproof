@@ -1,24 +1,31 @@
 // Every screen in DESIGN.md has a route here. Pages under TabLayout get the bottom tab bar;
 // item detail has its own bottom action bar; share and landing stand alone.
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Outlet, ScrollRestoration, type RouteObject } from 'react-router';
 import { TabBar } from './components';
-import GalleryPage from './pages/GalleryPage';
-import ItemDetailPage from './pages/ItemDetailPage';
-import LandingPage from './pages/LandingPage';
-import PunchListPage from './pages/PunchListPage';
-import RecordPage from './pages/RecordPage';
-import SharePage from './pages/SharePage';
-import { TradePage, TradesPage } from './pages/TradesPage';
-import WalkDetailPage from './pages/WalkDetailPage';
-import ProcessedPage from './pages/ProcessedPage';
-import RewalkPage from './pages/RewalkPage';
-import WalksPage from './pages/WalksPage';
 import { EmptyState, ButtonLink } from './components';
-import AiCheckPage from './pages/AiCheckPage';
-import CapturePage from './pages/CapturePage';
-import AssistantPage from './pages/AssistantPage';
-import EvalPage from './pages/EvalPage';
 import { siteRoutes } from './site/routes';
+
+const GalleryPage = lazy(() => import('./pages/GalleryPage'));
+const ItemDetailPage = lazy(() => import('./pages/ItemDetailPage'));
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const PunchListPage = lazy(() => import('./pages/PunchListPage'));
+const RecordPage = lazy(() => import('./pages/RecordPage'));
+const SharePage = lazy(() => import('./pages/SharePage'));
+const WalkDetailPage = lazy(() => import('./pages/WalkDetailPage'));
+const ProcessedPage = lazy(() => import('./pages/ProcessedPage'));
+const RewalkPage = lazy(() => import('./pages/RewalkPage'));
+const WalksPage = lazy(() => import('./pages/WalksPage'));
+const AiCheckPage = lazy(() => import('./pages/AiCheckPage'));
+const CapturePage = lazy(() => import('./pages/CapturePage'));
+const AssistantPage = lazy(() => import('./pages/AssistantPage'));
+const EvalPage = lazy(() => import('./pages/EvalPage'));
+const TradesPage = lazy(() => import('./pages/TradesPage').then((m) => ({ default: m.TradesPage })));
+const TradePage = lazy(() => import('./pages/TradesPage').then((m) => ({ default: m.TradePage })));
+
+// App screens load on demand, so the public site paints without waiting for the whole app.
+const page = (node: ReactNode) => <Suspense fallback={null}>{node}</Suspense>;
+
 
 /** Desktop (>= 768 px): the app in a centered 440 px column on Primer with hairline edges. */
 function AppColumn() {
@@ -54,10 +61,10 @@ function NotFound() {
 }
 
 export const routes: RouteObject[] = [
-  { path: '/landing', element: <LandingPage /> },
-  { path: '/check', element: <AiCheckPage /> },
-  { path: '/capture', element: <CapturePage /> },
-  { path: '/eval', element: <EvalPage /> },
+  { path: '/landing', element: page(<LandingPage />) },
+  { path: '/check', element: page(<AiCheckPage />) },
+  { path: '/capture', element: page(<CapturePage />) },
+  { path: '/eval', element: page(<EvalPage />) },
   ...siteRoutes,
   {
     element: <AppColumn />,
@@ -65,20 +72,20 @@ export const routes: RouteObject[] = [
       {
         element: <TabLayout />,
         children: [
-          { path: '/app', element: <PunchListPage /> },
-          { path: '/walks', element: <WalksPage /> },
-          { path: '/walks/:id', element: <WalkDetailPage /> },
-          { path: '/walks/:id/rewalk', element: <RewalkPage /> },
-          { path: '/walks/:id/processing', element: <ProcessedPage /> },
-          { path: '/record', element: <RecordPage /> },
-          { path: '/trades', element: <TradesPage /> },
-          { path: '/trades/:trade', element: <TradePage /> },
+          { path: '/app', element: page(<PunchListPage />) },
+          { path: '/walks', element: page(<WalksPage />) },
+          { path: '/walks/:id', element: page(<WalkDetailPage />) },
+          { path: '/walks/:id/rewalk', element: page(<RewalkPage />) },
+          { path: '/walks/:id/processing', element: page(<ProcessedPage />) },
+          { path: '/record', element: page(<RecordPage />) },
+          { path: '/trades', element: page(<TradesPage />) },
+          { path: '/trades/:trade', element: page(<TradePage />) },
         ],
       },
-      { path: '/items/:id', element: <ItemDetailPage /> },
-      { path: '/assistant', element: <AssistantPage /> },
-      { path: '/share/item/:token', element: <SharePage /> },
-      { path: '/dev/components', element: <GalleryPage /> },
+      { path: '/items/:id', element: page(<ItemDetailPage />) },
+      { path: '/assistant', element: page(<AssistantPage />) },
+      { path: '/share/item/:token', element: page(<SharePage />) },
+      { path: '/dev/components', element: page(<GalleryPage />) },
       { path: '*', element: <NotFound /> },
     ],
   },
