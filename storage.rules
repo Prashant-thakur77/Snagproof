@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// Snagproof Storage rules: project members only, images, video, audio and PDF only, 25 MB cap.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isMember(p) {
+      return request.auth != null
+        && request.auth.uid in firestore.get(/databases/(default)/documents/projects/$(p)).data.member_uids;
+    }
+
+    function allowedUpload() {
+      return request.resource.size < 25 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png)|video/mp4|audio/wav|application/pdf');
+    }
+
+    match /projects/{p}/{allPaths=**} {
+      allow read: if isMember(p);
+      allow write: if isMember(p) && allowedUpload();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
