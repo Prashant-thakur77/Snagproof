@@ -131,6 +131,21 @@ export default function AssistantPage() {
                   <button type="button" className="min-h-11 text-body text-tape-ink underline" onClick={() => window.print()}>
                     Print the owner report or save it as a PDF
                   </button>
+                  <a
+                    className="inline-flex min-h-11 items-center text-body text-tape-ink underline"
+                    href={`mailto:?subject=${encodeURIComponent(`${project.data?.name ?? 'Project'}: punch list update`)}&body=${encodeURIComponent(summary.data!)}`}
+                  >
+                    Email it
+                  </a>
+                  {typeof navigator !== 'undefined' && 'share' in navigator && (
+                    <button
+                      type="button"
+                      className="min-h-11 text-body text-tape-ink underline"
+                      onClick={() => void navigator.share({ title: `${project.data?.name ?? 'Project'}: punch list update`, text: summary.data! }).catch(() => {})}
+                    >
+                      Share
+                    </button>
+                  )}
                 </div>
               )}
             </div>
