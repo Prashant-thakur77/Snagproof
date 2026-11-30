@@ -5,6 +5,7 @@ import { makeQueryClient } from './api/hooks';
 import { ProjectProvider } from './api/project';
 import { LiveSync } from './api/liveSync';
 import { ToastProvider } from './components';
+import { CommandPalette } from './components/CommandPalette';
 
 export function Providers({ children, client }: { children: ReactNode; client?: QueryClient }) {
   const [qc] = useState(() => client ?? makeQueryClient());
@@ -13,6 +14,7 @@ export function Providers({ children, client }: { children: ReactNode; client?: 
       <ProjectProvider>
         <ToastProvider>
           <LiveSync />
+          <CommandPalette />
           {children}
         </ToastProvider>
       </ProjectProvider>

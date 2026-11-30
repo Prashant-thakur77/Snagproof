@@ -1,7 +1,7 @@
 // /ask — ask the punch list in plain language. The question and the project's items go to the hybrid
 // model; it answers in a sentence or two and names the items, which show below. Device first, cloud when it can't.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Mic, MicOff, Search, Sparkles } from 'lucide-react';
 import { useCurrentProject } from '../api/project';
 import { useItems, useProject } from '../api/hooks';
@@ -32,6 +32,17 @@ export default function AskPage() {
   const listener = useRef<Listener | null>(null);
 
   useEffect(() => () => listener.current?.stop(), []);
+
+  // A question handed over from the Ctrl/⌘ K palette (/ask?q=...): ask it once the items are loaded.
+  const [params, setParams] = useSearchParams();
+  const handed = params.get('q');
+  useEffect(() => {
+    if (handed && projectId && items.data && !busy) {
+      setParams({}, { replace: true });
+      void ask(handed);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handed, projectId, items.data]);
 
   async function toggleMic() {
     if (listening) {
@@ -154,7 +165,7 @@ export default function AskPage() {
               {run.matches.map((i) => (
                 <li key={i.id}>
                   <Link
-                    to={`/items/${encodeURIComponent(`${projectId}~${i.id}`)}`}
+                    to={`/items/${i.id}`}
                     className="flex items-center gap-3 rounded-[12px] border border-hairline bg-sheet px-3 py-2"
                   >
                     <span className="inline-flex h-6 min-w-9 items-center justify-center rounded-[6px] bg-tape-tint px-1.5 text-tape-sm font-semibold text-tape-ink">{i.number}</span>

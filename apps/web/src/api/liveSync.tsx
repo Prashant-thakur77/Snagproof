@@ -10,16 +10,12 @@ import { activate, onConfigUpdate } from 'firebase/remote-config';
 import { firestore, loadRemoteConfig, remoteConfig } from '../firebase/app';
 import { setRemoteConfig } from '../ai/device';
 import { useToast } from '../components';
+import { go } from '../lib/go';
 import { DATA_MODE } from './client';
 import { useCurrentProject } from './project';
 
 const SAMPLE = (id: string) => id.startsWith('prj_');
 
-/** Client-side navigation without a router hook: data routers follow popstate. */
-function go(path: string) {
-  window.history.pushState({}, '', path);
-  window.dispatchEvent(new PopStateEvent('popstate'));
-}
 
 export function LiveSync() {
   const qc = useQueryClient();
