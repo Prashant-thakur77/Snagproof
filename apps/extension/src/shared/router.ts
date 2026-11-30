@@ -44,9 +44,9 @@ export interface RouteDecision {
 }
 
 /** Tasks whose input stays private on a privacy-strict site. */
-const PRIVATE_TASKS: TaskId[] = ['T1', 'T2', 'T6', 'T9', 'T10', 'T11'];
+const PRIVATE_TASKS: TaskId[] = ['T1', 'T2', 'T6', 'T9', 'T10', 'T11', 'T14'];
 /** Tasks that may fall back to deterministic rules when no model can run. */
-const RULE_TASKS: TaskId[] = ['T1', 'T10'];
+const RULE_TASKS: TaskId[] = ['T1', 'T10', 'T14'];
 /** Tasks that can be split into smaller on-device calls. */
 const CHUNK_TASKS: TaskId[] = ['T9', 'T11'];
 

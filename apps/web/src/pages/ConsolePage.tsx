@@ -26,6 +26,7 @@ const TASKS: { id: TaskId; name: string; images: number; video?: boolean; audio?
   { id: 'T10', name: 'Trade message', images: 0, tokens: 300 },
   { id: 'T11', name: 'Find punch items in text (extension)', images: 0, tokens: 3000 },
   { id: 'T13', name: 'Ask the punch list in plain language', images: 0, tokens: 1500 },
+  { id: 'T14', name: 'Draft a reply to a GC or owner (extension)', images: 0, tokens: 900 },
   { id: 'T0b', name: 'Transcribe audio when on-device speech can’t', images: 0, audio: true, tokens: 2000 },
   { id: 'T12', name: 'Whole-walk video sweep', images: 0, video: true, tokens: 8000 },
 ];

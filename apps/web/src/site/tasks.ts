@@ -116,6 +116,23 @@ export const TASKS: SiteTask[] = [
     moveCost: 'The PM’s email would be sent to the cloud.',
   },
   {
+    id: 'T13',
+    name: 'Ask the punch list',
+    what: 'Plain-language questions',
+    home: 'device',
+    why: 'Short and private: the project’s own items go in, an answer comes out, on the laptop when it can.',
+    moveCost: 'Every question and the whole list would be sent to the cloud.',
+  },
+  {
+    id: 'T14',
+    name: 'Draft a reply',
+    what: 'Chrome extension',
+    home: 'device',
+    why: 'Emails from the GC or owner stay in Chrome. Without a model it writes a safe holding reply.',
+    rules: true,
+    moveCost: 'The email thread would leave the laptop for no gain.',
+  },
+  {
     id: 'T12',
     name: 'Whole-walk video sweep',
     what: 'Second pass on imported video',

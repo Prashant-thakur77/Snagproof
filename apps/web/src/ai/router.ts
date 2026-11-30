@@ -2,7 +2,7 @@
 // First matching rule wins; every decision carries a reason code and a sentence for the UI.
 import { InferenceMode } from 'firebase/ai';
 
-export type TaskId = 'T0b' | 'T1' | 'T2' | 'T3' | 'T4' | 'T5' | 'T6' | 'T7' | 'T8' | 'T9' | 'T10' | 'T11' | 'T12' | 'T13';
+export type TaskId = 'T0b' | 'T1' | 'T2' | 'T3' | 'T4' | 'T5' | 'T6' | 'T7' | 'T8' | 'T9' | 'T10' | 'T11' | 'T12' | 'T13' | 'T14';
 export type Connectivity = 'offline' | 'metered' | 'online';
 export type ModelStatus = 'available' | 'downloadable' | 'downloading' | 'unavailable' | 'busy' | 'evicted';
 export type Mode = (typeof InferenceMode)[keyof typeof InferenceMode];
@@ -44,9 +44,9 @@ export interface RouteDecision {
 }
 
 /** Tasks whose input stays private on a privacy-strict site. */
-const PRIVATE_TASKS: TaskId[] = ['T1', 'T2', 'T6', 'T9', 'T10', 'T11'];
+const PRIVATE_TASKS: TaskId[] = ['T1', 'T2', 'T6', 'T9', 'T10', 'T11', 'T13', 'T14'];
 /** Tasks that may fall back to deterministic rules when no model can run. */
-const RULE_TASKS: TaskId[] = ['T1', 'T10'];
+const RULE_TASKS: TaskId[] = ['T1', 'T10', 'T14'];
 /** Tasks that can be split into smaller on-device calls. */
 const CHUNK_TASKS: TaskId[] = ['T9', 'T11'];
 

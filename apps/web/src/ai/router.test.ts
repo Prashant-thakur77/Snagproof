@@ -19,6 +19,21 @@ const base: RouteInput = {
 };
 
 describe('Smart Router', () => {
+  it('drafts a reply with rules when there is no signal and no on-device model (T14)', () => {
+    const d = route({ ...base, task: 'T14', model: 'unavailable', connectivity: 'offline', needs: { images: 0, audio: false, video: false, tools: false }, estTokens: 600 });
+    expect(d.action).toBe('fallback_rules');
+  });
+
+  it('keeps a reply on the device for a private site (T14)', () => {
+    const d = route({ ...base, task: 'T14', privacyStrict: true, needs: { images: 0, audio: false, video: false, tools: false }, estTokens: 600 });
+    expect(d).toMatchObject({ action: 'call', mode: InferenceMode.ONLY_ON_DEVICE, reason: 'PRIVATE_SITE' });
+  });
+
+  it('holds a private-site question on the device instead of sending it to the cloud (T13)', () => {
+    const d = route({ ...base, task: 'T13', privacyStrict: true, model: 'unavailable', needs: { images: 0, audio: false, video: false, tools: false }, estTokens: 1500 });
+    expect(d).toMatchObject({ action: 'queue', reason: 'PRIVATE_SITE' });
+  });
+
   it('drafts items on the device first when the model is ready', () => {
     const d = route(base);
     expect(d).toMatchObject({ action: 'call', mode: InferenceMode.PREFER_ON_DEVICE, reason: 'DEFAULT' });

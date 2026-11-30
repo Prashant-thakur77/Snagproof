@@ -12,6 +12,8 @@
     "route_T10": { "defaultValue": { "value": "PREFER_ON_DEVICE" }, "valueType": "STRING", "description": "Trade message" },
     "route_T11": { "defaultValue": { "value": "PREFER_ON_DEVICE" }, "valueType": "STRING", "description": "Extract items from text" },
     "route_T12": { "defaultValue": { "value": "ONLY_IN_CLOUD" }, "valueType": "STRING", "description": "Whole-walk video sweep" },
+    "route_T13": { "defaultValue": { "value": "PREFER_ON_DEVICE" }, "valueType": "STRING", "description": "Ask the punch list in plain language" },
+    "route_T14": { "defaultValue": { "value": "PREFER_ON_DEVICE" }, "valueType": "STRING", "description": "Draft a reply to a message about punch work (extension)" },
     "router_force_cloud": { "defaultValue": { "value": "false" }, "valueType": "BOOLEAN", "description": "A/B: send every task to the cloud" },
     "router_force_on_device": { "defaultValue": { "value": "false" }, "valueType": "BOOLEAN", "description": "A/B: keep every task on the device" },
     "router_battery_floor_pct": { "defaultValue": { "value": "15" }, "valueType": "NUMBER" },
