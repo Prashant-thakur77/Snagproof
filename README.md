@@ -19,10 +19,10 @@ Built with **Firebase AI Logic hybrid inference** (Gemini Nano on Android and in
 | **Hybrid AI** | 14 AI tasks, each routed per call by a tested Smart Router between **Gemini Nano on the device** and **Gemini in the cloud** through Firebase AI Logic, with a rules fallback so a walk never stops. |
 | **Surfaces** | Web app on Chrome (installable, works offline), Android field app (Kotlin, Jetpack Compose, CameraX), Chrome extension (side panel), public site with a scroll-driven 3D tour. |
 | **For the inspector** | Point, talk, keep walking: on-device speech, fingertip pointing, items drafted in seconds with zero bars, a re-walk that catches false fixes. |
-| **For the project manager** | Live punch list, project overview with charts, Ask the punch list in plain words, walk-video sweep, owner update, trade messages and replies, trade-grouped print report, CSV export. |
+| **For the project manager** | Live punch list, project overview with a handover-readiness meter and clickable charts, Ask the punch list (typed or out loud), walk-video sweep with one-tap Add all, owner update, trade messages, replies to GCs and owners from the Chrome extension, trade-grouped print report, CSV export. |
 | **Trust** | Every item shows where each AI step ran and why. The device can flag; only the cloud clears. Security rules enforce it. |
 | **Firebase** | AI Logic (hybrid), App Check (limited-use tokens), Authentication, Firestore (offline + real time), Cloud Storage, Remote Config (live routing and kill switches), Cloud Functions, Hosting. |
-| **Tests** | 162 web, 62 Android, 13 security-rules and 13 Cloud Functions tests, plus a routing eval on labelled walks. |
+| **Tests** | 165 web, 62 Android, 13 security-rules and 13 Cloud Functions tests, plus a routing eval on labelled walks. |
 
 <p>
   <img src="apps/web/public/press/04-rewalk-catch.png" alt="The re-walk catch: first-walk and re-walk photos, the defect is still visible" width="49%">
@@ -352,7 +352,7 @@ On web, the same `Schema` object is sent as the cloud `responseSchema` and as Ch
 | **React 19**, **TanStack Query**, **Vite**, **Tailwind** | Web app |
 | **Chrome MV3** side panel, context menus, `chrome.scripting` | Extension |
 | **Playwright**, **Python** (scipy Hungarian matching) | The routing eval |
-| **Vitest**, **JUnit**, **Firebase emulators** | 162 web tests, 62 Android tests, 13 security-rules tests, 13 Cloud Functions tests (10 unit, 3 emulator) |
+| **Vitest**, **JUnit**, **Firebase emulators** | 165 web tests, 62 Android tests, 13 security-rules tests, 13 Cloud Functions tests (10 unit, 3 emulator) |
 
 ## Engineering decisions
 
@@ -415,7 +415,7 @@ To register your own debug token for your own Firebase project: Firebase console
 ```bash
 pnpm -C apps/web install
 pnpm -C apps/web dev          # http://localhost:5173 (use ?judge=<token> once for App Check)
-pnpm -C apps/web test         # 162 tests
+pnpm -C apps/web test         # 165 tests
 pnpm -C apps/web build && firebase deploy --only hosting
 ```
 

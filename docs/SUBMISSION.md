@@ -40,11 +40,11 @@ We read `response.inferenceSource` on every call and log it to Firestore, becaus
 
 ## Engineering
 
-- **Smart Router:** a pure, tested function (15 web tests, 38 Android tests) with a fixed rule order: kill switch, A/B switches, input the device can't take, token budget, private site, model busy, no signal, battery, Remote Config default.
+- **Smart Router:** a pure, tested function (18 web tests, 38 Android tests) with a fixed rule order: kill switch, A/B switches, input the device can't take, token budget, private site, model busy, no signal, battery, Remote Config default.
 - **Asymmetric trust:** the on-device check can only flag an item; only the cloud check clears it, and the security rules let an inspector close a re-walk item only when the closure records the cloud's "yes".
 - **Offline queue:** each cloud task runs exactly once per item, and it stays queued if signal drops mid-call. Items drafted with rules while offline are re-drafted by the model on reconnect.
 - **Security:** App Check with limited-use tokens on every AI call; Firestore and Storage rules per project and role, covered by 13 emulator tests (which caught and closed a real wildcard hole).
-- **Tests:** 162 web, 62 Android and 13 rules tests. Architecture diagrams and the decision log are in the README and `docs/DECISIONS.md`.
+- **Tests:** 165 web, 62 Android and 13 rules tests. Architecture diagrams and the decision log are in the README and `docs/DECISIONS.md`.
 
 ## Firebase products
 
@@ -66,7 +66,8 @@ From `eval/score.py` on labelled walks; the same items in every routing mode (se
 - The Android field app: capture, on-device speech and drafting, offline queue, cloud verification, and the re-walk check.
 - An offline PWA, the Hybrid Console and a private-site switch.
 - The walk-video sweep: import a recording from smart glasses, a helmet cam or a phone, and Gemini in the cloud proposes the defects the inspector walked past (cloud-only video input, deduped against the open list).
-- Ask the punch list in plain language, answered by the hybrid model grounded only in the project's items, and a project overview with charts by trade, room and severity.
+- Ask the punch list in plain language (typed or out loud), answered by the hybrid model grounded only in the project's items, and a project overview with a handover-readiness meter and charts by trade, room and severity.
+- A reply drafter in the Chrome extension: select a GC or owner email and Gemini Nano drafts the PM's reply in Chrome, without promising a payment or sign-off the facts don't support.
 - Capture on Chrome, the PM dashboard on Firestore, the owner update and trade messages, and the Chrome extension.
 - New prompts and schemas sized for on-device limits, and the rules fallback.
 - The full Firebase setup: App Check, Auth, rules, Remote Config and Hosting.

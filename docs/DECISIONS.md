@@ -28,7 +28,7 @@ Each entry records the decision, the alternatives and why. Code references point
 
 **Decision.** Routing is a pure function `route(RouteInput) → RouteDecision` with a fixed rule order, implemented in TypeScript (web and extension) and Kotlin (Android) from the same table. Every decision carries a reason code and a sentence that the UI shows.
 
-**Why.** Hybrid behaviour must be predictable, testable and explainable. A pure function can be unit-tested without a model (15 web tests, 38 Android tests). The explanation sentence keeps the product honest: "On-device model not ready: the cloud steps in".
+**Why.** Hybrid behaviour must be predictable, testable and explainable. A pure function can be unit-tested without a model (18 web tests, 38 Android tests). The explanation sentence keeps the product honest: "On-device model not ready: the cloud steps in".
 
 **Where.**
 - [`apps/web/src/ai/router.ts`](../apps/web/src/ai/router.ts) and [`router.test.ts`](../apps/web/src/ai/router.test.ts)
