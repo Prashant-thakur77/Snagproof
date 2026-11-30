@@ -129,7 +129,33 @@ export default function OverviewPage() {
         </p>
       ) : (
         <>
-          <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label="Where the items stand">
+          {(() => {
+            const pct = counts.all ? Math.round((counts.signed_off / counts.all) * 100) : 0;
+            const left = counts.all - counts.signed_off;
+            return (
+              <section className="mt-5 rounded-[16px] border border-hairline bg-sheet p-4" aria-label="Ready for handover">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="text-title font-semibold">Ready for handover</h2>
+                  <p className="text-body text-pencil">
+                    <span className="font-expanded text-card font-semibold text-graphite tabular-nums">{pct}%</span> signed off ·{' '}
+                    {left === 0 ? 'nothing left to fix' : `${left} ${left === 1 ? 'item' : 'items'} to go${safety > 0 ? `, ${safety} safety` : ''}`}
+                  </p>
+                </div>
+                <div
+                  className="mt-3 h-4 overflow-hidden rounded-[6px] bg-track"
+                  role="progressbar"
+                  aria-label="Share of items signed off"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={pct}
+                >
+                  <div className="h-full rounded-[6px] bg-tape transition-[width] duration-500" style={{ width: `${Math.max(pct, pct > 0 ? 3 : 0)}%` }} />
+                </div>
+              </section>
+            );
+          })()}
+
+          <section className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label="Where the items stand">
             <Tile label="Open" value={counts.open} tone="tape" Icon={CircleDot} />
             <Tile label="Needs a look" value={counts.needs_review} tone="hold" Icon={ClipboardList} />
             <Tile label="Dispatched" value={Math.max(0, counts.all - counts.open - counts.needs_review - counts.signed_off)} Icon={Send} />
