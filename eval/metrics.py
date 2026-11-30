@@ -2,13 +2,13 @@
 
 Initial walks: recall, precision, trade accuracy (over matched rows with a labeled trade), room accuracy
 (over matched rows with a labeled room), grounding
-rate for pointed labels (pointed=1 rows whose matched item is outlined by tracker: `track_concept` or
-`track_box`; unmatched pointed rows count as not grounded), needs_review rate (over predictions).
+rate for pointed labels (pointed=1 rows whose matched item has a defect box: `cloud_box`; unmatched
+pointed rows count as not grounded), needs_review rate (over predictions).
 
 Re-walks (rows reuse the initial walk's item_no): for each row whose initial label matched an item,
 closure accuracy = (item signed off, i.e. status `closed`) == fixed_in_rewalk, and false-claim catch =
-rows with claimed_fixed_in_rewalk=1 and fixed_in_rewalk=0 whose item ends `needs_review`. Both are
-"n/a (Phase 7 pending)" until the re-walk's `resolve_closures` stage has run (status `done`).
+rows with claimed_fixed_in_rewalk=1 and fixed_in_rewalk=0 whose item ends `needs_review`. Both read
+"n/a (closures pending)" until the re-walk's closures have been resolved.
 """
 
 from __future__ import annotations
@@ -17,10 +17,10 @@ from dataclasses import dataclass, field
 
 from eval.labels import Label
 from eval.matching import MatchResult, Pred
-from snagproof.core.enums import Grounding, ItemStatus
+from eval.enums import Grounding, ItemStatus
 
-TRACK_GROUNDED = frozenset({Grounding.track_concept, Grounding.track_box})
-PHASE7_PENDING = "n/a (Phase 7 pending)"
+BOXED = frozenset({Grounding.cloud_box})
+CLOSURES_PENDING = "n/a (closures pending)"
 
 
 @dataclass(frozen=True)
@@ -92,7 +92,7 @@ def initial_metrics(labels: list[Label], preds: list[Pred], match: MatchResult) 
     roomed = [p for p in matched if (p.label.room or "").strip()]
     pointed = [lb for lb in labels if lb.pointed]
     by_label = {p.label.item_no: p for p in matched}
-    grounded = sum(1 for lb in pointed if (p := by_label.get(lb.item_no)) and p.pred.grounding in TRACK_GROUNDED)
+    grounded = sum(1 for lb in pointed if (p := by_label.get(lb.item_no)) and p.pred.grounding in BOXED)
     return InitialMetrics(
         recall=Ratio(len(matched), len(labels)),
         precision=Ratio(len(matched), len(preds)),
@@ -117,7 +117,7 @@ class ClosureRow:
 
 @dataclass
 class RewalkMetrics:
-    pending: bool  # resolve_closures hasn't run: report n/a
+    pending: bool  # closures not resolved yet: report n/a
     rows: list[ClosureRow] = field(default_factory=list)
     closure: Ratio | None = None
     false_claim: Ratio | None = None
@@ -176,7 +176,7 @@ def summary_rows(walk: str, *, holdout: bool, initial: InitialMetrics | None = N
     if rewalk is not None:
         for key in REWALK_KEYS:
             r = rewalk.get(key)
-            value = PHASE7_PENDING if rewalk.pending else (r.text() if r else "n/a")
+            value = CLOSURES_PENDING if rewalk.pending else (r.text() if r else "n/a")
             rows.append(SummaryRow(walk, key, TARGETS[key].label, value, TARGETS[key].text(),
                                    "n/a" if rewalk.pending else verdict(key, r), holdout))
     return rows

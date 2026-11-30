@@ -8,8 +8,8 @@
     "fps": 30,
     "frame_count": 630
   },
-  "tracker": {
-    "path": "track.mp4",
+  "tracking": {
+    "path": "tracking.mp4",
     "width": 720,
     "height": 1280,
     "fps": 10,
@@ -23,8 +23,8 @@
   },
   "orientation": "portrait",
   "scale": {
-    "track_to_display_x": 1.0,
-    "track_to_display_y": 1.0
+    "tracking_to_display_x": 1.0,
+    "tracking_to_display_y": 1.0
   },
   "clips": [
     {
@@ -32,9 +32,9 @@
       "filename": "walk2_a.mp4",
       "duration_s": 7.0,
       "offset_s": 0.0,
-      "track_frame_offset": 0,
-      "track_frame_count": 70,
-      "track_part_path": "track_part_0.mp4",
+      "tracking_frame_offset": 0,
+      "tracking_frame_count": 70,
+      "tracking_part_path": "tracking_part_0.mp4",
       "display_frame_offset": 0,
       "display_frame_count": 210,
       "padded": false,
@@ -56,9 +56,9 @@
       "filename": "walk2_b.mp4",
       "duration_s": 7.0,
       "offset_s": 7.0,
-      "track_frame_offset": 70,
-      "track_frame_count": 70,
-      "track_part_path": "track_part_1.mp4",
+      "tracking_frame_offset": 70,
+      "tracking_frame_count": 70,
+      "tracking_part_path": "tracking_part_1.mp4",
       "display_frame_offset": 210,
       "display_frame_count": 210,
       "padded": false,
@@ -80,9 +80,9 @@
       "filename": "walk2_c.mp4",
       "duration_s": 7.0,
       "offset_s": 14.0,
-      "track_frame_offset": 140,
-      "track_frame_count": 70,
-      "track_part_path": "track_part_2.mp4",
+      "tracking_frame_offset": 140,
+      "tracking_frame_count": 70,
+      "tracking_part_path": "tracking_part_2.mp4",
       "display_frame_offset": 420,
       "display_frame_count": 210,
       "padded": false,
@@ -115,9 +115,9 @@
     "normalize_1": 0.29,
     "normalize_2": 0.281,
     "concat": 0.776,
-    "tracker": 0.523,
+    "tracking": 0.523,
     "audio": 0.115,
-    "track_parts": 0.986,
+    "tracking_parts": 0.986,
     "total": 3.654
   },
   "created_at": "2026-11-28T23:09:33.889055Z"

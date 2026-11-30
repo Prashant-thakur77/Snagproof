@@ -1,8 +1,8 @@
-"""Predicted items <-> labeled items, per walk.
+"""Predicted items <-> labeled items, per walk (Hungarian assignment).
 
 - t_pred is the item's **quote start** (`Item.quote_start_s`: the start of the first turn the item came
   from, i.e. when the inspector started describing it, the same moment `time_mmss` labels). Items
-  without one fall back to `video_start_s + 2.0` (the runner opens the clip 2 s before the quote).
+  without one fall back to `video_start_s + 2.0` (evidence clips open 2 s before the quote).
 - A pair is a candidate when |t_pred - t_label| <= 6 s AND (the rooms match, case/whitespace-insensitive,
   OR the token Jaccard of (title + description) vs the label description is >= 0.2).
 - Tokens: lowercase alphanumeric runs, a small stopword list dropped, a trailing plural "s" stripped.
@@ -20,7 +20,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from eval.labels import Label
-from snagproof.core.enums import Grounding, ItemStatus, Trade
+from eval.enums import Grounding, ItemStatus, Trade
 
 MAX_DT_S = 6.0
 MIN_JACCARD = 0.2
@@ -96,7 +96,7 @@ def pred_t(item: Any) -> float:
 
 
 def pred_from_item(item: Any, status: ItemStatus | str | None = None) -> Pred:
-    """Item row -> Pred. Missing trade/room/evidence stay None (scored as wrong, never a crash)."""
+    """Item (any object with the item fields) -> Pred. Missing trade/room/evidence stay None (scored as wrong, never a crash)."""
     ev = item.evidence if isinstance(item.evidence, dict) else {}
     closure = item.closure if isinstance(item.closure, dict) else {}
     return Pred(

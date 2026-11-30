@@ -1,8 +1,7 @@
 # Dispatch fixtures
 
-Response samples for the channel tests in `tests/test_dispatch_*.py`. Nothing here was recorded from a
-live workspace (no real Slack or Resend calls are made during development); the bodies follow the
-providers' documented responses:
+Response samples for the trade-dispatch channel tests. None were recorded from a live workspace; the
+bodies follow each provider's documented responses:
 
 - `slack_ok.txt`: Slack incoming webhooks answer `200` with the body `ok`.
 - `slack_no_service.txt`: a revoked or mistyped webhook answers `404` with `no_service`.
