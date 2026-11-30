@@ -45,7 +45,7 @@ We read `response.inferenceSource` on every call and log it to Firestore, becaus
 
 ## Numbers
 
-From `eval/score.py` on labelled walks; the same items in every routing mode (see the README table). Cloud: 14 of 14 defects found, trade right 10 of 11, room right 11 of 11, re-walk "it's fixed" claims read right 12 of 12, median draft about 2 s. The no-AI rules baseline gets 0 of 8 trades right.
+From `eval/score.py` on labelled walks; the same items in every routing mode (see the README table). Gemini in the cloud: 14 of 14 defects found, trade right 10 of 11, room right 11 of 11, severity right 10 of 11, re-walk "it's fixed" claims read right 12 of 12, median draft about 2 s, about $0.016 for the whole run. The rules fallback that keeps a walk going with no model is also scored, labelled in-sample.
 
 ## Built during the hackathon
 
