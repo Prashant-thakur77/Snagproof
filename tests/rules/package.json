@@ -1,0 +1,13 @@
+{
+  "name": "snagproof-rules-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "cd ../.. && firebase emulators:exec --only firestore,storage --project demo-snagproof \"pnpm -C tests/rules exec vitest run\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "13.4.0",
+    "vitest": "^3.2.4"
+  }
+}

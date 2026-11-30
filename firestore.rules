@@ -68,7 +68,9 @@ service cloud.firestore {
                     && request.resource.data.closure.confirm.shows_fixed == 'yes')));
         allow delete: if false;
 
-        match /{sub=**} {
+        // Sub-collections under an item. Two segments minimum: a bare {sub=**} also matches zero
+        // segments, i.e. the item itself, and would bypass the sign-off rule above.
+        match /{subcollection}/{subdoc}/{rest=**} {
           allow read: if isMember(p);
           allow write: if isFieldUser(p);
         }
@@ -76,13 +78,13 @@ service cloud.firestore {
 
       // Walks, turns, points, model-call logs, dispatches, reports, units, counters.
       match /{collection}/{docId} {
-        allow read: if isMember(p);
+        allow read: if isMember(p) && !(collection in ['audit', 'secrets']);
         allow write: if isFieldUser(p)
           && !(collection in ['audit', 'secrets', 'items']);
 
-        match /{sub=**} {
-          allow read: if isMember(p);
-          allow write: if isFieldUser(p);
+        match /{subcollection}/{subdoc}/{rest=**} {
+          allow read: if isMember(p) && !(collection in ['audit', 'secrets']);
+          allow write: if isFieldUser(p) && !(collection in ['audit', 'secrets', 'items']);
         }
       }
     }

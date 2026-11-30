@@ -43,3 +43,8 @@ demo/*.tar.gz
 .local/
 .design-refs/
 PLAN.md
+
+# build outputs for judges (attached to releases, not committed)
+apps/extension/*.zip
+apps/extension/dist/
+apps/web/public/apk/
