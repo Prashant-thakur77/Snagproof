@@ -21,21 +21,34 @@ function Tile({ label, value, tone, Icon }: { label: string; value: number; tone
   );
 }
 
-function Bars({ title, bars, hue = 'bg-tape', unit = 'items' }: { title: string; bars: Bar[]; hue?: string; unit?: string }) {
+function Bars({ title, bars, hue = 'bg-tape', unit = 'items', hrefFor }: { title: string; bars: Bar[]; hue?: string; unit?: string; hrefFor?: (key: string) => string }) {
   if (bars.length === 0) return null;
   return (
     <section className="rounded-[16px] border border-hairline bg-sheet p-4">
       <h2 className="text-title font-semibold">{title}</h2>
-      <ul className="mt-3 space-y-2">
-        {bars.map((b) => (
-          <li key={b.key} className="grid grid-cols-[9rem_1fr_2rem] items-center gap-3" title={`${b.label}: ${b.value} ${unit}`}>
-            <span className="truncate text-body">{b.label}</span>
-            <span className="h-3.5 rounded-[4px] bg-track" role="img" aria-label={`${b.label}: ${b.value} ${unit}`}>
-              <span className={cx('block h-full rounded-[4px]', hue)} style={{ width: `${Math.max(4, b.pct * 100)}%` }} />
+      <ul className="mt-3 space-y-1">
+        {bars.map((b) => {
+          const row = (
+            <span className="grid grid-cols-[9rem_1fr_2rem] items-center gap-3">
+              <span className="truncate text-body">{b.label}</span>
+              <span className="h-3.5 rounded-[4px] bg-track" role="img" aria-label={`${b.label}: ${b.value} ${unit}`}>
+                <span className={cx('block h-full rounded-[4px]', hue)} style={{ width: `${Math.max(4, b.pct * 100)}%` }} />
+              </span>
+              <span className="text-right text-body font-semibold tabular-nums">{b.value}</span>
             </span>
-            <span className="text-right text-body font-semibold tabular-nums">{b.value}</span>
-          </li>
-        ))}
+          );
+          return (
+            <li key={b.key} title={`${b.label}: ${b.value} ${unit}`}>
+              {hrefFor ? (
+                <Link to={hrefFor(b.key)} className="-mx-1 block rounded-[8px] px-1 py-1 hover:bg-track" aria-label={`Show ${b.value} ${b.label} ${unit}`}>
+                  {row}
+                </Link>
+              ) : (
+                <span className="block py-1">{row}</span>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -125,8 +138,8 @@ export default function OverviewPage() {
           </section>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <Bars title="By trade" bars={tradeBars} />
-            <Bars title="By room" bars={roomBars} />
+            <Bars title="By trade" bars={tradeBars} hrefFor={(k) => `/app?show=all&trade=${encodeURIComponent(k)}`} />
+            <Bars title="By room" bars={roomBars} hrefFor={(k) => `/app?show=all&room=${encodeURIComponent(k)}`} />
           </div>
 
           {sevBars.length > 0 && (
@@ -135,15 +148,17 @@ export default function OverviewPage() {
               <p className="text-secondary text-pencil">Safety first: these never sign off on the device, only after a cloud check.</p>
               <ul className="mt-3 space-y-2">
                 {sevBars.map((b) => (
-                  <li key={b.key} className="grid grid-cols-[7rem_1fr_2rem] items-center gap-3" title={`${b.label}: ${b.value}`}>
-                    <span className="flex items-center gap-1.5 text-body">
-                      {b.key === 'safety' && <AlertTriangle aria-hidden size={14} className="text-safety" />}
-                      {b.label}
-                    </span>
-                    <span className="h-3.5 rounded-[4px] bg-track" role="img" aria-label={`${b.label}: ${b.value} items`}>
-                      <span className={cx('block h-full rounded-[4px]', SEVERITY_TONE[b.key as Severity])} style={{ width: `${Math.max(4, b.pct * 100)}%` }} />
-                    </span>
-                    <span className="text-right text-body font-semibold tabular-nums">{b.value}</span>
+                  <li key={b.key} title={`${b.label}: ${b.value}`}>
+                    <Link to={`/app?show=all&severity=${b.key}`} className="-mx-1 grid grid-cols-[7rem_1fr_2rem] items-center gap-3 rounded-[8px] px-1 py-1 hover:bg-track" aria-label={`Show ${b.value} ${b.label} items`}>
+                      <span className="flex items-center gap-1.5 text-body">
+                        {b.key === 'safety' && <AlertTriangle aria-hidden size={14} className="text-safety" />}
+                        {b.label}
+                      </span>
+                      <span className="h-3.5 rounded-[4px] bg-track" role="img" aria-label={`${b.label}: ${b.value} items`}>
+                        <span className={cx('block h-full rounded-[4px]', SEVERITY_TONE[b.key as Severity])} style={{ width: `${Math.max(4, b.pct * 100)}%` }} />
+                      </span>
+                      <span className="text-right text-body font-semibold tabular-nums">{b.value}</span>
+                    </Link>
                   </li>
                 ))}
               </ul>
