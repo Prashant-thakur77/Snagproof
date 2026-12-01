@@ -5,7 +5,7 @@
 - **Live app:** https://snagproof-hybrid.web.app (also on [snagproof.prashantthakur.dev](https://snagproof.prashantthakur.dev)) — punch list at [`/app`](https://snagproof-hybrid.web.app/app), Capture on Chrome at [`/capture`](https://snagproof-hybrid.web.app/capture), the project overview at [`/overview`](https://snagproof-hybrid.web.app/overview), the Hybrid Console at [`/console`](https://snagproof-hybrid.web.app/console), the walk-video sweep at [`/sweep`](https://snagproof-hybrid.web.app/sweep), Ask the punch list at [`/ask`](https://snagproof-hybrid.web.app/ask), AI check at [`/check`](https://snagproof-hybrid.web.app/check)
 - **Android app:** [judge APK](https://github.com/Prashant-thakur77/Snagproof/releases/tag/v1.0.0) (also at [`/apk/snagproof-judge.apk`](https://snagproof-hybrid.web.app/apk/snagproof-judge.apk); source in [`apps/android`](apps/android))
 - **Chrome extension:** [zip in the release](https://github.com/Prashant-thakur77/Snagproof/releases/tag/v1.0.0) (source in [`apps/extension`](apps/extension))
-- **Demo video:** _link added at submission_
+- **Demo video:** https://youtu.be/7beHFGviivU
 
 Built with **Firebase AI Logic hybrid inference** (Gemini Nano on Android and in Chrome, Gemini in the cloud), plus App Check, Authentication, Firestore with offline persistence and real-time sync, Cloud Storage, Cloud Functions, Remote Config with real-time updates, and Hosting.
 
