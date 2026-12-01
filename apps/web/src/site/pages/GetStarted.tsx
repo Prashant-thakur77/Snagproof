@@ -97,6 +97,40 @@ export default function GetStarted() {
             >
               <p className="small quiet">If the download isn’t available yet, build it from source (below) with your own debug token.</p>
             </Row>
+            <Row
+              n={4}
+              title="The project manager’s tools"
+              body={
+                <p>
+                  Everything a PM does after the walk, live on the demo project. Ask the punch list in plain words, read the project at a glance and print
+                  a report for each trade, import a walk video so the cloud finds what was missed, and watch every task’s routing in the Hybrid Console.
+                </p>
+              }
+              action={
+                <>
+                  <Link className="btn btn-primary" to="/overview">
+                    Project overview <Arrow />
+                  </Link>
+                  <Link className="btn btn-ghost" to="/ask">
+                    Ask the punch list
+                  </Link>
+                  <Link className="btn btn-ghost" to="/sweep">
+                    Walk-video sweep
+                  </Link>
+                  <Link className="btn btn-ghost" to="/console">
+                    Hybrid Console
+                  </Link>
+                  <Link className="btn btn-ghost" to="/assistant">
+                    Owner update
+                  </Link>
+                </>
+              }
+            >
+              <p className="small quiet">
+                The Chrome extension adds three tools to any page: find punch items in an email, draft a trade message, and draft a reply to a GC or owner. All
+                three prefer Gemini Nano in Chrome.
+              </p>
+            </Row>
           </div>
         </div>
       </section>
