@@ -48,7 +48,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .progress > span { display: block; height: 100%; background: var(--tape-ink); transition: width var(--dur-ui) linear; }
 
 /* Tabs (segmented control) */
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 16px 0 12px; background: var(--joint); border-radius: 10px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 16px 0 12px; background: var(--joint); border-radius: 10px; }
 .tabs button { min-height: 44px; border: 0; border-radius: 8px; background: transparent; font-size: 15px; font-weight: 600; color: var(--pencil); cursor: pointer; }
 .tabs button[aria-selected='true'] { background: var(--sheet); color: var(--graphite); box-shadow: 0 0 0 1px var(--hairline); }
 

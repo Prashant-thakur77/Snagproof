@@ -275,3 +275,25 @@ export function classifyByRules(text: string, rooms: string[], rewalk: boolean):
   }
   return { kind: 'other', room, continues_previous: false, defects: [], claimed: null };
 }
+
+// T14 — draft the PM's reply to a message about punch items (an email from a GC, owner or trade).
+// Short and private, so it prefers Gemini Nano in Chrome; the cloud steps in when it can't run.
+export const REPLY_TONES = ['brief', 'friendly', 'firm'] as const;
+export type ReplyTone = (typeof REPLY_TONES)[number];
+export const ReplySchema = Schema.object({
+  properties: {
+    reply: Schema.string(),
+  },
+});
+export interface ReplyDraft {
+  reply: string;
+}
+export function t14Prompt(p: { message: string; tone: ReplyTone; sender: string; notes: string }) {
+  return `You are a construction project manager replying to a message about punch-list work (defects a trade must fix before handover). Write the reply only, no subject line.
+Tone: ${p.tone === 'brief' ? 'brief and clear, 2-3 sentences' : p.tone === 'firm' ? 'polite but firm: hold the trade to the fix and the date' : 'warm and helpful, 3-4 sentences'}.
+Never promise a date, a payment or a sign-off that the message and the notes don't support. If something needs a site check, say it will be checked on the re-walk. Sign off as "${p.sender}".
+${p.notes ? `Facts to use: ${p.notes}\n` : ''}Message:
+"""
+${p.message.slice(0, 6000)}
+"""`;
+}

@@ -6,6 +6,7 @@ import type { ModelStatus } from '../shared/router';
 import { CallsPanel, Mark } from './ui';
 import { FindItems } from './FindItems';
 import { TradeMessageForm } from './TradeMessage';
+import { ReplyForm } from './Reply';
 
 const MODEL_TEXT: Record<ModelStatus, string> = {
   available: 'Gemini Nano ready',
@@ -133,7 +134,7 @@ function TokenGate({ onDone }: { onDone: (token: string) => void }) {
 
 export function App() {
   const [token, setToken] = useState<string | null | undefined>(undefined);
-  const [tab, setTab] = useState<'items' | 'message'>('items');
+  const [tab, setTab] = useState<'items' | 'message' | 'reply'>('items');
 
   useEffect(() => {
     void storedDebugToken().then((t) => {
@@ -165,12 +166,18 @@ export function App() {
             <button type="button" role="tab" id="tab-message" aria-controls="panel-message" aria-selected={tab === 'message'} onClick={() => setTab('message')}>
               Trade message
             </button>
+            <button type="button" role="tab" id="tab-reply" aria-controls="panel-reply" aria-selected={tab === 'reply'} onClick={() => setTab('reply')}>
+              Reply
+            </button>
           </div>
           <section id="panel-items" role="tabpanel" aria-labelledby="tab-items" hidden={tab !== 'items'}>
             <FindItems />
           </section>
           <section id="panel-message" role="tabpanel" aria-labelledby="tab-message" hidden={tab !== 'message'}>
             <TradeMessageForm />
+          </section>
+          <section id="panel-reply" role="tabpanel" aria-labelledby="tab-reply" hidden={tab !== 'reply'}>
+            <ReplyForm />
           </section>
           <CallsPanel />
           <p className="footer">

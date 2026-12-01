@@ -12,6 +12,7 @@ export const RC_DEFAULTS: Record<string, string | number | boolean> = {
   route_T10: 'PREFER_ON_DEVICE',
   route_T11: 'PREFER_ON_DEVICE',
   route_T12: 'ONLY_IN_CLOUD',
+  route_T14: 'PREFER_ON_DEVICE',
   router_force_cloud: false,
   router_force_on_device: false,
   router_battery_floor_pct: 15,

@@ -2,7 +2,7 @@
 // First matching rule wins; every decision carries a reason code and a sentence for the UI.
 import { InferenceMode } from 'firebase/ai';
 
-export type TaskId = 'T0b' | 'T1' | 'T2' | 'T3' | 'T4' | 'T5' | 'T6' | 'T7' | 'T8' | 'T9' | 'T10' | 'T11' | 'T12';
+export type TaskId = 'T0b' | 'T1' | 'T2' | 'T3' | 'T4' | 'T5' | 'T6' | 'T7' | 'T8' | 'T9' | 'T10' | 'T11' | 'T12' | 'T14';
 export type Connectivity = 'offline' | 'metered' | 'online';
 export type ModelStatus = 'available' | 'downloadable' | 'downloading' | 'unavailable' | 'busy' | 'evicted';
 export type Mode = (typeof InferenceMode)[keyof typeof InferenceMode];
