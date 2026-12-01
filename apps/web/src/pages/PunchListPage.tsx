@@ -2,7 +2,7 @@
 // Segments, filter chips with sheets, search/group/sort, Needs a look pinned first, compact rows with a
 // play button that opens Play this moment in place. Every filter lives in the URL.
 import { Link } from 'react-router';
-import { Search } from 'lucide-react';
+import { Search, Camera, BarChart3, MessageCircleQuestion, Clapperboard, FileText, SlidersHorizontal } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { applyFilters, type Segment } from '../api/filters';
@@ -80,14 +80,25 @@ export default function PunchListPage() {
         titleLabel={project.data ? `${project.data.name}. Switch project.` : undefined}
       />
       <DemoBanner />
-      <div className="flex flex-wrap gap-x-4 px-4 pt-2 text-body">
-        <Link to="/capture" className="inline-flex min-h-11 items-center text-tape-ink underline">Capture a walk on this computer</Link>
-        <Link to="/assistant" className="inline-flex min-h-11 items-center text-tape-ink underline">Write the owner update</Link>
-        <Link to="/console" className="inline-flex min-h-11 items-center text-tape-ink underline">Hybrid Console</Link>
-        <Link to="/ask" className="inline-flex min-h-11 items-center text-tape-ink underline">Ask</Link>
-        <Link to="/overview" className="inline-flex min-h-11 items-center text-tape-ink underline">Overview</Link>
-        <Link to="/sweep" className="inline-flex min-h-11 items-center text-tape-ink underline">Video sweep</Link>
-      </div>
+      <nav aria-label="Tools" className="flex gap-2 overflow-x-auto px-4 pt-2 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {[
+          { to: '/capture', label: 'Capture a walk', Icon: Camera },
+          { to: '/overview', label: 'Overview', Icon: BarChart3 },
+          { to: '/ask', label: 'Ask', Icon: MessageCircleQuestion },
+          { to: '/sweep', label: 'Video sweep', Icon: Clapperboard },
+          { to: '/assistant', label: 'Owner update', Icon: FileText },
+          { to: '/console', label: 'Hybrid Console', Icon: SlidersHorizontal },
+        ].map(({ to, label, Icon }) => (
+          <Link
+            key={to}
+            to={to}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-sheet px-3 text-body font-medium text-graphite"
+          >
+            <Icon aria-hidden size={16} className="text-tape-ink" />
+            {label}
+          </Link>
+        ))}
+      </nav>
 
       {!firstRun && (
         <div className="px-4 pt-3">
